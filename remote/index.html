@@ -38,6 +38,19 @@
     font-size:var(--base); line-height:1.5; letter-spacing:0.12em; word-spacing:0.16em;
   }
   .wrap{ max-width:760px; margin:0 auto; padding:12px 14px 48px; }
+  /* Desktop: two columns so the whole remote fits on one screen without
+     scrolling. Left is the radio itself (screen + keypad + volume).
+     Right is the listening side (captions, audio, history, programming).
+     Logs scroll inside their own boxes, the page itself does not scroll. */
+  @media (min-width:1000px){
+    .wrap{ max-width:1180px; }
+    .layout{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
+    .keypad button{ min-height:60px; font-size:calc(var(--btn) - 2px); }
+    .log{ max-height:220px; }
+    .captions{ max-height:170px; overflow-y:auto; }
+    h2{ margin:16px 0 6px; }
+    .device{ padding:14px 16px 16px; }
+  }
   /* Device face: the whole app sits on a radio-like faceplate. */
   .device{
     background:linear-gradient(180deg, var(--surface2), var(--surface));
@@ -183,17 +196,10 @@
     <div class="meta"><span id="chanRssi">RSSI: --</span><span class="meter" id="sigMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> &nbsp; <span id="chanVol">VOL: -- SQL: --</span> &nbsp; <span class="rec" id="recBadge" hidden>&#9679; REC</span></div>
   </div>
 
+  <div class="layout">
+  <div class="main">
   <h2>Radio screen</h2>
   <div class="mirror" id="mirror" aria-label="Radio display mirror" tabindex="0">Radio screen will appear here.</div>
-
-  <h2>What is being said</h2>
-  <div class="row" role="group" aria-label="Caption settings">
-    <button id="btnCap" type="button" aria-pressed="true">Captions: on</button>
-    <button id="btnSpeakCap" type="button" aria-pressed="false">Read captions aloud</button>
-    <button id="btnSpeakChan" type="button" aria-pressed="true">Speak channel changes</button>
-  </div>
-  <p class="note">Captions are made on this device from the radio audio. They lag a few seconds behind the sound, and they are a best-effort reading aid. Callsigns, unit numbers, and 10-codes are often misheard. The first time you turn captions on, the app downloads a small speech model (about 39 MB) once, then it works offline.</p>
-  <div class="captions" id="captions" aria-live="polite" aria-label="Live captions"></div>
 
   <h2>Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
@@ -231,6 +237,16 @@
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
   <p class="note">Volume and squelch change through the radio's own menu keys. Tap the plus or minus buttons and the app sends the key presses for you. The sliders are a display and a quick way to set a target; the buttons do the work.</p>
+  </div>
+  <div class="side">
+  <h2>What is being said</h2>
+  <div class="row" role="group" aria-label="Caption settings">
+    <button id="btnCap" type="button" aria-pressed="true">Captions: on</button>
+    <button id="btnSpeakCap" type="button" aria-pressed="false">Read captions aloud</button>
+    <button id="btnSpeakChan" type="button" aria-pressed="true">Speak channel changes</button>
+  </div>
+  <p class="note">Captions are made on this device from the radio audio. They lag a few seconds behind the sound, and they are a best-effort reading aid. Callsigns, unit numbers, and 10-codes are often misheard. The first time you turn captions on, the app downloads a small speech model (about 39 MB) once, then it works offline.</p>
+  <div class="captions" id="captions" aria-live="polite" aria-label="Live captions"></div>
 
   <h2>Audio and recording</h2>
   <div class="row">
@@ -272,6 +288,8 @@
   <h2>About this remote</h2>
   <p>Free community remote. No account, no paywall, captions are free. It works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth. Firmware updates are not done over Bluetooth; the app can check for a newer firmware version and point you to the USB update. The SDS100 has no Bluetooth, so it cannot be controlled live; it can only be programmed. The SDS200 is a separate network path and is not in this version.</p>
   <p class="note">Built from a live Bluetooth capture of the SDS150. The protocol was reverse-engineered from the radio's own traffic. No Uniden code is used.</p>
+  </div>
+  </div>
   </div>
 </div>
 <script>
