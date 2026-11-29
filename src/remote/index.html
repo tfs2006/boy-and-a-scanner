@@ -582,6 +582,13 @@ function handleChannelInfo(text, type){
 function ensureAudio(){
   if(!S.audioCtx){ try{ S.audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
   if(S.audioCtx && S.audioCtx.state==='suspended') S.audioCtx.resume();
+  if(S.audioCtx && !S.playGain){
+    try{
+      S.playGain=S.audioCtx.createGain();
+      S.playGain.gain.value=playVolToGain(+$('volSlider').value);
+      S.playGain.connect(S.audioCtx.destination);
+    }catch(e){ S.playGain=null; }
+  }
   if(!S.opusDecoder && ('AudioDecoder' in window)){
     try{
       S.opusDecoder=new AudioDecoder({
@@ -592,6 +599,8 @@ function ensureAudio(){
     }catch(e){ S.opusDecoder=null; }
   }
 }
+/* Playback volume (0-15) as a gain. 0 is silent, 15 is full volume. */
+function playVolToGain(v){ return Math.max(0, Math.min(1, v/15)); }
 let opusTs=0;
 function handleAudio(opus){
   ensureAudio();
@@ -630,14 +639,16 @@ function onDecodedAudio(ad){
   const now=performance.now();
   // record (app-local) if recording
   if(S.recording){ S.recChunks.push(pcm.slice(0)); }
-  // playback
+  // playback (through the volume gain node, so the volume slider controls
+  // how loud the scanner audio plays on this device)
   if(!S.muted && S.audioCtx){
     try{
       const buf=S.audioCtx.createBuffer(1, pcm.length, 48000);
       buf.getChannelData(0).set(pcm);
       const src=S.audioCtx.createBufferSource();
       src.buffer=buf;
-      src.connect(S.audioCtx.destination);
+      if(S.playGain) src.connect(S.playGain);
+      else src.connect(S.audioCtx.destination);
       const t=Math.max(S.audioCtx.currentTime, S.nextPlayTime);
       src.start(t);
       S.nextPlayTime=t + pcm.length/48000;
@@ -956,18 +967,21 @@ async function sendKey(key){
   // functions go through the menu where a single key does not exist.
   if(key==='REPLAY'){ replayLast(); return; }
   if(key==='ZIP'){ const z=$('zipInput'); if(z){ z.focus(); z.scrollIntoView({block:'center'}); } return; }
-  if(key==='LIGHT'){ await writeFrame(buildKEY('L','H')); setTimeout(function(){ writeFrame(buildKEY('L','R')); }, 120); return; }
-  if(key==='AVOID'){ await writeFrame(buildKEY('A','H')); setTimeout(function(){ writeFrame(buildKEY('A','R')); }, 120); return; }
+  // Soft keys and function keys whose KEY code is not in the capture.
+  // Guessing single-character codes made the buttons do the wrong thing
+  // (the guessed 'L' for the backlight key actually avoided a channel).
+  // So these do NOT send a guessed KEY write. They tell the user the key
+  // is not mapped yet, instead of doing something random on the radio.
   if(key==='SYS' || key==='DEPT' || key==='CHAN'){
-    // Soft keys under the display. They select a system, department, or
-    // channel. Do NOT navigate the menu with guessed steps; that scrolled
-    // around doing random things. The soft keys send their own KEY code.
-    // These codes are the radio's soft-key codes; if a soft key does the
-    // wrong thing, tell Fooby which one and what it did.
-    const code = key==='SYS' ? 'S' : key==='DEPT' ? 'D' : 'C';
-    if(S.demo){ demoKey(code); return; }
-    await writeFrame(buildKEY(code,'H'));
-    setTimeout(function(){ writeFrame(buildKEY(code,'R')); }, 120);
+    setStatus('The '+key+' soft key is not mapped to a radio key yet. Use the radio\'s own SYSTEM, DEPT, or CHANNEL button for now.', false);
+    return;
+  }
+  if(key==='AVOID'){
+    setStatus('The AVOID key is not mapped to a radio key yet. Use the radio\'s own AVOID button for now.', false);
+    return;
+  }
+  if(key==='LIGHT'){
+    setStatus('The backlight key is not mapped to a radio key yet. Use the radio\'s own backlight button for now.', false);
     return;
   }
   const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
@@ -993,50 +1007,32 @@ function replayLast(){
 document.querySelectorAll('.keypad button').forEach(function(b){
   b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
 });
-/* Volume and squelch: the old code only redrew the slider and never sent
-   anything to the radio, so the buttons did nothing. A later fix guessed
-   menu steps to reach volume/squelch, but the guesses were wrong and the
-   buttons scrolled around the menu doing random things. This version does
-   NOT navigate the menu. The radio's volume level is adjusted with the
-   LVL key (0 on the keypad): press 0, step the level with the arrows,
-   press E to confirm. The radio reports the new VOL/SQL back in the next
-   screen frame, which updates the slider for real. Squelch uses the same
-   LVL key; the radio toggles between volume and squelch on the LVL key. */
-let volSqlBusy=false;
-async function adjustLevel(kind, delta){
-  if(volSqlBusy) return;
-  if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
-  volSqlBusy=true;
-  try{
-    const sleep=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
-    const cur = kind==='vol' ? +$('volSlider').value : +$('sqlSlider').value;
-    const target = Math.max(0, Math.min(15, cur+delta));
-    if(target===cur){ volSqlBusy=false; return; }
-    // Press LVL (0) to enter the level adjustment, step with arrows, E to save.
-    await sendKey('0'); await sleep(400);
-    const dir = delta>0 ? '>' : '<';
-    for(let i=0;i<Math.abs(delta);i++){ await sendKey(dir); await sleep(250); }
-    await sendKey('E'); await sleep(300);
-    if(kind==='vol') setVol(target); else setSql(target);
-  }finally{ volSqlBusy=false; }
-}
+/* Volume and squelch.
+   The radio's own volume and squelch are set by its physical knobs; there
+   is no single keypad key that sets them, and guessing key codes made the
+   buttons do random things (the 0 key is just the digit 0, and the guessed
+   'L' for the backlight key actually avoided a channel). So this version
+   does NOT send any key for volume or squelch.
+   Volume here controls how loud the scanner audio plays on THIS device
+   (the playback gain). It works every time. Squelch is shown from the
+   radio's own screen data and is set on the radio itself. */
 function setVol(v){
   $('volSlider').value=v; $('volVal').textContent='Volume '+v;
+  ensureAudio();
+  if(S.playGain) S.playGain.gain.value=playVolToGain(v);
 }
 function setSql(v){
   $('sqlSlider').value=v; $('sqlVal').textContent='Squelch '+v;
 }
-$('volDown').addEventListener('click', function(){ adjustLevel('vol', -1); });
-$('volUp').addEventListener('click', function(){ adjustLevel('vol', +1); });
-$('sqlDown').addEventListener('click', function(){ adjustLevel('sql', -1); });
-$('sqlUp').addEventListener('click', function(){ adjustLevel('sql', +1); });
-$('volSlider').addEventListener('change', function(){
-  const target=+$('volSlider').value, cur=+(S.screen.vol||target);
-  if(target!==cur) adjustLevel('vol', target-cur);
-});
-$('sqlSlider').addEventListener('change', function(){
-  const target=+$('sqlSlider').value, cur=+(S.screen.sql||target);
-  if(target!==cur) adjustLevel('sql', target-cur);
+$('volDown').addEventListener('click', function(){ setVol(Math.max(0, +$('volSlider').value-1)); });
+$('volUp').addEventListener('click', function(){ setVol(Math.min(15, +$('volSlider').value+1)); });
+$('sqlDown').addEventListener('click', function(){ setStatus('Squelch is set on the radio itself. The number here is what the radio reports.', false); });
+$('sqlUp').addEventListener('click', function(){ setStatus('Squelch is set on the radio itself. The number here is what the radio reports.', false); });
+$('volSlider').addEventListener('input', function(){ setVol(+$('volSlider').value); });
+$('sqlSlider').addEventListener('input', function(){
+  // Slider is a display of the radio's squelch; snap it back to the
+  // radio's reported value so it never pretends to set the radio.
+  setSql(+(S.screen.sql||$('sqlSlider').value));
 });
 
 /* ---- mute + record ---- */
@@ -1123,7 +1119,7 @@ $('btnScanPilot').addEventListener('click', function(){
   window.open('https://uniden-scanner-programming-software.vercel.app', '_blank');
 });
 $('btnPMC').addEventListener('click', function(){
-  window.open('https://www.boyandascanner.com/program-my-region.html', '_blank');
+  window.open('https://www.boyandascanner.com/program-my-county.html', '_blank');
 });
 $('btnZip').addEventListener('click', async function(){
   const zip=($('zipInput').value||'').trim();
