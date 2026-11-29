@@ -43,39 +43,52 @@
   /* Desktop: two columns so the whole remote fits on one screen without
      scrolling. Left is the radio itself (screen + keypad + volume).
      Right is the listening side (captions, audio, history, programming).
-     Logs scroll inside their own boxes, the page itself does not scroll. */
+     Logs scroll inside their own boxes, the page itself does not scroll.
+     SDR-app layout: the caption ticker is the top status bar, the LCD
+     mirror is the big display, the waterfall sits at the top of the
+     listening column, and the controls are grouped panels. The working
+     set (mirror + keypad + typing) fits in one 1080p window: the
+     summary screen is gone, the long notes are one line each, and the
+     keypad runs six across so it is four rows tall instead of eight. */
   @media (min-width:1000px){
     .wrap{ max-width:1180px; }
     .layout{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
+    .keypad{ grid-template-columns:repeat(6, 1fr); max-width:none; gap:8px; }
     .keypad button{ min-height:48px; height:48px; }
     .keypad button .k-num{ font-size:calc(var(--btn) + 4px); }
-    .keypad button.soft{ height:40px; }
-    .keypad button.fn{ height:44px; }
+    .keypad button.soft{ height:48px; }
+    .keypad button.fn{ height:48px; }
     .log{ max-height:160px; }
     .captions{ max-height:120px; overflow-y:auto; }
     h2{ margin:8px 0 4px; }
-    .device{ padding:12px 16px 14px; }
+    h1{ font-size:calc(var(--base) + 4px); margin:4px 0 2px; }
+    .row button{ min-height:36px; padding:6px 12px; font-size:17px; }
+    .device{ padding:10px 16px 14px; margin-top:6px; }
     .sub{ display:none; }
     #connNote{ display:none; }
     details{ margin:6px 0; }
     details p{ margin:6px 0; }
     .note{ font-size:calc(var(--base) - 3px); margin:6px 0; }
-    .banner{ padding:8px 14px; margin:8px 0; }
+    .banner{ padding:6px 14px; margin:6px 0; }
     .banner .sys{ display:none; }
     .banner .tg{ display:none; }
-    .status{ padding:8px 14px; margin:8px 0; }
+    .status{ padding:6px 14px; margin:6px 0; }
     .mirror{ padding:10px 14px; margin:8px 0; font-size:24px; }
-    .mirror .scr-top{ font-size:16px; }
-    .mirror .scr-sys{ font-size:26px; }
-    .mirror .scr-site{ font-size:20px; }
-    .mirror .scr-freq{ font-size:34px; }
-    .mirror .scr-freq small{ font-size:18px; }
-    .mirror .scr-mode{ font-size:20px; }
-    .mirror .scr-stats{ font-size:16px; }
-    .mirror .scr-bottom{ font-size:16px; }
-    .mirror .scr-status{ font-size:20px; }
+    .lcd{ font-size:19px; line-height:1.32; }
+    .keypad{ margin:8px 0; }
     .volrow .vbtn{ width:52px; height:52px; font-size:24px; }
     .volrow input[type="range"]{ height:40px; }
+    .te-row{ display:flex; gap:10px; }
+    .te-row .field{ flex:1; min-width:0; }
+    .te-row input, .te-row select{ padding:6px 12px; }
+    /* Title + connection status share one header row on desktop (SDR-style
+       status bar): saves a full row of height so the working set fits. */
+    .title-row{ display:flex; align-items:center; gap:12px; }
+    .title-row h1{ flex:0 0 auto; }
+    .title-row .status{ flex:1; text-align:right; margin:0; padding:4px 10px; font-size:18px; }
+    /* Section labels the layout already makes obvious: keep them for
+       screen readers, hide them visually on desktop to save height. */
+    .sr-desk{ position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   }
   /* Device face: the whole app sits on a radio-like faceplate. */
   .device{
@@ -132,22 +145,6 @@
     font-size:var(--mirror); font-weight:700; line-height:1.35;
     text-shadow:0 0 8px var(--lcd-glow);
   }
-  /* Structured radio screen: the raw GST text is a comma dump. parseScreenText
-     pulls the real values out and renderScreen lays them out like the radio's
-     own display, clean and organized, everything visible at once. */
-  .mirror .scr-top{ display:flex; justify-content:space-between; gap:12px;
-    font-size:calc(var(--mirror) - 8px); color:var(--lcd-fg); opacity:.9; }
-  .mirror .scr-sys{ font-size:calc(var(--mirror) + 2px); line-height:1.2; margin-top:8px; }
-  .mirror .scr-site{ font-size:calc(var(--mirror) - 4px); opacity:.92; margin-top:2px; }
-  .mirror .scr-freq{ font-size:calc(var(--mirror) + 10px); line-height:1.15; margin-top:10px; }
-  .mirror .scr-freq small{ font-size:calc(var(--mirror) - 6px); }
-  .mirror .scr-mode{ font-size:calc(var(--mirror) - 4px); margin-top:6px; }
-  .mirror .scr-stats{ font-size:calc(var(--mirror) - 8px); opacity:.92; margin-top:8px;
-    border-top:1px solid var(--lcd-fg); padding-top:8px; }
-  .mirror .scr-bottom{ display:flex; justify-content:space-between; gap:12px;
-    font-size:calc(var(--mirror) - 8px); margin-top:8px;
-    border-top:1px solid var(--lcd-fg); padding-top:8px; }
-  .mirror .scr-status{ font-size:calc(var(--mirror) - 4px); margin-top:6px; }
   .captions{ border:2px solid var(--border); border-radius:14px; background:var(--surface);
     padding:12px; margin:12px 0; min-height:120px; }
   .cap{ font-size:var(--caption); font-weight:700; line-height:1.6; margin:10px 0; }
@@ -223,13 +220,31 @@
   .meter i:nth-child(3){ height:14px; } .meter i:nth-child(4){ height:18px; }
   .meter i:nth-child(5){ height:22px; }
   .meter i.on{ background:var(--accent); }
+  /* Caption ticker: a slim scrolling banner at the top of the page, like
+     the status bar across the top of an SDR app. It shows the latest
+     caption as it comes in, scrolling when the text is longer than the
+     bar. Short text sits still. The animation stops entirely under
+     prefers-reduced-motion (see the rule below). */
+  .ticker{ display:flex; align-items:center; gap:10px; border:2px solid var(--border);
+    border-radius:12px; background:var(--surface); margin:4px 0; padding:4px 12px; min-height:40px; }
+  .ticker-label{ font-size:calc(var(--base) - 4px); font-weight:700; letter-spacing:.08em;
+    color:var(--accent); white-space:nowrap; }
+  .ticker-view{ overflow:hidden; flex:1; min-width:0; }
+  .ticker-text{ display:inline-block; white-space:nowrap; font-size:calc(var(--base) + 2px);
+    font-weight:700; line-height:1.3; padding-left:100%;
+    animation:ticker-scroll var(--tick-dur, 24s) linear infinite; will-change:transform; }
+  .ticker-text.static{ padding-left:0; animation:none; }
+  @keyframes ticker-scroll{ from{ transform:translateX(0); } to{ transform:translateX(-100%); } }
   @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="device">
+  <div class="title-row">
   <h1>SDS150 <span class="brand">Community Remote</span></h1>
+  <div class="status bad" id="status" role="status">Not connected.</div>
+  </div>
   <p class="sub">A free remote for the Uniden SDS150. Large text, live captions, and programming through ScanPilot. Works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth.</p>
 
   <div class="row" role="group" aria-label="Display settings">
@@ -240,24 +255,22 @@
     <button id="btnLight" type="button" aria-pressed="false">Light mode</button>
   </div>
 
-  <div class="status bad" id="status" role="status">Not connected.</div>
   <div class="row">
     <button id="btnConnect" type="button" class="primary">Connect to SDS150</button>
     <button id="btnReconnect" type="button">Reconnect</button>
     <button id="btnDemo" type="button" aria-pressed="false">Demo mode</button>
     <button id="btnDisconnect" type="button">Disconnect</button>
   </div>
-  <details>
-    <summary>Connection help: if it will not connect</summary>
-    <p>First, make sure the radio is powered on and its Bluetooth is on, and keep it within a few feet of this computer. The radio only takes one Bluetooth connection at a time, so close U/AWARE on your phone completely before you connect from here.</p>
-    <p>If the radio does not appear in the Bluetooth picker at all, it is not advertising. Power the radio off and back on, then tap Connect again.</p>
-    <p>If you picked the radio and it still fails, the message above the buttons now names the exact step that failed. Tell Fooby that step and the error words after it.</p>
-    <p>If the radio was already paired to this computer, unpair it in Windows Bluetooth settings, then tap Connect and pair it fresh from the picker.</p>
-  </details>
+
   <p class="note" id="connNote">Bluetooth range is short. Keep the phone or computer within a few feet of the radio. If the link drops, the app reconnects on its own. If it cannot, tap Reconnect.</p>
 
-  <h2>Now on the radio</h2>
-  <div class="banner" aria-live="polite">
+  <div class="ticker" id="capTicker" role="status" aria-label="Latest caption">
+    <span class="ticker-label">CAPTIONS</span>
+    <span class="ticker-view"><span class="ticker-text static" id="capTickerText">Listening for speech on the radio.</span></span>
+  </div>
+
+  <h2 class="sr-desk">Now on the radio</h2>
+  <div class="banner sr-desk" aria-live="polite">
     <div class="sys" id="chanSystem">No channel yet</div>
     <div class="tg" id="chanDetail">Connect or start Demo mode to see the channel.</div>
     <div class="meta"><span id="chanRssi">RSSI: --</span><span class="meter" id="sigMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> &nbsp; <span id="chanVol">VOL: -- SQL: --</span> &nbsp; <span class="rec" id="recBadge" hidden>&#9679; REC</span></div>
@@ -265,19 +278,11 @@
 
   <div class="layout">
   <div class="main">
-  <h2>Radio screen</h2>
+  <h2 class="sr-desk">Radio screen</h2>
   <div class="mirror lcd" id="lcdMirror" aria-label="Radio display, live mirror" tabindex="0">Radio screen will appear here.</div>
-  <p class="note" id="lcdNote">A live mirror of the radio's own screen. When you open a menu on the radio, the menu shows here too, so you can navigate without looking at the radio. The selected menu item is highlighted, just like on the radio.</p>
-  <h3>Channel summary</h3>
-  <div class="mirror" id="mirror" aria-label="Radio display summary" tabindex="0">Radio screen will appear here.</div>
-  <p class="note" id="lastUpdate">No screen data yet.</p>
-  <details id="rawDetails">
-    <summary>Show raw screen text</summary>
-    <p class="note">The exact text the radio sent, before the app tidies it into the screen above. Useful to check what the radio really says when something looks wrong.</p>
-    <pre id="rawScreen" style="white-space:pre-wrap; word-break:break-word; font-size:calc(var(--base) - 3px); margin:8px 0 0;">No screen data yet.</pre>
-  </details>
+  <p class="note"><span>Live mirror of the radio screen. Menus show here too.</span> <span id="lastUpdate">No screen data yet.</span></p>
 
-  <h2>Keypad</h2>
+  <h2 class="sr-desk">Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
     <button type="button" data-key="SYS" class="soft" aria-label="System">SYSTEM</button>
     <button type="button" data-key="DEPT" class="soft" aria-label="Department">DEPT</button>
@@ -304,20 +309,22 @@
     <button type="button" data-key="FUNC" class="fn" aria-label="Function">FUNC</button>
     <button type="button" data-key="ROT" class="fn" aria-label="Rotary push, volume and squelch">ROT</button>
   </div>
-  <p class="note">Number keys, MENU, E, the arrows, SYSTEM, DEPT, CHANNEL, AVOID, REPLAY, ZIP, FUNC, and ROT all go to the radio over Bluetooth. The backlight key is not mapped to a radio key yet, so it tells you that instead of sending a guess. Use the radio's own backlight button for that. The radio's own physical buttons keep working while the remote is connected.</p>
+  <p class="note">Every key goes to the radio. Backlight is not mapped yet.</p>
 
-  <h2>Type with your keyboard</h2>
+  <h2 class="sr-desk">Type with your keyboard</h2>
+  <div class="te-row">
   <div class="field">
-    <label for="teText">Text to type into the radio</label>
+    <label for="teText" class="sr-desk">Text to type into the radio</label>
     <input type="text" id="teText" placeholder="System name or frequency, e.g. St George FD or 155.670" autocomplete="off">
   </div>
   <div class="field">
-    <label for="teMode">What is this?</label>
+    <label for="teMode" class="sr-desk">What is this?</label>
     <select id="teMode">
       <option value="auto">Auto: name or number</option>
       <option value="name">Name: letters and symbols</option>
       <option value="num">Frequency or number: digits only</option>
     </select>
+  </div>
   </div>
   <div class="row">
     <button id="btnType" type="button" class="primary">Type it on the radio</button>
@@ -325,9 +332,17 @@
     <button id="btnTypeSave" type="button">Save (E)</button>
     <button id="btnTypeBack" type="button">Delete one character (.)</button>
   </div>
-  <p class="note te-status" id="teStatus" aria-live="polite">Not typing. Put the radio on the Edit Name or Edit Frequency screen first, then type here and press Type it on the radio.</p>
-  <p class="note">How it works: the radio has no letter keys. To name something, it turns its knob to pick each character, and 6 moves to the next one. This panel does that turning for you. Type the name here and it sends the knob turns and the 6 presses over Bluetooth, so you watch it appear on the radio screen. Frequencies and numbers go in with the digit keys directly, the same way the ZIP screen takes digits. For a name, the panel clears the field first, then types the new text. Check the radio screen after typing, then press Save (E) to keep it, or MENU on the keypad to cancel.</p>
-  <p class="note">One thing to know: the order the knob steps through characters is the manual's order, A to Z, then a to z, then 0 to 9, then symbols, then space. Letters and digits are confirmed from the manual and from the radio app's own code. The symbols order is the manual's listing and has not been live tested yet. If a symbol comes out wrong, tell me which one and I will fix the order.</p>
+  <p class="note te-status" id="teStatus" aria-live="polite">Not typing. Put the radio on Edit Name first, then type here.</p>
+  <details>
+    <summary>How typing works</summary>
+    <p class="note">The radio has no letter keys. To name something, it turns its knob to pick each character, and 6 moves to the next one. This panel does that turning for you. Type the name here and it sends the knob turns and the 6 presses over Bluetooth, so you watch it appear on the radio screen. Frequencies and numbers go in with the digit keys directly, the same way the ZIP screen takes digits. For a name, the panel clears the field first, then types the new text. Check the radio screen after typing, then press Save (E) to keep it, or MENU on the keypad to cancel.</p>
+    <p class="note">One thing to know: the order the knob steps through characters is the manual's order, A to Z, then a to z, then 0 to 9, then symbols, then space. Letters and digits are confirmed from the manual and from the radio app's own code. The symbols order is the manual's listing and has not been live tested yet. If a symbol comes out wrong, tell me which one and I will fix the order.</p>
+  </details>
+  <details id="rawDetails">
+    <summary>Show raw screen text</summary>
+    <p class="note">The exact text the radio sent, before the app tidies it into the screen above. Useful to check what the radio really says when something looks wrong.</p>
+    <pre id="rawScreen" style="white-space:pre-wrap; word-break:break-word; font-size:calc(var(--base) - 3px); margin:8px 0 0;">No screen data yet.</pre>
+  </details>
 
   <h2>Playback volume and squelch</h2>
   <div class="volrow">
@@ -345,20 +360,19 @@
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
   <p class="note">The volume buttons and slider change the radio's volume through its ROT key: the app opens the volume popup and turns the wheel until the radio reports the new level. The slider also sets how loud the scanner audio plays on this device, so the audio follows at once. The squelch buttons and slider change the radio's squelch the same way, through FUNCTION then ROT. The radio's own knobs still work too.</p>
-
+  </div>
+  <div class="side">
   <h2>Signal waterfall</h2>
   <div class="wf-panel">
     <canvas id="wfCanvas" width="640" height="200" aria-label="Live audio spectrum and waterfall"></canvas>
     <div class="wf-meta"><span id="wfState">Monitoring</span><span id="wfFreq"></span></div>
   </div>
   <p class="note">A live picture of the audio coming from the radio, drawn from the sound itself. The top trace is the audio spectrum right now, and the scrolling strip below is its history. When the radio is quiet, the picture goes quiet too. This is the voice audio only, not a radio-frequency scan.</p>
-  </div>
-  <div class="side">
   <h2>What is being said</h2>
   <div class="row" role="group" aria-label="Caption settings">
     <button id="btnCap" type="button" aria-pressed="true">Captions: on</button>
     <button id="btnSpeakCap" type="button" aria-pressed="false">Read captions aloud</button>
-    <button id="btnSpeakChan" type="button" aria-pressed="true">Speak channel changes</button>
+    <button id="btnSpeakChan" type="button" aria-pressed="false">Speak channel changes</button>
   </div>
   <p class="note">Captions are made on this device from the radio audio. They lag a few seconds behind the sound, and they are a best-effort reading aid. Callsigns, unit numbers, and 10-codes are often misheard. The first time you turn captions on, the app downloads a small speech model (about 39 MB) once, then it works offline.</p>
   <div class="captions" id="captions" aria-live="polite" aria-label="Live captions"></div>
@@ -405,6 +419,14 @@
   <p class="note" id="mapNote">Enter your ZIP code above to place the map on your area. When a transmission comes in, the app looks up the site in the FCC records and marks it here.</p>
 
   <details>
+    <summary>Connection help: if it will not connect</summary>
+    <p>First, make sure the radio is powered on and its Bluetooth is on, and keep it within a few feet of this computer. The radio only takes one Bluetooth connection at a time, so close U/AWARE on your phone completely before you connect from here.</p>
+    <p>If the radio does not appear in the Bluetooth picker at all, it is not advertising. Power the radio off and back on, then tap Connect again.</p>
+    <p>If you picked the radio and it still fails, the message above the buttons now names the exact step that failed. Tell Fooby that step and the error words after it.</p>
+    <p>If the radio was already paired to this computer, unpair it in Windows Bluetooth settings, then tap Connect and pair it fresh from the picker.</p>
+  </details>
+
+  <details>
   <summary>About this remote</summary>
   <p>Free community remote. No account, no paywall, captions are free. It works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth. Firmware updates are not done over Bluetooth; the app can check for a newer firmware version and point you to the USB update. The SDS100 has no Bluetooth, so it cannot be controlled live; it can only be programmed. The SDS200 is a separate network path and is not in this version.</p>
   <p class="note">Built from a live Bluetooth capture of the SDS150. The protocol was reverse-engineered from the radio's own traffic. No Uniden code is used.</p>
@@ -433,7 +455,7 @@ const S = {
   heartbeatTimer:null, reconnectTimer:null, reconnectDelay:1000,
   audioCtx:null, opusDecoder:null, nextPlayTime:0, muted:false,
   recording:false, recChunks:[], recStart:0,
-  captionsOn:true, speakCap:false, speakChan:true,
+  captionsOn:true, speakCap:false, speakChan:false,
   volSynced:false,
   vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
   analyser:null, wfRunning:false, lastPcmMs:0, lastRawMs:0,
@@ -617,38 +639,6 @@ function parseScreenText(text){
 function esc(s){
   return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
-function renderScreen(){
-  const sc=S.screen, m=$('mirror');
-  if(!sc.system && !sc.freq && !sc.datetime){
-    // Nothing parsed yet: show the cleaned text (commas dropped) instead
-    // of the raw dump.
-    return;
-  }
-  let h='';
-  h+='<div class="scr-top"><span>'+esc(sc.datetime||'')+'</span><span>'+(sc.batt?('Batt '+esc(sc.batt)+'V'):'')+'</span></div>';
-  if(sc.system) h+='<div class="scr-sys">'+esc(sc.system)+'</div>';
-  if(sc.site) h+='<div class="scr-site">'+esc(sc.site)+'</div>';
-  if(sc.freq) h+='<div class="scr-freq">'+esc(sc.freq)+' <small>MHz</small></div>';
-  const modeBits=[];
-  if(sc.modeType) modeBits.push(sc.modeType);
-  if(sc.mode && sc.mode!==sc.modeType) modeBits.push(sc.mode);
-  if(modeBits.length) h+='<div class="scr-mode">'+esc(modeBits.join('  •  '))+'</div>';
-  if(sc.status) h+='<div class="scr-status">'+esc(sc.status)+'</div>';
-  const stats=[];
-  if(sc.tgid) stats.push('TGID '+sc.tgid);
-  if(sc.nac) stats.push('NAC '+sc.nac);
-  if(sc.sysId) stats.push('Sys '+sc.sysId);
-  if(sc.siteId) stats.push('Site '+sc.siteId);
-  if(sc.uid && sc.uid!=='---') stats.push('UID '+sc.uid);
-  if(stats.length) h+='<div class="scr-stats">'+esc(stats.join('   •   '))+'</div>';
-  const bot=[];
-  if(sc.vol!=null) bot.push('VOL '+sc.vol);
-  if(sc.sql!=null) bot.push('SQL '+sc.sql);
-  if(sc.rssi!=null) bot.push('RSSI '+sc.rssi+'dBm');
-  if(sc.link) bot.push('LINK');
-  if(bot.length) h+='<div class="scr-bottom"><span>'+esc(bot.join('   •   '))+'</span></div>';
-  m.innerHTML=h;
-}
 /* ---- LCD mirror: a faithful replica of the radio's own screen ----
    The GST text is the radio's display as comma-separated fields, in the
    order they appear on the screen. The structured screen above tidies
@@ -749,10 +739,9 @@ function handleDisplayText(text, seq){
   if(/edit name/i.test(text) && !TE.running){
     const t=$('teStatus');
     if(t && (t.textContent.indexOf('Not typing')===0 || t.textContent.indexOf('The radio is on Edit Name')===0))
-      t.textContent='The radio is on Edit Name. Type the new name above and press Type it on the radio.';
+      t.textContent='The radio is on Edit Name. Type the name above and press Type it on the radio.';
   }
   parseScreenText(text);
-  renderScreen();
   renderLCDMirror(text);
   // Soft-key labels arrive as a short line update (the full snapshot is
   // capped, so the bottom SYSTEM/DEPT/CHANNEL row comes separately).
@@ -997,10 +986,30 @@ function transcribeChunk(float32, sampleRate){
   S.whisperBusy=true;
   S.whisperWorker.postMessage({cmd:'transcribe', id:++capId, audio:down}, [down.buffer]);
 }
+/* ---- caption ticker: the latest caption across the top of the page ----
+   Fed by addCaption, so it shows exactly what the Whisper pipeline
+   heard, in real time. Short text sits still; longer text scrolls.
+   Nothing is invented: if no caption has arrived yet, it says it is
+   listening. */
+function updateTicker(text, label){
+  const t=$('capTickerText'); if(!t) return;
+  t.textContent=(label?label+'  —  ':'')+text;
+  // Short text fits: sit still. Longer text scrolls, slower for longer.
+  if(t.textContent.length<=55){
+    t.classList.add('static');
+  }else{
+    t.classList.remove('static');
+    const dur=Math.max(14, Math.min(60, t.textContent.length*0.45));
+    t.style.setProperty('--tick-dur', dur+'s');
+    // restart the scroll from the right edge
+    t.style.animation='none'; void t.offsetWidth; t.style.animation='';
+  }
+}
 function addCaption(text, system, tg, freq){
   const now=new Date();
   const time=now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'});
   const label=[system||'', tg?('TG '+tg):'', freq||''].filter(Boolean).join('  •  ');
+  updateTicker(text, label);
   const box=$('captions');
   const div=document.createElement('div');
   div.className='cap';
@@ -1546,6 +1555,7 @@ $('btnCap').addEventListener('click', function(){
   this.setAttribute('aria-pressed', String(S.captionsOn));
   this.textContent=S.captionsOn?'Captions: on':'Captions: off';
   if(S.captionsOn) ensureWhisper();
+  else{ const t=$('capTickerText'); if(t){ t.classList.add('static'); t.textContent='Captions are off.'; } }
 });
 $('btnSpeakCap').addEventListener('click', function(){
   S.speakCap=!S.speakCap;
@@ -1795,7 +1805,7 @@ function startDemo(){
   ensureAudio();
   const data=(typeof SIM_DATA!=='undefined') ? SIM_DATA : null;
   if(!data){
-    $('mirror').textContent='Demo data did not load. Connect to a real radio instead.';
+    $('lcdMirror').textContent='Demo data did not load. Connect to a real radio instead.';
     return;
   }
   SIM=data; demoIdx={a:0,d:0,c:0}; demoStart=performance.now();
