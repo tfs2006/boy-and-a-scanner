@@ -976,16 +976,20 @@ async function sendKey(key){
   if(key==='REPLAY'){ replayLast(); return; }
   if(key==='ZIP'){ const z=$('zipInput'); if(z){ z.focus(); z.scrollIntoView({block:'center'}); } return; }
   // Soft keys and function keys whose KEY code is not in the capture.
-  // Guessing single-character codes made the buttons do the wrong thing
-  // (the guessed 'L' for the backlight key actually avoided a channel).
-  // So these do NOT send a guessed KEY write. They tell the user the key
-  // is not mapped yet, instead of doing something random on the radio.
-  if(key==='SYS' || key==='DEPT' || key==='CHAN'){
-    setStatus('The '+key+' soft key is not mapped to a radio key yet. Use the radio\'s own SYSTEM, DEPT, or CHANNEL button for now.', false);
+  // Guessing single-character codes made the buttons do the wrong thing.
+  // AVOID = 'L' is verified from live radio behavior: David pressed the
+  // backlight key, which sent 'L', and the radio avoided a channel, so
+  // 'L' is the radio's AVOID code. SYSTEM, DEPT, CHANNEL, and LIGHT are
+  // still unknown; they do NOT send a guessed KEY write. They tell the
+  // user the key is not mapped yet, instead of doing something random.
+  if(key==='AVOID'){
+    if(S.demo){ demoKey('L'); return; }
+    await writeFrame(buildKEY('L','H'));
+    setTimeout(function(){ writeFrame(buildKEY('L','R')); }, 120);
     return;
   }
-  if(key==='AVOID'){
-    setStatus('The AVOID key is not mapped to a radio key yet. Use the radio\'s own AVOID button for now.', false);
+  if(key==='SYS' || key==='DEPT' || key==='CHAN'){
+    setStatus('The '+key+' soft key is not mapped to a radio key yet. Use the radio\'s own SYSTEM, DEPT, or CHANNEL button for now.', false);
     return;
   }
   if(key==='LIGHT'){
