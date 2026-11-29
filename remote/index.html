@@ -700,58 +700,104 @@ async function attachWithRetry(device, attempts){
   }
   return false;
 }
+/* Wait until the GATT link is actually up and stable. On Windows the
+   connect() promise can resolve and then the link drops a moment later,
+   so getPrimaryService fails with "GATT Server is disconnected". Poll
+   the connected flag and only proceed when it stays true. */
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+async function waitForStableLink(device, timeoutMs){
+  const deadline=Date.now()+timeoutMs;
+  let stableSince=0;
+  while(Date.now()<deadline){
+    if(device.gatt.connected){
+      if(!stableSince) stableSince=Date.now();
+      // Link has held for 250 ms: stable enough to use.
+      if(Date.now()-stableSince>=250) return true;
+    }else{
+      stableSince=0;
+    }
+    await sleep(100);
+  }
+  return device.gatt.connected;
+}
 async function attachDevice(device){
   // Clear a stale connection first. Windows can hold a half-open link that
   // makes every fresh connect fail the same way.
   if(device.gatt.connected){ try{ device.gatt.disconnect(); }catch(e){} }
-  let server;
-  try{
-    setStatusStep('Opening the Bluetooth link to '+(device.name||'the radio')+'...', false, '');
-    server=await device.gatt.connect();
-  }catch(e){
-    setStatusStep('Could not open the Bluetooth link.', false,
-      'Step: opening the Bluetooth link. Error: '+errText(e)+' The radio may be out of range, powered off, or its Bluetooth may be off. Keep it within a few feet and try again.');
-    return false;
+  let server=null;
+  // Try the link up to 3 times inside this attach. Each try fully
+  // reconnects, because a link that drops once usually drops the same way.
+  for(let attempt=1; attempt<=3; attempt++){
+    try{
+      setStatusStep('Opening the Bluetooth link to '+(device.name||'the radio')+'...', false, '');
+      server=await device.gatt.connect();
+    }catch(e){
+      setStatusStep('Could not open the Bluetooth link.', false,
+        'Step: opening the Bluetooth link. Error: '+errText(e)+' The radio may be out of range, powered off, or its Bluetooth may be off. Keep it within a few feet and try again.');
+      return false;
+    }
+    // The link can drop in the instant after connect() resolves. Wait
+    // until it is actually up and holding before touching the service.
+    const stable=await waitForStableLink(device, 3000);
+    if(!stable){
+      if(attempt<3){
+        setStatusStep('The Bluetooth link opened then dropped. Trying again...', false, '');
+        await closeLink(); await sleep(500);
+        continue;
+      }
+      setStatusStep('The Bluetooth link opens then drops immediately.', false,
+        'Step: opening the Bluetooth link. The radio accepts the link and then drops it right away. Power the radio off and back on, unpair it in Windows Bluetooth settings and pair it fresh, then tap Connect again.');
+      return false;
+    }
+    // Link is up and stable. Now find the service.
+    let service;
+    try{
+      setStatusStep('Finding the radio service on the device...', false, '');
+      service=await server.getPrimaryService(SERVICE_UUID);
+    }catch(e){
+      // The link dropped between connect and service discovery. Reconnect
+      // and try again instead of giving up.
+      if(attempt<3){
+        setStatusStep('The link dropped while looking for the radio service. Trying again...', false, '');
+        await closeLink(); await sleep(500);
+        continue;
+      }
+      setStatusStep('Connected, but the radio service was not found on this device.', false,
+        'Step: finding the radio service. Error: '+errText(e)+' You may have picked the wrong device, or the radio needs a power cycle. Pick the entry named SDS150.');
+      return false;
+    }
+    S.server=server;
+    let ch;
+    try{
+      setStatusStep('Finding the data channel...', false, '');
+      ch=await service.getCharacteristic(CHAR_UUID);
+    }catch(e){
+      setStatusStep('Found the radio service, but the data channel was not there.', false,
+        'Step: finding the data channel. Error: '+errText(e)+' Power-cycle the radio and try again.');
+      return false;
+    }
+    S.char=ch;
+    try{
+      setStatusStep('Turning on the radio stream...', false, '');
+      await ch.startNotifications();
+    }catch(e){
+      setStatusStep('Found the radio, but the stream would not start.', false,
+        'Step: turning on the radio stream. Error: '+errText(e)+' Power-cycle the radio and try again.');
+      return false;
+    }
+    ch.addEventListener('characteristicvaluechanged', function(ev){
+      streamSeen=true;
+      const data=parseFrame(ev.target.value);
+      if(data) onNotification(data);
+    });
+    S.connected=true; S.reconnectDelay=1000;
+    setStatusStep('Connected to '+(device.name||'SDS150')+'.', true, '');
+    armWatchdog();
+    startHeartbeat();
+    ensureAudio();
+    return true;
   }
-  S.server=server;
-  let service;
-  try{
-    setStatusStep('Finding the radio service on the device...', false, '');
-    service=await server.getPrimaryService(SERVICE_UUID);
-  }catch(e){
-    setStatusStep('Connected, but the radio service was not found on this device.', false,
-      'Step: finding the radio service. Error: '+errText(e)+' You may have picked the wrong device, or the radio needs a power cycle. Pick the entry named SDS150.');
-    return false;
-  }
-  let ch;
-  try{
-    setStatusStep('Finding the data channel...', false, '');
-    ch=await service.getCharacteristic(CHAR_UUID);
-  }catch(e){
-    setStatusStep('Found the radio service, but the data channel was not there.', false,
-      'Step: finding the data channel. Error: '+errText(e)+' Power-cycle the radio and try again.');
-    return false;
-  }
-  S.char=ch;
-  try{
-    setStatusStep('Turning on the radio stream...', false, '');
-    await ch.startNotifications();
-  }catch(e){
-    setStatusStep('Found the radio, but the stream would not start.', false,
-      'Step: turning on the radio stream. Error: '+errText(e)+' Power-cycle the radio and try again.');
-    return false;
-  }
-  ch.addEventListener('characteristicvaluechanged', function(ev){
-    streamSeen=true;
-    const data=parseFrame(ev.target.value);
-    if(data) onNotification(data);
-  });
-  S.connected=true; S.reconnectDelay=1000;
-  setStatusStep('Connected to '+(device.name||'SDS150')+'.', true, '');
-  armWatchdog();
-  startHeartbeat();
-  ensureAudio();
-  return true;
+  return false;
 }
 function onDisconnected(){
   const wasConnected=S.connected;
