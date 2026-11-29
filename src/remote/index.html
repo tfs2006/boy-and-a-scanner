@@ -284,7 +284,7 @@
   <div class="main">
   <h2 class="sr-desk">Radio screen</h2>
   <div class="mirror lcd" id="lcdMirror" aria-label="Radio display, live mirror" tabindex="0">Radio screen will appear here.</div>
-  <p class="note"><span>Live mirror of the radio screen. In a menu, click an item to open it, or scroll on the mirror to move.</span> <span id="lastUpdate">No screen data yet.</span></p>
+  <p class="note"><span>Live mirror of the radio screen. In a menu, click an item to open it, or scroll on the mirror to move. On a list that shows On and Off, a click turns that item on or off.</span> <span id="menuNavStatus"></span> <span id="lastUpdate">No screen data yet.</span></p>
 
   <h2 class="sr-desk">Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
@@ -1397,46 +1397,123 @@ document.querySelectorAll('.keypad button').forEach(function(b){
    The radio has no touchscreen, so a click on the mirror is translated
    into the key presses the radio understands: turn the wheel ('<' up,
    '>' down, release-only, the same keys the keypad arrows send) to walk
-   the highlight to the clicked item, then press E to open it. The mouse
-   wheel over the mirror sends one arrow per notch. Only menu screens
-   with a highlight bar are clickable; the scanning screen, the
-   volume/squelch popups, Quick Key Navigation, and confirmations do
-   nothing. The same sendKey path runs in demo mode, so demo menus
-   navigate the same way. Steps go out ~240 ms apart, matching the 5 Hz
-   GST heartbeat, so the highlight keeps up with the keys. After E, a
-   short guard blocks another click until the mirror has had time to
-   show the new screen, so a double-click cannot select the first item
-   of the submenu that just opened. */
+   the highlight to the clicked item, then press E to open it (or to
+   turn the item on or off on a list that shows On and Off, such as
+   Select Service Types). The mouse wheel over the mirror sends one
+   arrow per notch. Only menu screens with a highlight bar are
+   clickable; the scanning screen, the volume/squelch popups, Quick Key
+   Navigation, and confirmations do nothing. The same sendKey path runs
+   in demo mode, so demo menus navigate the same way. Steps go out
+   ~240 ms apart, matching the 5 Hz GST heartbeat, so the highlight
+   keeps up with the keys. After E, a short guard blocks another click
+   until the mirror has had time to show the new screen, so a
+   double-click cannot select the first item of the submenu that just
+   opened. A click that lands while a walk (or a wheel drain) is still
+   in flight is QUEUED, never silently dropped: it runs when the
+   current walk finishes, but only if the menu is still the same screen
+   (a toggle keeps the same screen; opening a submenu does not, so a
+   stale click is dropped instead of misfiring). The walk re-reads the
+   highlight position fresh after waiting for the wheel, and checks the
+   mirror shows the highlight on the clicked item before pressing E, so
+   E never opens or toggles the wrong item. */
 const MENU_STEP_MS=240;
 const MENU_GUARD_MS=600;
 let menuNavBusy=false;
+let menuClickPending=null;
 let wheelQueue=[], wheelBusy=false;
 function menuItemAtDiv(divIdx){
   const ms=S.menuState; if(!ms) return -1;
   for(let i=0;i<ms.items.length;i++){ if(ms.items[i].div===divIdx) return i; }
   return -1;
 }
+// Screen fingerprint for a pending click: the item names only, without
+// the trailing :On / :--- state, so toggling an item does not change it.
+function menuKey(ms){
+  return ms.items.map(function(it){ return it.text.replace(/:[^:]*$/, ''); }).join('|');
+}
+function menuNavStatus(msg){
+  const el=$('menuNavStatus'); if(el) el.textContent=msg||'';
+}
+function waitForSelected(targetIdx, timeoutMs){
+  const t0=Date.now();
+  return (async function poll(){
+    while(Date.now()-t0<timeoutMs){
+      const ms=S.menuState;
+      if(ms && ms.selected===targetIdx) return true;
+      await sleep(50);
+    }
+    return false;
+  })();
+}
 async function menuNavigateTo(targetIdx){
-  if(menuNavBusy) return;
   const ms=S.menuState;
   if(!ms || ms.selected<0 || targetIdx<0 || targetIdx>=ms.items.length) return;
+  if(menuNavBusy){
+    // A walk is still in flight. Queue this click instead of dropping
+    // it: it runs when the current walk finishes, but only if the menu
+    // is still the same screen.
+    menuClickPending={targetIdx:targetIdx, key:menuKey(ms)};
+    menuNavStatus('Queued: finishing the current move first...');
+    return;
+  }
+  runMenuNav(targetIdx);
+}
+async function runMenuNav(targetIdx){
   menuNavBusy=true;
   try{
     // Wait for any queued wheel steps to finish first, so the two
     // never interleave their arrows.
     while(wheelBusy){ await sleep(50); }
-    if(targetIdx!==ms.selected){
-      const steps=targetIdx-ms.selected;
+    // Re-read the menu fresh: the wheel may have moved the highlight
+    // while we waited, so the selected index from click time can be stale.
+    let ms=S.menuState;
+    if(!ms || ms.selected<0 || targetIdx<0 || targetIdx>=ms.items.length) return;
+    const startSel=ms.selected;
+    const label=ms.items[targetIdx].text.replace(/:.*$/, '').trim();
+    menuNavStatus('Moving to '+label+'...');
+    // Walk the highlight to the clicked item.
+    const steps=targetIdx-ms.selected;
+    if(steps!==0){
       const dir=steps>0?'>':'<';
       for(let i=0;i<Math.abs(steps);i++){
         await sendKey(dir);
         await sleep(MENU_STEP_MS);
       }
     }
+    // Let the mirror catch up (one GST heartbeat), then check the
+    // highlight really landed on the clicked item.
+    await waitForSelected(targetIdx, 500);
+    ms=S.menuState;
+    if(ms && ms.selected!==targetIdx && ms.selected!==startSel){
+      // It moved but landed short or long: one correction walk from
+      // the position the mirror actually shows.
+      const corr=targetIdx-ms.selected;
+      const cdir=corr>0?'>':'<';
+      for(let i=0;i<Math.abs(corr);i++){
+        await sendKey(cdir);
+        await sleep(MENU_STEP_MS);
+      }
+      await waitForSelected(targetIdx, 500);
+      ms=S.menuState;
+    }
+    if(!ms || ms.selected!==targetIdx){
+      // The highlight never reached the clicked item (or never moved
+      // at all). Do not press E: it would open or toggle the wrong item.
+      menuNavStatus('Highlight did not reach '+label+'. Try the keypad arrows, then click again.');
+      return;
+    }
+    // On the clicked item: E opens it, or toggles it on an On/Off list.
+    menuNavStatus('Opening '+label+'...');
     await sendKey('E');
     await sleep(MENU_GUARD_MS);
   }finally{
     menuNavBusy=false;
+    menuNavStatus('');
+    const pend=menuClickPending; menuClickPending=null;
+    if(pend){
+      const cur=S.menuState;
+      if(cur && cur.items.length && menuKey(cur)===pend.key) runMenuNav(pend.targetIdx);
+    }
   }
 }
 function menuWheelStep(dir){
@@ -1462,7 +1539,8 @@ async function pumpWheelQueue(){
 $('lcdMirror').addEventListener('click', function(e){
   const ms=S.menuState;
   if(!ms || !ms.items.length || ms.selected<0) return;
-  if(menuNavBusy || wheelBusy) return;
+  // No busy check here: menuNavigateTo queues a click that lands
+  // while a walk is in flight, instead of dropping it.
   const m=$('lcdMirror');
   const el=e.target.closest('.lcd-line, .lcd-bar');
   if(!el || !m.contains(el)) return;
