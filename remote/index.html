@@ -90,6 +90,22 @@
     font-size:var(--mirror); font-weight:700; line-height:1.35;
     text-shadow:0 0 8px var(--lcd-glow);
   }
+  /* Structured radio screen: the raw GST text is a comma dump. parseScreenText
+     pulls the real values out and renderScreen lays them out like the radio's
+     own display, clean and organized, everything visible at once. */
+  .mirror .scr-top{ display:flex; justify-content:space-between; gap:12px;
+    font-size:calc(var(--mirror) - 8px); color:var(--lcd-fg); opacity:.9; }
+  .mirror .scr-sys{ font-size:calc(var(--mirror) + 2px); line-height:1.2; margin-top:8px; }
+  .mirror .scr-site{ font-size:calc(var(--mirror) - 4px); opacity:.92; margin-top:2px; }
+  .mirror .scr-freq{ font-size:calc(var(--mirror) + 10px); line-height:1.15; margin-top:10px; }
+  .mirror .scr-freq small{ font-size:calc(var(--mirror) - 6px); }
+  .mirror .scr-mode{ font-size:calc(var(--mirror) - 4px); margin-top:6px; }
+  .mirror .scr-stats{ font-size:calc(var(--mirror) - 8px); opacity:.92; margin-top:8px;
+    border-top:1px solid var(--lcd-fg); padding-top:8px; }
+  .mirror .scr-bottom{ display:flex; justify-content:space-between; gap:12px;
+    font-size:calc(var(--mirror) - 8px); margin-top:8px;
+    border-top:1px solid var(--lcd-fg); padding-top:8px; }
+  .mirror .scr-status{ font-size:calc(var(--mirror) - 4px); margin-top:6px; }
   .captions{ border:2px solid var(--border); border-radius:14px; background:var(--surface);
     padding:12px; margin:12px 0; min-height:120px; }
   .cap{ font-size:var(--caption); font-weight:700; line-height:1.6; margin:10px 0; }
@@ -386,21 +402,103 @@ function onNotification(data){
     return;
   }
 }
+/* ---- radio screen: parse the GST text into real values and render a
+   clean, organized display (not a raw comma dump) ---- */
+S.screen={};
+function pick(re, text){
+  const m=text.match(re);
+  return m ? m[1].trim() : '';
+}
+function parseScreenText(text){
+  const sc=S.screen;
+  const dt=pick(/([A-Z][a-z]{2}\s*\d{1,2}\s+\d{1,2}:\d{2})/, text);
+  if(dt) sc.datetime=dt;
+  const fr=pick(/([\d.]+)\s*MHz/, text);
+  if(fr) sc.freq=fr;
+  const vo=pick(/VOL:\s*(\d+)/, text);
+  if(vo) sc.vol=vo;
+  const sq=pick(/SQL:\s*(\d+)/, text);
+  if(sq) sc.sql=sq;
+  const ba=pick(/Batt:\s*([\d.]+)V/, text);
+  if(ba) sc.batt=ba;
+  const rs=pick(/RSSI:\s*(-?\d+)\s*dBm/, text);
+  if(rs) sc.rssi=rs;
+  const na=pick(/NAC:\s*([A-Fa-f0-9]+)/, text);
+  if(na) sc.nac=na;
+  const si=pick(/Sys ID:\s*([A-Fa-f0-9]+)/, text);
+  if(si) sc.sysId=si;
+  const st=pick(/Site ID:\s*(\d+)/, text);
+  if(st) sc.siteId=st;
+  const ui=pick(/UID:\s*(\d+|---)/, text);
+  if(ui) sc.uid=ui;
+  const tg=pick(/TGID:\s*(\d+)/, text);
+  if(tg) sc.tgid=tg;
+  // System and site names come from the comma fields, not labels.
+  const fields=text.split(',').map(function(f){ return f.trim(); }).filter(function(f){ return f.length>0; });
+  for(const f of fields){
+    if(/Simulcast/i.test(f) && !sc.site) sc.site=f.replace(/\s+/g,' ').trim();
+    if(/Trunking|Discovery|Searching|Scanning/i.test(f) && !/F0:|S0:|D0:/.test(f)){
+      const clean=f.replace(/\s+/g,' ').trim();
+      if(clean.length>3 && clean.length<40) sc.mode=clean;
+    }
+  }
+  if(/P25\s+Trunk/i.test(text)) sc.modeType='P25 Trunk';
+  if(/Searching/i.test(text)) sc.status='Searching...';
+  else if(/Scanning/i.test(text)) sc.status='Scanning';
+  if(/LINK/i.test(text)) sc.link=true;
+  // System name: prefer the full name from channel info; fall back to the
+  // GST name field (the long text field that is not a label or a site).
+  if(S.currentSystem) sc.system=S.currentSystem;
+  if(!sc.system){
+    for(const f of fields){
+      if(f.length>8 && /[A-Za-z]/.test(f) && !/^(GST|ST|F0:|S0:|D0:|Tag:|VOL:|RSSI:|Batt:|P25|Sys ID|Site ID|UID|TGID|NAC|Custom|STGRG|DATA)/.test(f) && !/MHz|Simulcast|Trunking|Discovery|Searching|Scanning/.test(f)){
+        sc.system=f.replace(/\s+/g,' ').trim();
+        break;
+      }
+    }
+  }
+  if(S.currentTG && !sc.tgid) sc.tgid=S.currentTG;
+  if(S.currentFreq && !sc.freq) sc.freq=S.currentFreq.replace(/\s*MHz/i,'');
+}
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function renderScreen(){
+  const sc=S.screen, m=$('mirror');
+  if(!sc.system && !sc.freq && !sc.datetime){
+    // Nothing parsed yet: show the cleaned text (commas dropped) instead
+    // of the raw dump.
+    return;
+  }
+  let h='';
+  h+='<div class="scr-top"><span>'+esc(sc.datetime||'')+'</span><span>'+(sc.batt?('Batt '+esc(sc.batt)+'V'):'')+'</span></div>';
+  if(sc.system) h+='<div class="scr-sys">'+esc(sc.system)+'</div>';
+  if(sc.site) h+='<div class="scr-site">'+esc(sc.site)+'</div>';
+  if(sc.freq) h+='<div class="scr-freq">'+esc(sc.freq)+' <small>MHz</small></div>';
+  const modeBits=[];
+  if(sc.modeType) modeBits.push(sc.modeType);
+  if(sc.mode && sc.mode!==sc.modeType) modeBits.push(sc.mode);
+  if(modeBits.length) h+='<div class="scr-mode">'+esc(modeBits.join('  •  '))+'</div>';
+  if(sc.status) h+='<div class="scr-status">'+esc(sc.status)+'</div>';
+  const stats=[];
+  if(sc.tgid) stats.push('TGID '+sc.tgid);
+  if(sc.nac) stats.push('NAC '+sc.nac);
+  if(sc.sysId) stats.push('Sys '+sc.sysId);
+  if(sc.siteId) stats.push('Site '+sc.siteId);
+  if(sc.uid && sc.uid!=='---') stats.push('UID '+sc.uid);
+  if(stats.length) h+='<div class="scr-stats">'+esc(stats.join('   •   '))+'</div>';
+  const bot=[];
+  if(sc.vol!=null) bot.push('VOL '+sc.vol);
+  if(sc.sql!=null) bot.push('SQL '+sc.sql);
+  if(sc.rssi!=null) bot.push('RSSI '+sc.rssi+'dBm');
+  if(sc.link) bot.push('LINK');
+  if(bot.length) h+='<div class="scr-bottom"><span>'+esc(bot.join('   •   '))+'</span></div>';
+  m.innerHTML=h;
+}
 function handleDisplayText(text, seq){
   if(text.indexOf('KEY,OK')>=0) return; // radio ack, not screen text
-  const m=$('mirror');
-  // Full-screen snapshots are long; line updates are short. Replace the mirror
-  // with the newest snapshot, and append line updates.
-  if(text.length>120){ m.textContent=text; }
-  else{
-    // line update: replace the matching line if present, else append
-    const lines=m.textContent.split('\n');
-    const key=text.split(',')[0];
-    let done=false;
-    for(let i=0;i<lines.length;i++){ if(lines[i].indexOf(key)===0){ lines[i]=text; done=true; break; } }
-    if(!done) lines.push(text);
-    m.textContent=lines.join('\n');
-  }
+  parseScreenText(text);
+  renderScreen();
   // pull VOL/SQL and RSSI out of the text for the banner
   const vm=text.match(/VOL:\s*(\d+)\s+SQL:\s*(\d+)/);
   if(vm) $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
