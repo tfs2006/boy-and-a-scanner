@@ -178,6 +178,10 @@
   .lcd .lcd-bar{ height:0.85em; background:var(--lcd-fg); opacity:.85; margin:2px 0; box-shadow:0 0 8px var(--lcd-glow); }
   .lcd .lcd-pop{ background:var(--lcd-fg); color:var(--lcd-bg); text-shadow:none; }
   .lcd .lcd-foot{ opacity:.85; }
+  /* Clickable menu items: the pointer and a faint hover show that a
+     menu line can be clicked to open it. No layout change. */
+  .lcd .lcd-item{ cursor:pointer; }
+  .lcd .lcd-item:hover{ background:rgba(255,255,255,.12); }
   /* Keyboard typing panel: a plain text field, big enough to type in. */
   #teText{ width:100%; min-height:52px; }
   .te-status{ font-weight:700; }
@@ -280,7 +284,7 @@
   <div class="main">
   <h2 class="sr-desk">Radio screen</h2>
   <div class="mirror lcd" id="lcdMirror" aria-label="Radio display, live mirror" tabindex="0">Radio screen will appear here.</div>
-  <p class="note"><span>Live mirror of the radio screen. Menus show here too.</span> <span id="lastUpdate">No screen data yet.</span></p>
+  <p class="note"><span>Live mirror of the radio screen. In a menu, click an item to open it, or scroll on the mirror to move.</span> <span id="lastUpdate">No screen data yet.</span></p>
 
   <h2 class="sr-desk">Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
@@ -460,6 +464,7 @@ const S = {
   vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
   analyser:null, wfRunning:false, lastPcmMs:0, lastRawMs:0,
   lcdSoftKey:'', lastLcdText:'', demoMenu:null, demoHoldUntil:0, demoFuncUntil:0,
+  menuState:{items:[], selected:-1},
   zipLoc:null, fccCache:{}, mappedSiteKey:'', siteMap:null, siteMarkers:[],
   whisperWorker:null, whisperReady:false, whisperBusy:false,
   currentSystem:'', currentTG:'', currentFreq:'',
@@ -688,23 +693,41 @@ function renderLCDMirror(text){
   const fields=lcdFields(text);
   const body=fields.slice(2).filter(function(f){ return f.length>0; });
   let h='';
+  // Clickable menu state: rebuilt on every render from the radio's own
+  // text. items holds the rendered div index and text of each selectable
+  // menu item; selected is the index into items of the highlighted one.
+  // Only menu screens with a highlight bar have selectable items: Quick
+  // Key Navigation and the All Lists confirmation have no bar, so their
+  // lines are never clickable. Reset on every render so a stale menu can
+  // never be clicked after the radio leaves it.
+  S.menuState={items:[], selected:-1};
   if(isMenuText(text)){
     // Menu: title, underline, then items. The asterisk bar sits directly
     // under the selected item, so that item renders inverted and the bar
     // renders as a solid bar. Anything else (Quick Key digits, the
     // cursor star, the F1/S-/D- rows, confirmation lines) renders as-is.
+    const hasBar=body.some(function(l){ return /^\*+$/.test(l); });
+    let divIdx=0;
     for(let i=0;i<body.length;i++){
       const line=body[i];
       if(/^\*+$/.test(line)){
         h+='<div class="lcd-bar" aria-hidden="true"></div>';
+        divIdx++;
         continue;
       }
       const next=body[i+1];
-      if(next && /^\*+$/.test(next)){
-        h+='<div class="lcd-line lcd-sel">'+esc(line.replace(/\s+$/,''))+'</div>';
-      }else{
-        h+='<div class="lcd-line">'+esc(line.replace(/\s+$/,''))+'</div>';
+      const isSel=!!(next && /^\*+$/.test(next));
+      const isTitle=(i===0);
+      const isUnderline=(i===1 && /^_+$/.test(line));
+      const clickable=hasBar && !isTitle && !isUnderline;
+      if(clickable){
+        if(isSel) S.menuState.selected=S.menuState.items.length;
+        S.menuState.items.push({div:divIdx, text:line.replace(/\s+$/,'')});
       }
+      const cls='lcd-line'+(isSel?' lcd-sel':'')+(clickable?' lcd-item':'');
+      const tip=clickable?' title="Click to open"':'';
+      h+='<div class="'+cls+'"'+tip+'>'+esc(line.replace(/\s+$/,''))+'</div>';
+      divIdx++;
     }
   }else{
     // Scanning: fields in radio order. A VOLUME LEVEL or SQUELCH LEVEL
@@ -1369,6 +1392,95 @@ $('btnTypeBack').addEventListener('click', function(){ sendKey('.'); TE.cur='A';
 document.querySelectorAll('.keypad button').forEach(function(b){
   b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
 });
+
+/* ---- clickable mirror: navigate menus by clicking the screen ----
+   The radio has no touchscreen, so a click on the mirror is translated
+   into the key presses the radio understands: turn the wheel ('<' up,
+   '>' down, release-only, the same keys the keypad arrows send) to walk
+   the highlight to the clicked item, then press E to open it. The mouse
+   wheel over the mirror sends one arrow per notch. Only menu screens
+   with a highlight bar are clickable; the scanning screen, the
+   volume/squelch popups, Quick Key Navigation, and confirmations do
+   nothing. The same sendKey path runs in demo mode, so demo menus
+   navigate the same way. Steps go out ~240 ms apart, matching the 5 Hz
+   GST heartbeat, so the highlight keeps up with the keys. After E, a
+   short guard blocks another click until the mirror has had time to
+   show the new screen, so a double-click cannot select the first item
+   of the submenu that just opened. */
+const MENU_STEP_MS=240;
+const MENU_GUARD_MS=600;
+let menuNavBusy=false;
+let wheelQueue=[], wheelBusy=false;
+function menuItemAtDiv(divIdx){
+  const ms=S.menuState; if(!ms) return -1;
+  for(let i=0;i<ms.items.length;i++){ if(ms.items[i].div===divIdx) return i; }
+  return -1;
+}
+async function menuNavigateTo(targetIdx){
+  if(menuNavBusy) return;
+  const ms=S.menuState;
+  if(!ms || ms.selected<0 || targetIdx<0 || targetIdx>=ms.items.length) return;
+  menuNavBusy=true;
+  try{
+    // Wait for any queued wheel steps to finish first, so the two
+    // never interleave their arrows.
+    while(wheelBusy){ await sleep(50); }
+    if(targetIdx!==ms.selected){
+      const steps=targetIdx-ms.selected;
+      const dir=steps>0?'>':'<';
+      for(let i=0;i<Math.abs(steps);i++){
+        await sendKey(dir);
+        await sleep(MENU_STEP_MS);
+      }
+    }
+    await sendKey('E');
+    await sleep(MENU_GUARD_MS);
+  }finally{
+    menuNavBusy=false;
+  }
+}
+function menuWheelStep(dir){
+  if(wheelQueue.length>=24) return;
+  wheelQueue.push(dir);
+  pumpWheelQueue();
+}
+async function pumpWheelQueue(){
+  if(wheelBusy) return;
+  wheelBusy=true;
+  try{
+    while(wheelQueue.length){
+      const dir=wheelQueue.shift();
+      const ms=S.menuState;
+      if(!ms || !ms.items.length || ms.selected<0){ wheelQueue.length=0; break; }
+      await sendKey(dir);
+      await sleep(MENU_STEP_MS);
+    }
+  }finally{
+    wheelBusy=false;
+  }
+}
+$('lcdMirror').addEventListener('click', function(e){
+  const ms=S.menuState;
+  if(!ms || !ms.items.length || ms.selected<0) return;
+  if(menuNavBusy || wheelBusy) return;
+  const m=$('lcdMirror');
+  const el=e.target.closest('.lcd-line, .lcd-bar');
+  if(!el || !m.contains(el)) return;
+  // Clicking the bar under the highlighted item opens it.
+  if(el.classList.contains('lcd-bar')){ menuNavigateTo(ms.selected); return; }
+  const divIdx=Array.prototype.indexOf.call(m.children, el);
+  const itemIdx=menuItemAtDiv(divIdx);
+  if(itemIdx<0) return;
+  menuNavigateTo(itemIdx);
+});
+$('lcdMirror').addEventListener('wheel', function(e){
+  const ms=S.menuState;
+  // Off a menu, the wheel scrolls the page as normal.
+  if(!ms || !ms.items.length || ms.selected<0) return;
+  e.preventDefault();
+  if(menuNavBusy) return;
+  menuWheelStep(e.deltaY>0?'>':'<');
+}, {passive:false});
 /* Volume and squelch, via the ROT key (verified in the Nov 29
    PacketLogger capture). ROT (rotary push) = '^'. Press ROT to open the
    volume popup, then turn the wheel ('>' raises, '<' lowers,
