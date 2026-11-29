@@ -263,7 +263,7 @@
     <button type="button" data-key="ZIP" class="fn" aria-label="ZIP services"><span>ZIP</span><span class="k-sub">SERVICES</span></button>
     <button type="button" data-key="LIGHT" class="fn" aria-label="Backlight and power">&#9788;/&#9211;</button>
   </div>
-  <p class="note">Number keys, MENU, E, and the arrows go to the radio over Bluetooth. AVOID works too. SYSTEM, DEPT, CHANNEL, and the backlight key are not mapped to a radio key yet, so they tell you that instead of sending a guess. Use the radio's own buttons for those. The radio's own physical buttons keep working while the remote is connected.</p>
+  <p class="note">Number keys, MENU, E, the arrows, SYSTEM, DEPT, CHANNEL, AVOID, REPLAY, and ZIP all go to the radio over Bluetooth. The backlight key is not mapped to a radio key yet, so it tells you that instead of sending a guess. Use the radio's own backlight button for that. The radio's own physical buttons keep working while the remote is connected.</p>
 
   <h2>Playback volume and squelch</h2>
   <div class="volrow">
@@ -1019,36 +1019,28 @@ async function disconnect(){
 }
 async function sendKey(key){
   if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
-  // Soft keys and function keys from the real keypad. The number keys,
-  // E, MENU and arrows are single-character KEY writes, verified from the
-  // live capture. REPLAY and ZIP are app actions. AVOID sends 'L', which
-  // the radio proved is its AVOID code. SYSTEM, DEPT, CHANNEL, and LIGHT
-  // have no verified code, so they show a not-mapped message instead of
-  // sending a guess.
-  if(key==='REPLAY'){ replayLast(); return; }
-  if(key==='ZIP'){ const z=$('zipInput'); if(z){ z.focus(); z.scrollIntoView({block:'center'}); } return; }
-  // Soft keys and function keys whose KEY code is not in the capture.
-  // Guessing single-character codes made the buttons do the wrong thing.
-  // AVOID = 'L' is verified from live radio behavior: David pressed the
-  // backlight key, which sent 'L', and the radio avoided a channel, so
-  // 'L' is the radio's AVOID code. SYSTEM, DEPT, CHANNEL, and LIGHT are
-  // still unknown; they do NOT send a guessed KEY write. They tell the
-  // user the key is not mapped yet, instead of doing something random.
-  if(key==='AVOID'){
-    if(S.demo){ demoKey('L'); return; }
-    await writeFrame(buildKEY('L','H'));
-    setTimeout(function(){ writeFrame(buildKEY('L','R')); }, 120);
-    return;
-  }
-  if(key==='SYS' || key==='DEPT' || key==='CHAN'){
-    setStatus('The '+key+' soft key is not mapped to a radio key yet. Use the radio\'s own SYSTEM, DEPT, or CHANNEL button for now.', false);
+  // Key codes from the Uniden key table (sdsctl, reproducing the SDS200
+  // V1.02 specification p.35) plus the live capture: MENU='M', E='E',
+  // digits '0'-'9', '.', arrows '<' and '>', AVOID='L' (confirmed twice:
+  // the spec table AND David's live test, where sending 'L' avoided a
+  // channel), SYSTEM (Soft 1)='A', DEPT (Soft 2)='B', CHANNEL (Soft 3)
+  // ='C', REPLAY='Y', ZIP='Z'. LIGHT (backlight) is still UNKNOWN: there
+  // is no backlight key in the spec table, so it stays not-mapped. Do not
+  // use 'V' for it; 'V' is the volume-knob push, not the backlight.
+  const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow',
+    A:'System',B:'Department',C:'Channel',L:'Avoid',Y:'Replay',Z:'ZIP'}[key]||('Digit '+key);
+  const radioKey={SYS:'A',DEPT:'B',CHAN:'C',AVOID:'L',REPLAY:'Y',ZIP:'Z'}[key];
+  if(radioKey){
+    if(S.demo){ demoKey(radioKey); return; }
+    await writeFrame(buildKEY(radioKey,'H'));
+    setTimeout(function(){ writeFrame(buildKEY(radioKey,'R')); }, 120);
+    if(S.speakChan) speak(label);
     return;
   }
   if(key==='LIGHT'){
     setStatus('The backlight key is not mapped to a radio key yet. Use the radio\'s own backlight button for now.', false);
     return;
   }
-  const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
   if(S.demo){ demoKey(key); return; }
   // Arrows send release only; everything else sends hold then release.
   if(key==='<' || key==='>'){
@@ -1058,15 +1050,6 @@ async function sendKey(key){
     setTimeout(function(){ writeFrame(buildKEY(key,'R')); }, 120);
   }
   if(S.speakChan) speak(label);
-}
-function replayLast(){
-  // Play back the most recent recording in the history log. Uses the
-  // history data directly, not a button lookup, so it works even when the
-  // log is filtered by a search.
-  for(const h of S.history){
-    if(h.rec){ playRecording(h.rec); return; }
-  }
-  setStatus('No recording to replay yet.', false);
 }
 
 /* ---- keypad + volume/squelch ---- */
@@ -1251,7 +1234,8 @@ let SIM=null;
 function demoKey(key){
   // Show the press in the status line. The old code overwrote the whole
   // mirror with "Key X pressed", wiping the demo screen on every press.
-  const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
+  const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow',
+    A:'System',B:'Department',C:'Channel',L:'Avoid',Y:'Replay',Z:'ZIP'}[key]||('Digit '+key);
   setStatus('Demo: '+label+' pressed. The real radio would move its menus here.', true);
 }
 function startDemo(){
