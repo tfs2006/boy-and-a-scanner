@@ -45,13 +45,13 @@
   @media (min-width:1000px){
     .wrap{ max-width:1180px; }
     .layout{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
-    .keypad button{ min-height:54px; height:54px; }
+    .keypad button{ min-height:48px; height:48px; }
     .keypad button .k-num{ font-size:calc(var(--btn) + 4px); }
-    .keypad button.soft{ height:44px; }
-    .keypad button.fn{ height:48px; }
-    .log{ max-height:200px; }
-    .captions{ max-height:150px; overflow-y:auto; }
-    h2{ margin:14px 0 6px; }
+    .keypad button.soft{ height:40px; }
+    .keypad button.fn{ height:44px; }
+    .log{ max-height:160px; }
+    .captions{ max-height:120px; overflow-y:auto; }
+    h2{ margin:8px 0 4px; }
     .device{ padding:12px 16px 14px; }
     .sub{ display:none; }
     #connNote{ display:none; }
@@ -59,10 +59,21 @@
     details p{ margin:6px 0; }
     .note{ font-size:calc(var(--base) - 3px); margin:6px 0; }
     .banner{ padding:8px 14px; margin:8px 0; }
-    .banner .sys{ font-size:calc(var(--base) + 8px); }
-    .banner .tg{ font-size:calc(var(--base) + 2px); }
+    .banner .sys{ display:none; }
+    .banner .tg{ display:none; }
     .status{ padding:8px 14px; margin:8px 0; }
-    .mirror{ padding:10px 14px; margin:8px 0; }
+    .mirror{ padding:10px 14px; margin:8px 0; font-size:24px; }
+    .mirror .scr-top{ font-size:16px; }
+    .mirror .scr-sys{ font-size:26px; }
+    .mirror .scr-site{ font-size:20px; }
+    .mirror .scr-freq{ font-size:34px; }
+    .mirror .scr-freq small{ font-size:18px; }
+    .mirror .scr-mode{ font-size:20px; }
+    .mirror .scr-stats{ font-size:16px; }
+    .mirror .scr-bottom{ font-size:16px; }
+    .mirror .scr-status{ font-size:20px; }
+    .volrow .vbtn{ width:52px; height:52px; font-size:24px; }
+    .volrow input[type="range"]{ height:40px; }
   }
   /* Device face: the whole app sits on a radio-like faceplate. */
   .device{
@@ -220,6 +231,12 @@
   <div class="main">
   <h2>Radio screen</h2>
   <div class="mirror" id="mirror" aria-label="Radio display mirror" tabindex="0">Radio screen will appear here.</div>
+  <p class="note" id="lastUpdate">No screen data yet.</p>
+  <details>
+    <summary>Show raw screen text</summary>
+    <p class="note">The exact text the radio sent, before the app tidies it into the screen above. Useful to check what the radio really says when something looks wrong.</p>
+    <pre id="rawScreen" style="white-space:pre-wrap; word-break:break-word; font-size:calc(var(--base) - 3px); margin:8px 0 0;">No screen data yet.</pre>
+  </details>
 
   <h2>Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
@@ -246,24 +263,24 @@
     <button type="button" data-key="ZIP" class="fn" aria-label="ZIP services"><span>ZIP</span><span class="k-sub">SERVICES</span></button>
     <button type="button" data-key="LIGHT" class="fn" aria-label="Backlight and power">&#9788;/&#9211;</button>
   </div>
-  <p class="note">Every key press is sent to the radio over Bluetooth. The radio's own physical buttons keep working while the remote is connected.</p>
+  <p class="note">Number keys, MENU, E, and the arrows go to the radio over Bluetooth. AVOID works too. SYSTEM, DEPT, CHANNEL, and the backlight key are not mapped to a radio key yet, so they tell you that instead of sending a guess. Use the radio's own buttons for those. The radio's own physical buttons keep working while the remote is connected.</p>
 
-  <h2>Volume and squelch</h2>
+  <h2>Playback volume and squelch</h2>
   <div class="volrow">
     <button class="vbtn" type="button" id="volDown" aria-label="Volume down">-</button>
     <label for="volSlider" class="sr">Volume</label>
     <input type="range" id="volSlider" min="0" max="15" step="1" value="8" aria-label="Volume level">
     <button class="vbtn" type="button" id="volUp" aria-label="Volume up">+</button>
-    <span id="volVal" aria-live="polite">Volume 8</span>
+    <span id="volVal" aria-live="polite">Playback volume 8</span>
   </div>
   <div class="volrow">
     <button class="vbtn" type="button" id="sqlDown" aria-label="Squelch down">-</button>
     <label for="sqlSlider" class="sr">Squelch</label>
-    <input type="range" id="sqlSlider" min="0" max="15" step="1" value="2" aria-label="Squelch level">
+    <input type="range" id="sqlSlider" min="0" max="15" step="1" value="2" aria-label="Squelch level reported by the radio" disabled>
     <button class="vbtn" type="button" id="sqlUp" aria-label="Squelch up">+</button>
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
-  <p class="note">Volume and squelch change through the radio's own menu keys. Tap the plus or minus buttons and the app sends the key presses for you. The sliders are a display and a quick way to set a target; the buttons do the work.</p>
+  <p class="note">The volume slider sets how loud the scanner audio plays on this device. It starts at the radio's volume when you connect, then stays where you put it. The radio's own volume knob still sets the radio's volume, and the radio's VOL number is shown on the screen above and in the status line. Squelch is set on the radio itself; the number here only shows what the radio reports.</p>
   </div>
   <div class="side">
   <h2>What is being said</h2>
@@ -342,6 +359,7 @@ const S = {
   audioCtx:null, opusDecoder:null, nextPlayTime:0, muted:false,
   recording:false, recChunks:[], recStart:0,
   captionsOn:true, speakCap:false, speakChan:true,
+  volSynced:false,
   vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
   whisperWorker:null, whisperReady:false, whisperBusy:false,
   currentSystem:'', currentTG:'', currentFreq:'',
@@ -483,7 +501,10 @@ function parseScreenText(text){
   // System and site names come from the comma fields, not labels.
   const fields=text.split(',').map(function(f){ return f.trim(); }).filter(function(f){ return f.length>0; });
   for(const f of fields){
-    if(/Simulcast/i.test(f) && !sc.site) sc.site=f.replace(/\s+/g,' ').trim();
+    // The site line arrives again whenever the radio changes sites, so
+    // always take the latest one. The old code only set it once, which
+    // left the previous site on the screen after a site change.
+    if(/Simulcast/i.test(f)) sc.site=f.replace(/\s+/g,' ').trim();
     if(/Trunking|Discovery|Searching|Scanning/i.test(f) && !/F0:|S0:|D0:/.test(f)){
       const clean=f.replace(/\s+/g,' ').trim();
       if(clean.length>3 && clean.length<40) sc.mode=clean;
@@ -498,6 +519,10 @@ function parseScreenText(text){
   if(S.currentSystem) sc.system=S.currentSystem;
   if(!sc.system){
     for(const f of fields){
+      // Skip the date/time field (e.g. "Nov28 22:48"): the old fallback
+      // grabbed it as the system name when no channel info had arrived
+      // yet, so the mirror showed the date where the system goes.
+      if(/\d{1,2}:\d{2}/.test(f)) continue;
       if(f.length>8 && /[A-Za-z]/.test(f) && !/^(GST|ST|F0:|S0:|D0:|Tag:|VOL:|RSSI:|Batt:|P25|Sys ID|Site ID|UID|TGID|NAC|Custom|STGRG|DATA)/.test(f) && !/MHz|Simulcast|Trunking|Discovery|Searching|Scanning/.test(f)){
         sc.system=f.replace(/\s+/g,' ').trim();
         break;
@@ -546,15 +571,25 @@ function handleDisplayText(text, seq){
   if(text.indexOf('KEY,OK')>=0) return; // radio ack, not screen text
   parseScreenText(text);
   renderScreen();
+  // Raw text and last-update time, so the user can see exactly what the
+  // radio sent and that the link is still live.
+  const raw=$('rawScreen'); if(raw) raw.textContent=text;
+  const lu=$('lastUpdate');
+  if(lu) lu.textContent='Last screen update: '+new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'});
   // pull VOL/SQL and RSSI out of the text for the banner
   const vm=text.match(/VOL:\s*(\d+)\s+SQL:\s*(\d+)/);
   if(vm){
     $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
     // Sync the sliders to what the radio reports, so the app never shows
-    // a stale volume (e.g. 8 when the radio says 9). This updates the
-    // display only; the playback gain follows the volume slider.
+    // a stale volume (e.g. 8 when the radio says 9). The volume slider is
+    // the playback loudness on this device: it takes the radio's VOL once,
+    // when the link first comes up, and after that it stays where the user
+    // puts it. Syncing on every frame used to snap the slider back within
+    // a fifth of a second of any button press, so the volume buttons
+    // appeared to do nothing. Squelch is display-only, so it keeps
+    // following the radio on every frame.
     const rv=parseInt(vm[1],10), rs=parseInt(vm[2],10);
-    if(!isNaN(rv) && document.activeElement!==$('volSlider')) setVol(rv);
+    if(!isNaN(rv) && !S.volSynced){ setVol(rv); S.volSynced=true; }
     if(!isNaN(rs)) setSql(rs);
   }
   const rm=text.match(/RSSI:\s*(-?\d+)dBm/);
@@ -577,7 +612,11 @@ function handleChannelInfo(text, type){
   let tg='', freq='';
   const tgm=text.match(/TGID:(\d+)/); if(tgm) tg=tgm[1];
   const fm=text.match(/([\d.]+)MHz/); if(fm) freq=fm[1]+' MHz';
-  if(!tg && parts.length>1) tg=(parts[parts.length-1]||'').trim();
+  // No TGID label: for a short (a0) message the talkgroup is the second
+  // field; for a detailed (a2) message it is the third. Never take the
+  // last field, it can be a different number (e.g. a channel number).
+  if(!tg && type===0xa0 && parts.length>1) tg=(parts[1]||'').trim();
+  if(!tg && type===0xa2 && parts.length>2 && /^\d+$/.test((parts[2]||'').trim())) tg=parts[2].trim();
   if(system) S.currentSystem=system;
   if(tg) S.currentTG=tg;
   if(freq) S.currentFreq=freq;
@@ -657,7 +696,10 @@ function onDecodedAudio(ad){
       src.buffer=buf;
       if(S.playGain) src.connect(S.playGain);
       else src.connect(S.audioCtx.destination);
-      const t=Math.max(S.audioCtx.currentTime, S.nextPlayTime);
+      let t=Math.max(S.audioCtx.currentTime, S.nextPlayTime);
+      // If decoding stalled, nextPlayTime can sit seconds in the future
+      // and delay new audio. Never schedule more than half a second out.
+      if(t>S.audioCtx.currentTime+0.5) t=S.audioCtx.currentTime;
       src.start(t);
       S.nextPlayTime=t + pcm.length/48000;
     }catch(e){}
@@ -718,9 +760,12 @@ function ensureWhisper(){
     S.whisperWorker.onmessage=function(e){
       const d=e.data||{};
       if(d.type==='ready'){ S.whisperReady=true; }
-      if(d.type==='result' && d.text && d.text.trim()){
-        addCaption(d.text.trim(), S.currentSystem, S.currentTG, S.currentFreq);
+      if(d.type==='result'){
+        // Always release the busy flag, even for an empty result. The old
+        // code only cleared it when text came back, so one empty result
+        // blocked every caption after it, forever.
         S.whisperBusy=false;
+        if(d.text && d.text.trim()) addCaption(d.text.trim(), S.currentSystem, S.currentTG, S.currentFreq);
       }else if(d.type==='error'){ S.whisperBusy=false; }
     };
     const model = (window.innerWidth<700) ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base.en';
@@ -776,6 +821,7 @@ function renderHistory(){
     div.appendChild(lt); div.appendChild(lc);
     if(h.rec){
       const b=document.createElement('button'); b.type='button'; b.textContent='Play recording';
+      b.setAttribute('data-rec','1');
       b.addEventListener('click', function(){ playRecording(h.rec); });
       div.appendChild(b);
     }
@@ -785,13 +831,18 @@ function renderHistory(){
 function playRecording(pcmChunks){
   ensureAudio();
   if(!S.audioCtx || !pcmChunks || !pcmChunks.length) return;
+  if(S.muted) return; // a replayed recording obeys Mute, like live audio
   let total=0; for(const c of pcmChunks) total+=c.length;
   const merged=new Float32Array(total); let off=0;
   for(const c of pcmChunks){ merged.set(c,off); off+=c.length; }
   const buf=S.audioCtx.createBuffer(1, merged.length, 48000);
   buf.getChannelData(0).set(merged);
   const src=S.audioCtx.createBufferSource(); src.buffer=buf;
-  src.connect(S.audioCtx.destination); src.start();
+  // Play through the volume gain node, like live audio, so the volume
+  // slider controls replay loudness too.
+  if(S.playGain) src.connect(S.playGain);
+  else src.connect(S.audioCtx.destination);
+  src.start();
 }
 
 /* ---- BLE: connect, heartbeat, keys, reconnect ----
@@ -929,7 +980,7 @@ async function attachDevice(device){
       const data=parseFrame(ev.target.value);
       if(data) onNotification(data);
     });
-    S.connected=true; S.reconnectDelay=1000;
+    S.connected=true; S.reconnectDelay=1000; S.volSynced=false;
     setStatusStep('Connected to '+(device.name||'SDS150')+'.', true, '');
     armWatchdog();
     startHeartbeat();
@@ -969,10 +1020,11 @@ async function disconnect(){
 async function sendKey(key){
   if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
   // Soft keys and function keys from the real keypad. The number keys,
-  // E, MENU and arrows are single-character KEY writes. The soft keys
-  // (SYSTEM/DEPT/CHANNEL) and function keys (AVOID, REPLAY, ZIP, LIGHT)
-  // are handled by the app where they have an app action; the radio
-  // functions go through the menu where a single key does not exist.
+  // E, MENU and arrows are single-character KEY writes, verified from the
+  // live capture. REPLAY and ZIP are app actions. AVOID sends 'L', which
+  // the radio proved is its AVOID code. SYSTEM, DEPT, CHANNEL, and LIGHT
+  // have no verified code, so they show a not-mapped message instead of
+  // sending a guess.
   if(key==='REPLAY'){ replayLast(); return; }
   if(key==='ZIP'){ const z=$('zipInput'); if(z){ z.focus(); z.scrollIntoView({block:'center'}); } return; }
   // Soft keys and function keys whose KEY code is not in the capture.
@@ -1008,11 +1060,13 @@ async function sendKey(key){
   if(S.speakChan) speak(label);
 }
 function replayLast(){
-  // Play back the most recent recording in the history log.
-  const log=$('history');
-  const btn=log ? log.querySelector('button[data-rec]') : null;
-  if(btn){ btn.click(); }
-  else setStatus('No recording to replay yet.', false);
+  // Play back the most recent recording in the history log. Uses the
+  // history data directly, not a button lookup, so it works even when the
+  // log is filtered by a search.
+  for(const h of S.history){
+    if(h.rec){ playRecording(h.rec); return; }
+  }
+  setStatus('No recording to replay yet.', false);
 }
 
 /* ---- keypad + volume/squelch ---- */
@@ -1029,7 +1083,7 @@ document.querySelectorAll('.keypad button').forEach(function(b){
    (the playback gain). It works every time. Squelch is shown from the
    radio's own screen data and is set on the radio itself. */
 function setVol(v){
-  $('volSlider').value=v; $('volVal').textContent='Volume '+v;
+  $('volSlider').value=v; $('volVal').textContent='Playback volume '+v;
   ensureAudio();
   if(S.playGain) S.playGain.gain.value=playVolToGain(v);
 }
@@ -1139,17 +1193,30 @@ $('btnZip').addEventListener('click', async function(){
   if(!/^\d{5}$/.test(zip)){ box.innerHTML='<p>Enter a 5-digit ZIP code.</p>'; return; }
   box.innerHTML='<p>Looking up systems for '+zip+'...</p>';
   try{
-    const res=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
+    // Step 1: the zip action returns the location (city, state, county).
+    const res1=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
       method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({action:'zip', zip:zip})
     });
-    const data=await res.json();
-    const systems=(data.systems||data.rows||[]);
-    if(!systems.length){ box.innerHTML='<p>No systems found for '+zip+'. Try ScanPilot for the full search.</p>'; return; }
-    let html='<p><strong>'+systems.length+' systems near '+zip+'.</strong> Open ScanPilot to build the programming file, then write it to the radio over USB.</p><ul>';
-    systems.slice(0,8).forEach(function(s){
-      html+='<li>'+String(s.name||s.system||'System')+'</li>';
+    const data1=await res1.json();
+    const loc=data1.result||data1;
+    const state=loc.state, county=loc.county;
+    if(!state || !county){ box.innerHTML='<p>Could not find that ZIP code. Check the number and try again.</p>'; return; }
+    box.innerHTML='<p>Found '+esc(loc.city||'')+', '+esc(county)+' County, '+esc(state)+'. Loading frequencies...</p>';
+    // Step 2: the search action returns the raw frequency rows for the county.
+    const res2=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'search', state:state, county:county})
     });
+    const data2=await res2.json();
+    const r=data2.result||data2;
+    const conv=r.conventional||[], trunk=r.trunked||[];
+    const total=conv.length+trunk.length;
+    if(!total){ box.innerHTML='<p>No frequencies found for '+esc(county)+' County, '+esc(state)+'. Try ScanPilot for the full search.</p>'; return; }
+    let html='<p><strong>'+total+' frequencies near '+zip+'.</strong> '+esc(county)+' County, '+esc(state)+': '+conv.length+' conventional and '+trunk.length+' trunked. Open ScanPilot to build the programming file, then write it to the radio over USB.</p><ul>';
+    const samples=conv.slice(0,4).map(function(c){ return (c.entity||'Unknown')+' '+ (c.freq||'')+' MHz'; })
+      .concat(trunk.slice(0,4).map(function(t){ return (t.entity||'Unknown')+' '+ (t.freq||'')+' MHz'; }));
+    samples.slice(0,8).forEach(function(s){ html+='<li>'+esc(s)+'</li>'; });
     html+='</ul><p><button type="button" id="btnZipOpen">Open ScanPilot to program these</button></p>';
     box.innerHTML=html;
     const b=$('btnZipOpen'); if(b) b.addEventListener('click', function(){ window.open('https://uniden-scanner-programming-software.vercel.app','_blank'); });
@@ -1160,20 +1227,20 @@ $('btnZip').addEventListener('click', async function(){
 /* Key-macro helper: turn a list on/off with the radio's own menu keys. */
 function listMacro(on){
   const name=($('listName').value||'').trim();
-  $('listNote').textContent = name ?
-    ('Turning "'+name+'" '+(on?'on':'off')+'. Sending the menu key presses one step at a time. Watch the radio screen.') :
-    'Enter a list name first, then tap Turn list on or off.';
-  if(!name) return;
-  // MENU, down to Select Lists to Monitor, E, find the list, E to toggle, MENU back out.
-  // The steps are sent with pauses so the radio can keep up. The exact number of
-  // down-arrow presses depends on where the list sits in the menu; the user
-  // watches the screen and can stop at any point.
-  const steps=['M','E'];
-  let i=0;
-  const timer=setInterval(function(){
-    if(i>=steps.length){ clearInterval(timer); return; }
-    sendKey(steps[i]); i++;
-  }, 600);
+  if(!name){
+    $('listNote').textContent='Enter a list name first, then tap Turn list on or off.';
+    return;
+  }
+  // The helper only opens the menu. It does NOT guess the arrow presses
+  // to reach the list, because the number of presses depends on where the
+  // list sits in the menu and a wrong guess lands on the wrong item. The
+  // old version pressed MENU then E and stopped, which selected whatever
+  // the first menu item happened to be and left the radio stuck in a menu.
+  // First this opens the menu. Next use the arrow keys on the keypad to
+  // find Select Lists to Monitor and press E. Then find your list, press E
+  // to turn it on or off, then press MENU to go back to scanning.
+  $('listNote').textContent='Opening the menu for "'+name+'". Next use the arrow keys on the keypad to find Select Lists to Monitor and press E. Then find "'+name+'", press E to turn it '+(on?'on':'off')+', then press MENU to go back to scanning.';
+  sendKey('M');
 }
 $('btnListOn').addEventListener('click', function(){ listMacro(true); });
 $('btnListOff').addEventListener('click', function(){ listMacro(false); });
@@ -1182,8 +1249,10 @@ $('btnListOff').addEventListener('click', function(){ listMacro(false); });
 let demoTimer=null, demoStart=0, demoIdx={a:0,d:0,c:0};
 let SIM=null;
 function demoKey(key){
-  const m=$('mirror');
-  m.textContent='Key '+key+' pressed (demo). The real radio would move its menus here.';
+  // Show the press in the status line. The old code overwrote the whole
+  // mirror with "Key X pressed", wiping the demo screen on every press.
+  const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
+  setStatus('Demo: '+label+' pressed. The real radio would move its menus here.', true);
 }
 function startDemo(){
   ensureAudio();
@@ -1193,6 +1262,7 @@ function startDemo(){
     return;
   }
   SIM=data; demoIdx={a:0,d:0,c:0}; demoStart=performance.now();
+  S.volSynced=false;
   // show the first display frame right away
   if(SIM.display && SIM.display.length) handleDisplayText(SIM.display[0].text, 0);
   if(SIM.chan && SIM.chan.length) handleChannelInfo(SIM.chan[0].text, 0xa2);
