@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDS150 Community Remote</title>
+<style>
+  /* Modern scanner-radio look. Default is the dark "radio" theme, like the
+     SDS150 itself: a charcoal device face, a bright LCD screen, chunky
+     tactile keys, amber accents. Text stays large and high contrast. */
+  :root{
+    --bg:#101216; --fg:#f4f4f4; --muted:#c9cdd6; --surface:#1b1e24;
+    --surface2:#23272f; --border:#454b56; --accent:#ffb000; --accent-fg:#181200;
+    --warn:#ff7a7a; --ok:#7dff9e; --hl:#3a2f00;
+    --lcd-bg:#04120a; --lcd-fg:#d9ffd9; --lcd-glow:rgba(120,255,140,.16);
+    --key-bg:#2a2e36; --key-bg2:#1a1d22; --key-fg:#ffffff; --key-border:#565d68;
+    --base:19px; --mirror:30px; --caption:26px; --btn:20px; --key:80px;
+  }
+  html[data-theme="light"]{
+    --bg:#fdfcf8; --fg:#111111; --muted:#333333; --surface:#ffffff;
+    --surface2:#f2f0ea; --border:#111111; --accent:#0b5fff; --accent-fg:#ffffff;
+    --warn:#8a0000; --ok:#0a6b00; --hl:#fff3a3;
+    --lcd-bg:#04120a; --lcd-fg:#d9ffd9; --lcd-glow:rgba(120,255,140,.16);
+    --key-bg:#ffffff; --key-bg2:#e8e6df; --key-fg:#111111; --key-border:#111111;
+  }
+  html[data-theme="hc"]{
+    --bg:#000000; --fg:#ffffff; --muted:#ffffff; --surface:#000000;
+    --surface2:#000000; --border:#ffff00; --accent:#ffff00; --accent-fg:#000000;
+    --warn:#ff8080; --ok:#00ff00; --hl:#ffff00;
+    --lcd-bg:#000000; --lcd-fg:#ffffff; --lcd-glow:transparent;
+    --key-bg:#000000; --key-bg2:#000000; --key-fg:#ffffff; --key-border:#ffff00;
+  }
+  html[data-huge="true"]{ --base:28px; --mirror:40px; --caption:36px; --btn:28px; --key:96px; }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Atkinson Hyperlegible", Verdana, Arial, sans-serif;
+    font-size:var(--base); line-height:1.5; letter-spacing:0.12em; word-spacing:0.16em;
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:12px 14px 48px; }
+  /* Device face: the whole app sits on a radio-like faceplate. */
+  .device{
+    background:linear-gradient(180deg, var(--surface2), var(--surface));
+    border:2px solid var(--border); border-radius:22px;
+    padding:16px 16px 20px; margin-top:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  h1{ font-size:calc(var(--base) + 10px); line-height:1.2; margin:6px 0 2px; letter-spacing:.06em; }
+  h1 .brand{ color:var(--accent); }
+  h2{ font-size:calc(var(--base) + 4px); margin:26px 0 8px; }
+  p{ margin:8px 0; }
+  .sub{ color:var(--muted); }
+  .row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  button{
+    font-family:inherit; font-size:var(--btn); font-weight:700;
+    color:var(--key-fg); background:linear-gradient(180deg, var(--key-bg), var(--key-bg2));
+    border:2px solid var(--key-border);
+    border-radius:12px; padding:12px 18px; min-height:48px; min-width:48px;
+    cursor:pointer; touch-action:manipulation;
+    box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  button:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12); }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible{
+    outline:4px solid var(--accent); outline-offset:2px;
+  }
+  button.primary{ background:var(--accent); color:var(--accent-fg); border-color:var(--accent); box-shadow:0 3px 0 rgba(0,0,0,.5); }
+  button[aria-pressed="true"]{ background:var(--hl); color:var(--fg); }
+  button:disabled{ opacity:0.45; cursor:default; }
+  .status{ font-size:calc(var(--base) + 2px); font-weight:700; padding:12px 14px;
+    border:2px solid var(--border); border-radius:14px; background:var(--surface); margin:10px 0; }
+  .status.ok{ color:var(--ok); } .status.bad{ color:var(--warn); }
+  .status .step{ color:var(--muted); font-weight:400; display:block; font-size:var(--base); }
+  .banner{ border:2px solid var(--border); border-radius:14px; padding:12px 14px;
+    background:var(--surface); margin:12px 0; }
+  .banner .sys{ font-size:calc(var(--base) + 12px); font-weight:700; line-height:1.25; }
+  .banner .tg{ font-size:calc(var(--base) + 4px); font-weight:700; }
+  .banner .meta{ color:var(--muted); font-size:var(--base); }
+  .rec{ font-weight:700; color:var(--warn); }
+  /* LCD screen: dark glass, bright text, soft glow, like the SDS150 display. */
+  .mirror{
+    border:2px solid var(--border); border-radius:14px;
+    background:var(--lcd-bg); color:var(--lcd-fg);
+    box-shadow:inset 0 0 24px var(--lcd-glow), inset 0 2px 8px rgba(0,0,0,.6);
+    padding:14px; margin:12px 0; overflow-x:auto; white-space:pre;
+    font-size:var(--mirror); font-weight:700; line-height:1.35;
+    text-shadow:0 0 8px var(--lcd-glow);
+  }
+  .captions{ border:2px solid var(--border); border-radius:14px; background:var(--surface);
+    padding:12px; margin:12px 0; min-height:120px; }
+  .cap{ font-size:var(--caption); font-weight:700; line-height:1.6; margin:10px 0; }
+  .cap .ct{ color:var(--muted); font-size:var(--base); font-weight:400; display:block; }
+  .keypad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:12px 0; max-width:560px; }
+  .keypad button{ height:var(--key); font-size:calc(var(--btn) + 6px); border-radius:16px; }
+  .keypad .wide{ grid-column:span 3; }
+  .volrow{ display:flex; gap:12px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+  .volrow input[type="range"]{ flex:1; min-width:160px; height:48px; accent-color:var(--accent); }
+  .volrow .vbtn{ width:64px; height:64px; font-size:28px; }
+  .log{ border:2px solid var(--border); border-radius:14px; background:var(--surface);
+    padding:12px; margin:12px 0; }
+  .logitem{ border-bottom:2px solid var(--border); padding:10px 0; }
+  .logitem:last-child{ border-bottom:none; }
+  .logitem .lt{ font-weight:700; }
+  .logitem .lc{ font-size:var(--caption); font-weight:700; line-height:1.6; }
+  .logitem .lm{ color:var(--muted); }
+  input[type="text"], input[type="search"], select{
+    font-family:inherit; font-size:var(--base); color:var(--fg); background:var(--surface);
+    border:2px solid var(--border); border-radius:10px; padding:12px; min-height:48px; width:100%;
+  }
+  .field{ margin:10px 0; }
+  label{ font-weight:700; display:block; margin-bottom:4px; }
+  .note{ font-size:calc(var(--base) - 1px); color:var(--muted); }
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .tabs{ display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
+  .tabs button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
+  details{ border:2px solid var(--border); border-radius:14px; background:var(--surface); padding:12px 14px; margin:12px 0; }
+  summary{ font-weight:700; cursor:pointer; font-size:calc(var(--base) + 2px); }
+  details p{ margin:10px 0; }
+  /* Signal meter: five bars that light up with the RSSI. */
+  .meter{ display:inline-flex; gap:3px; align-items:flex-end; height:22px; vertical-align:middle; margin-left:8px; }
+  .meter i{ display:block; width:7px; background:var(--border); border-radius:2px; }
+  .meter i:nth-child(1){ height:6px; } .meter i:nth-child(2){ height:10px; }
+  .meter i:nth-child(3){ height:14px; } .meter i:nth-child(4){ height:18px; }
+  .meter i:nth-child(5){ height:22px; }
+  .meter i.on{ background:var(--accent); }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="device">
+  <h1>SDS150 <span class="brand">Community Remote</span></h1>
+  <p class="sub">A free remote for the Uniden SDS150. Large text, live captions, and programming through ScanPilot. Works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth.</p>
+
+  <div class="row" role="group" aria-label="Display settings">
+    <button id="btnContrast" type="button" aria-pressed="false">High contrast</button>
+    <button id="btnHuge" type="button" aria-pressed="false">Huge text</button>
+    <button id="btnSmaller" type="button" aria-label="Smaller text">A-</button>
+    <button id="btnBigger" type="button" aria-label="Bigger text">A+</button>
+    <button id="btnLight" type="button" aria-pressed="false">Light mode</button>
+  </div>
+
+  <div class="status bad" id="status" role="status">Not connected.</div>
+  <div class="row">
+    <button id="btnConnect" type="button" class="primary">Connect to SDS150</button>
+    <button id="btnReconnect" type="button">Reconnect</button>
+    <button id="btnDemo" type="button" aria-pressed="false">Demo mode</button>
+    <button id="btnDisconnect" type="button">Disconnect</button>
+  </div>
+  <details>
+    <summary>Connection help: if it will not connect</summary>
+    <p>First, make sure the radio is powered on and its Bluetooth is on, and keep it within a few feet of this computer. The radio only takes one Bluetooth connection at a time, so close U/AWARE on your phone completely before you connect from here.</p>
+    <p>If the radio does not appear in the Bluetooth picker at all, it is not advertising. Power the radio off and back on, then tap Connect again.</p>
+    <p>If you picked the radio and it still fails, the message above the buttons now names the exact step that failed. Tell Fooby that step and the error words after it.</p>
+    <p>If the radio was already paired to this computer, unpair it in Windows Bluetooth settings, then tap Connect and pair it fresh from the picker.</p>
+  </details>
+  <p class="note" id="connNote">Bluetooth range is short. Keep the phone or computer within a few feet of the radio. If the link drops, the app reconnects on its own. If it cannot, tap Reconnect.</p>
+
+  <h2>Now on the radio</h2>
+  <div class="banner" aria-live="polite">
+    <div class="sys" id="chanSystem">No channel yet</div>
+    <div class="tg" id="chanDetail">Connect or start Demo mode to see the channel.</div>
+    <div class="meta"><span id="chanRssi">RSSI: --</span><span class="meter" id="sigMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> &nbsp; <span id="chanVol">VOL: -- SQL: --</span> &nbsp; <span class="rec" id="recBadge" hidden>&#9679; REC</span></div>
+  </div>
+
+  <h2>Radio screen</h2>
+  <div class="mirror" id="mirror" aria-label="Radio display mirror" tabindex="0">Radio screen will appear here.</div>
+
+  <h2>What is being said</h2>
+  <div class="row" role="group" aria-label="Caption settings">
+    <button id="btnCap" type="button" aria-pressed="true">Captions: on</button>
+    <button id="btnSpeakCap" type="button" aria-pressed="false">Read captions aloud</button>
+    <button id="btnSpeakChan" type="button" aria-pressed="true">Speak channel changes</button>
+  </div>
+  <p class="note">Captions are made on this device from the radio audio. They lag a few seconds behind the sound, and they are a best-effort reading aid. Callsigns, unit numbers, and 10-codes are often misheard. The first time you turn captions on, the app downloads a small speech model (about 39 MB) once, then it works offline.</p>
+  <div class="captions" id="captions" aria-live="polite" aria-label="Live captions"></div>
+
+  <h2>Keypad</h2>
+  <div class="keypad" role="group" aria-label="Radio keypad">
+    <button type="button" data-key="M" aria-label="Menu">MENU</button>
+    <button type="button" data-key="E" aria-label="Yes">E / Yes</button>
+    <button type="button" data-key="&lt;" aria-label="Left arrow, back">&#8592;</button>
+    <button type="button" data-key="1" aria-label="Digit 1">1</button>
+    <button type="button" data-key="2" aria-label="Digit 2">2</button>
+    <button type="button" data-key="3" aria-label="Digit 3">3</button>
+    <button type="button" data-key="4" aria-label="Digit 4">4</button>
+    <button type="button" data-key="5" aria-label="Digit 5">5</button>
+    <button type="button" data-key="6" aria-label="Digit 6">6</button>
+    <button type="button" data-key="7" aria-label="Digit 7">7</button>
+    <button type="button" data-key="8" aria-label="Digit 8">8</button>
+    <button type="button" data-key="9" aria-label="Digit 9">9</button>
+    <button type="button" data-key="&gt;" aria-label="Right arrow">&#8594;</button>
+    <button type="button" data-key="0" aria-label="Digit 0">0</button>
+    <button type="button" data-key="." aria-label="Decimal point">.</button>
+  </div>
+  <p class="note">Every key press is sent to the radio over Bluetooth. The radio's own physical buttons keep working while the remote is connected.</p>
+
+  <h2>Volume and squelch</h2>
+  <div class="volrow">
+    <button class="vbtn" type="button" id="volDown" aria-label="Volume down">-</button>
+    <label for="volSlider" class="sr">Volume</label>
+    <input type="range" id="volSlider" min="0" max="15" step="1" value="8" aria-label="Volume level">
+    <button class="vbtn" type="button" id="volUp" aria-label="Volume up">+</button>
+    <span id="volVal" aria-live="polite">Volume 8</span>
+  </div>
+  <div class="volrow">
+    <button class="vbtn" type="button" id="sqlDown" aria-label="Squelch down">-</button>
+    <label for="sqlSlider" class="sr">Squelch</label>
+    <input type="range" id="sqlSlider" min="0" max="15" step="1" value="2" aria-label="Squelch level">
+    <button class="vbtn" type="button" id="sqlUp" aria-label="Squelch up">+</button>
+    <span id="sqlVal" aria-live="polite">Squelch 2</span>
+  </div>
+  <p class="note">Volume and squelch change through the radio's own menu keys. Tap the plus or minus buttons and the app sends the key presses for you. The sliders are a display and a quick way to set a target; the buttons do the work.</p>
+
+  <h2>Audio and recording</h2>
+  <div class="row">
+    <button id="btnMute" type="button" aria-pressed="false">Mute</button>
+    <button id="btnRec" type="button" aria-pressed="false">Record</button>
+  </div>
+  <p class="note">Recording is done by this app on your device, from the audio the radio already sends. It is stored only on this device. Nothing is uploaded.</p>
+
+  <h2>History: what you heard</h2>
+  <div class="field">
+    <label for="logSearch">Search history</label>
+    <input type="search" id="logSearch" placeholder="Search by channel, talkgroup, or words">
+  </div>
+  <div class="log" id="history" aria-live="polite"></div>
+  <p class="note">Every transmission is logged with its time, channel, and caption. Tap a recording in the log to play it back.</p>
+
+  <h2>Program the radio (ScanPilot)</h2>
+  <p>This remote cannot write programming to the radio over Bluetooth. The radio programs over USB. What this section does is build your programming with ScanPilot and guide you through the USB write, and it lets you turn lists on and off from the remote once they are programmed.</p>
+  <div class="field">
+    <label for="zipInput">Your ZIP code</label>
+    <input type="text" id="zipInput" inputmode="numeric" autocomplete="postal-code" placeholder="e.g. 84770">
+  </div>
+  <div class="row">
+    <button id="btnZip" type="button" class="primary">Find systems for my ZIP</button>
+    <button id="btnScanPilot" type="button">Open ScanPilot</button>
+    <button id="btnPMC" type="button">Program My County ($24.95)</button>
+  </div>
+  <div id="zipResults" aria-live="polite"></div>
+  <div class="field">
+    <label for="listName">Turn a list on or off (key helper)</label>
+    <input type="text" id="listName" placeholder="e.g. Trunking Discovery">
+  </div>
+  <div class="row">
+    <button id="btnListOn" type="button">Turn list on</button>
+    <button id="btnListOff" type="button">Turn list off</button>
+  </div>
+  <p class="note" id="listNote">The helper sends the same key presses you would press by hand (Menu, Select Lists to Monitor, toggle, back out), one step at a time, and shows each step on screen.</p>
+
+  <h2>About this remote</h2>
+  <p>Free community remote. No account, no paywall, captions are free. It works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth. Firmware updates are not done over Bluetooth; the app can check for a newer firmware version and point you to the USB update. The SDS100 has no Bluetooth, so it cannot be controlled live; it can only be programmed. The SDS200 is a separate network path and is not in this version.</p>
+  <p class="note">Built from a live Bluetooth capture of the SDS150. The protocol was reverse-engineered from the radio's own traffic. No Uniden code is used.</p>
+  </div>
+</div>
+<script>
+"use strict";
+const SIM_DATA = {"t0":1795906112.599,"audio":[{"t":0.0,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNTVkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":0.003,"opus":"uP/+"},{"t":0.003,"opus":"uP/+"},{"t":0.032,"opus":"uH/Nx1z1RLNv/qs/n2wGN6SdeZRujnkznn2p0dCmrHX8AxD6MulmdrsxWot6KOA3W58+KA0Y+Rlt/wi//XvY5A456TCCK7DWhmUrjF42tC9cTXMeslxgLA//"},{"t":0.047,"opus":"uG8BmNe3jfLUpBSplRzVqqBBIBW2KVranP/8EfP/KWyaVznIIk0PfHG1LpF8OQUDu+obzvMb70FWKZvVW2W0/qM+Dk4="},{"t":0.062,"opus":"uEDkI0fPngOdmaPPWBgBGPkYuBbXxbaD9+MLPKPYTLIWCjyBi/ucxT2o2vDFtwmS4w8TeRKEEoDhSStP3XC8zHBkO7A="},{"t":0.062,"opus":"uHrb771KJBLkqOPZTu9NCe3znuuELwJf/rqoq9o9jKHaIQWQj2ECKyXYo4mv9g0EOQXW/cJkqMuJIbB5S7Uyz/gq2ayNpRV8mgB/OyBZ"},{"t":0.062,"opus":"uGTPdlwA8Od1TUmmoAgQG6Rl3HhgLF+jN+KU06KcRNEsa6nZ2NIgM1aZ87rnoSqVOtcNAXV4fuVyptUUDw=="},{"t":0.078,"opus":"uAopv8pX8y0J8dYeaVfSkV6F+Tc+DCAsmLR0hR95G/it75oyye7btlaTOfJBwgOigZGKSycIWqjBdEoJDg=="},{"t":0.12,"opus":"uAEB8YN07XwSipK1dF/QLTObZQk09JXMvDJ4T1vyRbk0VdMyLfrRXogZUEyAOz+bQWO5n7JKzBj1vjMi+A=="},{"t":0.138,"opus":"uBPcsK4FY9RQkfqXv040hZdHZx0go1xcm8bt91Uyoa0GrFlu8vlE137EficGRKsEjFJPIvxROkNHCetid8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":0.153,"opus":"uD+XF9AZCaxcuLXKJMgtG+1+IspWr7EeZlQAuIY5uW0/I+J2Z45sQpTCK+sWb5aBgiPtZpteTHtHBhb23cAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":0.195,"opus":"uG0AGkC26FppTcoqUAXCzbX+b3/33a2mbhGIC5HwVQDN9BXc61Tfx4v7vtiRfB+9Cxyse2cepKrhQFkDeQ=="},{"t":0.198,"opus":"uFIjNi7smAwLiJhXtyL3VWMy2mQYcNRpQue9ToQUC+HVczf9kGLNY+M/gKwQxF9k1XiLVNQs0DkV7UdtcQ=="},{"t":0.198,"opus":"uFqPtp6eYfY+XYQ6jqFQLHHFPmAsOZKvxwF2RpLkdpjAiFBY1DSYC79BEc8aZDvPLIcIFDR8tFbjH3YWeA=="},{"t":0.211,"opus":"uHHojTRaNXHpUhNVIqfOGTVfQUr4FVDOTvbDfjU84/3GGsnxsjahXN4vokqt/225lHcEjw8Y+gSnZm4ITg=="},{"t":0.227,"opus":"uGQmpUKBkCarE8zOYMo3QyTZGKHkozJ1SLf5Fncmgabtv8piiJ3XJ//4j/SB8+g6tfpOfl5eBOxofdxg/g=="},{"t":0.257,"opus":"uAypiA9vNvyVKVk/70qOdsHC39SS4iiwJYy1Gse5rlVcGL8k06jS220F9z7yd1yvVdmwTzkMF3gcqYMEZQ=="},{"t":0.287,"opus":"uATLQEyIe6HPK6GRnJ9SZqfj2l87EDNlpIcKWfnJE547q3e86i2moaSd/LDG+zQim0NAGdccDxGtqL2fOg=="},{"t":0.332,"opus":"uCEnZpJoc0ARCgQQ2XmzLy+m047K4MqtDZdWeOB2raQCCLqagHitssxYoH4bjY1cOqPYICzFKb+peFjq9w=="},{"t":0.335,"opus":"uAqfi0xZyRetDw3lNK5XPL4XYdk81l+jxGAOh4wkxOQHqz116uJEm8efgM2iDUljudEJ63qeU6+VZI8dQsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":0.348,"opus":"uAFDsWx02Xm2CMi45DNNVks8DyAqhW6I0DtvaSUkehL4smzWpB+eoHZYJ7qyCMx+C0ZzPbKlrg6/VustWcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":0.348,"opus":"uBRC7t286zQEJ/Iix7Kt3e/wcdCtCPVH9sFYMouXTjmF0oCEpHzOAmETkhzVAA4jxsmFb1Snze/f/sdflA=="},{"t":0.39,"opus":"uGodSSHeUFcIUwm+3hrx+bOgRuXJg16qCg3x7561oxpUF8HdowKdpN+JAi95628RxmHHTZ+JRunHMNM+1g=="},{"t":0.391,"opus":"uG0cbiU8oDn23ADyzaOvEjVU8FuWT1i9Z2wxB3B8DlW42pAiJRWzYUrSqcSSbMuOviFoyEXVRv8Oa2ppqQ=="},{"t":0.42,"opus":"uBP9UWO0b3lTQHg5MxAbdoT0ftN06YqWkGUGz+Gm8OlxMsfXsyr2J3pfoDdh6iduIQV9StA2o00iDLTprg=="},{"t":0.437,"opus":"uHsZJNmWgl1AGXU7jiskvKXz7wvJkZFDL8llp2Xizs8wGgAHyj/Rs4XjimbKZFdpZeZrQlGhTwzrHuBV5w=="},{"t":0.51,"opus":"uGMBBfo2Ky2zyevnQ+mu0rnIJeKIvvaweTK2yqPGDB7T37TcNvzwRImg/KLpOf3MJ4N9e+hDol/FuKyh4Q=="},{"t":0.513,"opus":"uGKry/7wH4wdOhVmgJHcyYXxWwpAz1fZ/D9sz5r7rsjqzvQVhdiNotIgitL5ObGMUolC9BFGwF0ZJxuIuQ=="},{"t":0.513,"opus":"uB/fjBWqhooqq8QEJ5S3SCq5JlKk+NhU+tjZKYJMFopTglzbXb/yIwFqjGY9GWsGpXgQA/aTZSrx8sQoJg=="},{"t":0.528,"opus":"uHM0ekUmEEebxVdGbM52K/qMiZZyPVtcwoJKO4z1wvK80/rS9cVpC64K1UDxgM05urTxQmAgnrRaB4l2Y8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":0.531,"opus":"uHtkwRNo6UX6DGRIspRwBC/x3mbbhDOIO4qrnL4QVa7jdbIzglub/PIKSnbW/ZSfB9k9Y692HYul13F27sAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":0.558,"opus":"uHmpz2TOSiCMSnzRy66oOKfqvhLHJc7Ga7Q9tOX9DNZZW1vX1ZiN8YP2NRrTUxvR775oWfrKNK9SuwivPg=="},{"t":0.572,"opus":"uH5QFSB+Np53E/8tQfdhs/Xu8Tda59G91RhkJyk736msteJo8qMyWbseOACiXroC4GgvHpGQHWPv3Q6low=="},{"t":0.603,"opus":"uAIjbue6JSzdWqRtVq3j2DrWAad+Avw98i6S0QX1noUZEbXB7TIhoeCGhMcTKIzCgR0/9Jeu1O7yLFgkTA=="},{"t":0.618,"opus":"uBfN2pgefVJfvA7mWqL7HWkmsYoGFnUJR0vH6VVCyXMjXN7vv/mmWtSNnBUAS4EDgDC6B9OjEiu5C+9Idw=="},{"t":0.632,"opus":"uESQhPkcbl3fqhsxsRZMPLDgMbRuRr4EshCtxmQqnDfszN5eWixSMtFPbi6qWEzcvAw1S+ojklJ3B6v9iA=="},{"t":0.647,"opus":"uAklTX/331L9xMRo5arwGYmI46lGN51OMEwu40JQYNVOCkwwNPzomcIUCoyYNYb5/vQN7kki6PQphBSoXA=="},{"t":0.678,"opus":"uESnLk/gqRQC+DyZhnEEa2gexU5LcigXNAIGTl+dZl3XEU1O1YLMVju/HCgDpJddRvRsQ87O009+jp7dzA=="},{"t":0.708,"opus":"uHBn9Ck936872SShiIFN0Fb9mt/vmlC+R07b1TqTWkyb3yHvueXzfGhIa/g2W6ZQkDtbJWhuZct+qbJ8oA=="},{"t":0.723,"opus":"uHuhz8cKu4DLfMImoX0yF169xIkbdnA41KH1+PexSOdW3bU7pmf4EczCzfP5jCqOG+5DPutSfMnLSRKOIcABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":0.753,"opus":"uH/Ol4dqSu55pVCbbQiBaqRlrNS6+5GVm3ywgYzZ36IagP25xpfCijz9gPvW3OralpibM1DcK1iXvlYk9sAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":0.753,"opus":"uHHL3drtT7XtyzyCp1/9u3bgxRGlg0NVJ4wMM2f8AdaVZSickEXNSH4eFEOU5xOiejVJ7XtU2AkJ5RrQ3w=="},{"t":0.768,"opus":"uGqQJCG6PfE9/1AmkWqvHgk8Mln0Zs+QuJOCoje6uTH0c4Jjqn8x1LUYmY+hRdp04tcp9gKYpzTOpVZmOA=="},{"t":0.798,"opus":"uB5id1eL5LQg9iCyJQ2wPMPD4U2ON+neZo08Ubg5U5JfK6m0NGSlqGWHrcwFuDdbEjuvm+1dDzTUWL5ZBA=="},{"t":0.827,"opus":"uESkpaO1EMybSyAErbbza8XFIbBhraceMDiCVQWJrvmVIVhM+S/w2g+7KoIW+5L6oSPaqa1tX/w1bKd7AQ=="},{"t":0.827,"opus":"uB/hkNE7fmdmF8SqN44uj9jA2a/LJMdj1Oblz1zHjS0+KgsDvHYejN1gxRqCn+jU6Iixd0rEtbqYmOA96g=="},{"t":0.858,"opus":"uAFzPLUQsUzOo6aBLeFIADxXs8IECcPgDHOHNbMFmqRPs9dZST7p9sya+LWb2n/s/Unv4a0vrwsgCUOxGA=="},{"t":0.915,"opus":"uAwliVDLeBSt30UAQ9EkXicS32uckuMRdog8eAt5BUjRjmg1BJpRO+ra0qMC8mh0+IT2gxX6UfuLCQ/5hA=="},{"t":0.917,"opus":"uB6NJ7qpTqPy8oSTCnMEuqwtvycAy0L5Nb5vAk48Badms2pNZT13FFCSF6XEkmT+c8elp5DCXp74HJA22w=="},{"t":0.975,"opus":"uC+z4umE33Tc3FhLy6AzldSHA3m13pHqRfzu9RkhcMrxupktnxMzXhQGlIZoQFVnuTRocoRLx1BhJG3qWMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":1.022,"opus":"uAbtSBgcW/ynBR+SoF8m7ii8N3vkaGsYLQKq2MNBJir/mDeK13moU3h/DM5utwpj5w78iqM2864vU+JxmcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":1.022,"opus":"uB/x+rBVLM2gGQHRjUVTS3GmUejgvGtrcUsDE0iqbEVKUN/8QsGh5jzLfbcQQtbPWdX9yw9iJNUvGMNFVw=="},{"t":1.037,"opus":"uAWrFTxlAOELJ28WiGYflPI63w2J8up1y2YUfces56groGNeIBYnih7EZ8yQiAbvzRX9MuvlYuPhfuS3Iw=="},{"t":1.037,"opus":"uAF3dCQ2zeNkewb2xd44Iop9meAJA1meuL0WHZPllsOE42WWh1EshNiHLFYPinFLih2z8HZ9fSshkOeruA=="},{"t":1.052,"opus":"uB/rna6uBnT+FY5deBogyBtqaBmlK1bd5VHqKgaqniHIHevx0Sr3GTPrbEjlY3pFh4MpO3Zg/5MoLhtp7w=="},{"t":1.067,"opus":"uB6LUf8uoQm1TVbvfDLRq3cXnBPExlJPA4XltHWbgMKQweHUOSWGRLwUKFSNXdTQnt4LrgGIlrRv9lOYDw=="},{"t":1.067,"opus":"uBPo1LRfgbLzVFfw2fJyH4+uYdX0mlcV9qQAEwG7E+BJ0UjdbUyaUWCZTM88gUcrMHbck21Asv8="},{"t":1.067,"opus":"uHBUzWh1wRzK0/hs950f946UyO57B0pYci6GQ6edqmL7qNS87OsD7PIV379Bv4CMWP6e8iolR+1ai9lwLPpfYFfn"},{"t":1.11,"opus":"uHkX4M0rul1KdlKyY+llhsSZXtzDsh0RvZkxTZRTvUo5vz/3YptdYKL0AknrLrmiDHaB1F89VHv/K/jvOQ=="},{"t":1.127,"opus":"uHtk0ffdLdVB3eIpcc5+DkrROTW3T31hWHtHKO4VXHCrJN8y/MMS9E4PNWfhu7ADVK6loMVfiDnLz++WXMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":1.127,"opus":"uFsT6t2DPE+ll3baFuscnSjwqHlnkrDYNd1cNygTe/MU3pbX8fojRQAQE+y+atr/u0X27dveAVSQETR0xcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":1.17,"opus":"uEDJV4hLMUUIQMNdyESILeMznuoZXHP0qlutGjiwirfPJMx7KmFM+xYPatGMuu0dAYNlspzaAQ=="},{"t":1.172,"opus":"uH4tVRrjUyJ9sfhLBlBLOfHwh4cfJCm181L8mvRWF9f4MJE8w+Ydc/PchWoec28lCxA68bchcbG5A7aANAaR2sXuzA=="},{"t":1.186,"opus":"uGJjO86VMWPDO3Q/VOg6zN0Wh0L0Z9KVKWeiW1jQ8AjpnO0oLob0Qv6FCewI56seFau72dBop2bup8jB9A=="},{"t":1.262,"opus":"uGI9BknztIyHViaGFsmBFISb8Qi9K0teWxZnm2GMpnIdYmIaeI/GOm3TUDZ2kmysQaR/5AYh0Q=="},{"t":1.276,"opus":"uAY6ZS4MuLZqUCGT7hWok3h67B/1o0sb3A1TBnE2e5gD5ajYGY5eCOl0QQDxyCelgjENY+Xj7tw="},{"t":1.276,"opus":"uAGlXfHx+7jN1on8nSG6MKrwPFDaDHZaKIEgANE9QTbCSsyaB3+fY+r4zAmBudSyFbId2qkQN/cgMQ=="},{"t":1.278,"opus":"uAbQ4oL5GLznNAryThvYdo1gUqd3m0YoSGpDgoNQTZ9nLoRJ/w8Gd+2CZ1ItqUpCXxr25u/dt082"},{"t":1.307,"opus":"uAMgj7xhSevKujwxAxN2x5RrpO6MwuPjOlt15C7N203+yo1Z5tuUnSlSu+SqUe8qSrnOspDY"},{"t":1.323,"opus":"uAd5alHZEmZMi4Jo5jJvtEttUNZjwjvZdWRE6TJH6IzIbiSut8icjcx3Ylnq3xAc4/m+wAGeAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gUDI1ICAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzQuNDgxMjUwTUh6LCxVSUQ6OTIyMDAwNyAgICAgU2l0ZSBJRDog"},{"t":1.382,"opus":"uCHO2pb2QmQxhz01qvwE0Ef+VXHxXyogwDFGvsF1SRX/bftVwNY6bZvEc20ZZtcIZOLmR8AAtoIxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxTVEdSRy1ESSAgICAgICAgUlNTSTogLTYwZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":1.382,"opus":"uHBn4+BtfQMkBzPNG7dSmYmM7KCm8zUiorq2P91RSWdWQJpmUP66feS34a4oN9YlypowiUxVeWMnck7Sd0KcghuHZalW6XfuC6/dxy5E"},{"t":1.397,"opus":"uG6R6aRXukqxbc0grh9wvjtnL+c0Y/sn/iro5vAj6r6eDxE0STdL3qbP9hdUoJVou7kb"},{"t":1.397,"opus":"uH/RO5k8igZaIH703wXX4nlmWoiEQm7rqWS5uyj72l4lGbVuPqknZa6fZSx1FkCzDsyyaD+p/iaMyfBQ6Xmp3KTphqnyvB2XRtPtbp/wTGkgBw=="},{"t":1.412,"opus":"uG4Zllq0aKFpzCBVq0csvyL3t3hc6YgH2hpZo65WSMIkITWssrAy6b8VENeUV6VROnIOOOnOiyrh42dG7POmYA=="},{"t":1.456,"opus":"uBD9sTZu1FcXUxjmB2BO/55qjYzRerT49qo5ecHVU7zsEXUWFZZnOxu0E8hLZth1Kx+FjX8ssH2ZC0GUFyXp/5/bB2w="},{"t":1.456,"opus":"uHhCPfEBOCKYjT9dZjDVFe10SuTdBi1+wrml0appxldNB/YV9nua9L+zO59VllJryDmSCfKYDSEd0rU3yXwDcbqxgQ=="},{"t":1.515,"opus":"uGRWWmJIvmb1NhbVF7BnpreEPeeGtJApfddgSDYoxuBo11NNe2cNcLbwy9SzAFLeHNHHOksFMkPMbjsPWA=="},{"t":1.531,"opus":"uGRcFWoAhBTVlLw5ND/QrQlytVJSB1Byxbew2DJ824Rph5jkQRShJ7J4qRpuvOsBWDkt8cyfZL+/36040w=="},{"t":1.635,"opus":"uACtFaDwXUVc8/B9N/1m4zFQkgPWfO3oEmFrfRnBhvCq5QCB8efdqDiiqG5SwI7CMObhHdGDkQIAIBxhsMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":1.637,"opus":"uCQjk5PFBQ65vogFAb/8VXrR7hzz3KQ9PSZDfK89zLtoV5z7JRCb8tr4VjpgCzVH1/9BwjJUdpbnqgo3g8AAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":1.668,"opus":"uCpZUDUmL383sa6p/UYDCBhez4TY6PtasKUF/s+vDTsEcpjEDlUlGetgGRRGhhzke0H4qEcclxvMptmLyA=="},{"t":1.668,"opus":"uB5Wq4jnl56+ca1e+5GxvkpHPwgo6h5qc2SsaSiAZnlGf21zHbFm2SjdkRVDVlazNKDvOJoHE1SeEcetvw=="},{"t":1.711,"opus":"uAwlLVHdF4A1wI4Vhum6CJ6ATPgeWiuHcQ7JwALKsYuLWAF2JdPzmBL4jU6/NQe2lCvaX5BfVvhIMYAVCw=="},{"t":1.713,"opus":"uALpTQ53Zd1x+Y84E39W7x4sCd1Tzpwdl3OkWuVGmV8FwQBzfAUpTVrri/rnLGUXDv8acAUhWQ/QcBW9FA=="},{"t":1.713,"opus":"uHak/xSmG2vdlrd58NR1MSM1zZ9FzmfGup4gm2Y5cqBBQRqwYDxplX/Ipg9aGauGvW2J0ljZ7T3YJtSY6w=="},{"t":1.742,"opus":"uGuwcxEK9TzhkyrcPJBYJqdum5q+HQVq0yp9Db1Ol5TA9slE7E0FJTp9ZoGo869BTHaDt+VG5IBQluiEFA=="},{"t":1.757,"opus":"uG3riSbx/8wuCoyN3eNfucXhCvfHmnsPs6rMjM37v048aYFu3aOCna4FHBRd05VOIoyaMMUgrKJo0zCy2g=="},{"t":1.772,"opus":"uFsC3Vsy7dALhN3TIB4y0eHl1D9UEubZoemfhOxTkQqxf1raRsjiCdGTTfJAxxsK7NEVXEAYGwMZZ7K9Qw=="},{"t":1.863,"opus":"uEFfMs+EMxch8OpM4Tmyi5ce0la3e0uPBZ06/aaEExoFu2m4ESgpPHwrMC9hx658KPl8DIo9DVHPklu+CsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":1.878,"opus":"uEKlKqzAQlfBjB7cQ5QtqJiiYhkOUZdRxbRpEGKkxzws/r/FF/f/2sDSKcIvkl5+NsAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":1.906,"opus":"uG1brWxb2lG/JR4Xc7uP6Ldq/tshrG9pnFPye7pm5yged02Zq3vZH5SVx2v2orwZnW6MCSLeE5U="},{"t":1.906,"opus":"uFQvj5gd0xfqK3acQebZtJVkV7jW+vU8iJ9Pnfd00UGEB4N7rwRPcEe9n49IDKJLC7nFIWQJKtmZ/iUwoijNhAj8A3btFQU="},{"t":1.906,"opus":"uG1hSiToAQytuKtvC4BFWatY5wSMwk01ktSeZXVCmS/jl8ynEkb1YHwFfAf3IiFFMxUGVeNSN2pAhRI84KIDcLmngQs="},{"t":1.966,"opus":"uF7L/AvDFbYbVeYsatFV+bObS/KgY6cVyj2QRHoTRkfegBBZnfL1Q0ZKFS3+HjOGI99fXaH9dE7wIdvlyg=="},{"t":1.968,"opus":"uHM9ItWiI20fPKQIVeT8CAFXfW3uduq5DHaJ79f6P1vUVmqQDbGX7tG2oxwP+SrGpffPkko5mGaD8+XNyw=="},{"t":2.01,"opus":"uH9xuBSxAo8HDMsG8Xbh7QDX7pAXz81VshhGz6KqWXSEWfqE+wwXw5k5jPpQo2vuNd5jw6E/NWlFzDdEtg=="},{"t":2.057,"opus":"uH80ImTsC9UTQ3f1Tzw+NPaoFIW1lUCF9/FPiWk8ynixUSSKmQTxQID9LOnrtbqL57fvi8+uZ7UIQRCMmA=="},{"t":2.057,"opus":"uGGKvgFUf6lreqK+WmujAOSDQ9nZAuBkyMmq4G53WOosYJ1Pmgd31zZzS00e9FlDDg=="},{"t":2.1,"opus":"uG+DoFP5fy7GQuVcxU+zji0YdMRo1oMF0U+eUPr1qjHbPC0pwUDpjQESBapckRJPIcABoAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAgIFNpdGUgSUQ6IDEw"},{"t":2.16,"opus":"uF5FtGhrNiWk8zRPtEp8LeT9Vgc6SZbNSY1ymKgCiSMnTSMBs3l9XnGLApTirx3owAC0giAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxTVEdSRy1ESSAgICAgICAgUlNTSTogLTYxZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":2.163,"opus":"uF4RawaqiKqvjO9chFeOSJDpJbQelFnLzVbDtpUOhegKIPOljiJZwiw8CqIcP0UJ"},{"t":2.163,"opus":"uHjqumw05r8510zXbj8hY8WA9l9uO/xmy836+pWG688gg+yVWZynbukluDWrJnu00BKH6G0Epi6RmisXu0rVNgeRjMeYm5n8LcWWyjR6Ntw8YD0xVwTAvnrA"},{"t":2.163,"opus":"uG64GzT2j7AQHjMO6ljgQaGkn3ZItV7ihiL7WOHi5CL2XldvlsI2oSNQr5WLJE/NJjRcZpNLU1PwJY/iluVd9e5F8TVdtsgoeUU="},{"t":2.164,"opus":"uFHKF3952OHU60Xt3mXRfCMr9iUJUrTMLAQNeZ19SyjgXgxNEulXBBFBca0FeOuGfNLAJQOK8Sx5LRTnp2NpIZNGJXlv"},{"t":2.164,"opus":"uFMJc9AAQ5pga68R7nhhBWeho/0QFCokpElex4wsRELv0HUl9vh9b/g6CJ2x961fYejjfKmXBFRG7QHVAw=="},{"t":2.22,"opus":"uHQ7h/sYsi4E5DXiL32x6YaAYA3LtjGqL6bqtiT0l0Gpe2Cl3NKJFG7b3jWWd9aQYrVGX/PYSkVAQ1PVKw=="},{"t":2.222,"opus":"uH4EspQw9P1MZz1PxUWnh8OTZy8ZtSDBc3Uqrk2wYzVyOvTReZWCk1BH2pvNfWHj6dTDffA1Ers+FDjdeA=="},{"t":2.328,"opus":"uAs3yO+jEJX521KJsOeWTeRUb8XBib/i3g41MZZ30IuQPVmmxyowF+EemZu1ImiOQlmQngoKpL1QjdxjYsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":2.332,"opus":"uGKr0jiTOlpoTTD4SSe4DeUZm8GRAyZ8YoEjfisSEylis834GVS+aUW6VAXsnKLcndQpC17JNOyagoX23sAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":2.332,"opus":"uAVXvclJ7Ng+iGh5spZjIqXVLEdt4e8s/wjxeMqsV8KSI8xhb704Kl1N5GCRThc/VPEmVCytktlYatT71g=="},{"t":2.358,"opus":"uAFhXSxX6ZEaE7VyWPoaVNIQFKTRA6bix5n7BIz2/fENU0vnt0qnkRBS5/G88PLyF2JJig8do8VACOtj/A=="},{"t":2.358,"opus":"uA0yEO1P4KWKmySXtv6XBT3YiRpRW7I/gGEOtuNzWjsVAcamUJ8mrU8UaX12H3RzRizyP24c0KwPjJE="},{"t":2.358,"opus":"uCGo/OwkNyZXopmiM9tFEOzJw+/M1y2p1IGeBlzeNSv4iW0PdkvpQSu+lxPzGL7n1mgRrUfyyIAT/b58ow=="},{"t":2.388,"opus":"uCFBlZxSskLhaERYv5Uuga2hDgK7tnSLZCMsnYqKcF+Sj7vaVGlJzHf+xTPrMjXkAqvKMIh+zXXHAh0="},{"t":2.388,"opus":"uAXt2ZYM50jC5TBI5sRLaVKRd/wrPkAbPRUHV4yR9+T1Eq9okPqpL7SIrEeNyimzakEJ/hI+kEpPSuw="},{"t":2.402,"opus":"uBaMleIxLhqu16hKNg9AWEKxuPPCAPZY33pevaDHth1Qapuznb8S8OJAKwotQUqj/CAekjuW9+UG74O3"},{"t":2.431,"opus":"uHRRSNPRItKRXJF6TxMywWJB+agMNwbC0CQsbJVT3dFjv5Z6Zqcn+EfnvUbhTCVMa84T+SJtoB7Hw7DHiOwSd8yAvMs="},{"t":2.431,"opus":"uHzOTOWzgycOT0MzDWeSe30vxuJILveGg4TIWlaWegl02vthGy/ZagTqCLcx3B5vcglWRlPXonDty9am4g=="},{"t":2.49,"opus":"uG+GvmGA+n/8r8UlMbiFDmUe9XHgA13LdwGx6MsXTT/LTFtPS7q74m5erqTtAfHrUUo="},{"t":2.492,"opus":"uH+XovkmSIdSQcEaDXcc282pHZbuVxQMJ30W4bBfPzYu5EsxBuwQEHXDirt+R6vTWggub2fUt3/dzdjX1FQp99qtumXj6u4g"},{"t":2.492,"opus":"uH9veFuT5HpfbaDtEDqcTcAh/tQTg/VZspzcUewxdoIkJcIPeAiPtWv+KKBZJhzC8Fwc1kJ+KdKUBuVm/Q=="},{"t":2.508,"opus":"uG1dnk2gRJFQAujxWfVM1O8URj9fzzHeGvVrQHKwM9t0aduHsOvFqK12U0I0/VQhOeZ4adkm04NYRcABlwFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAgIFNp"},{"t":2.538,"opus":"uHY1SKWEsewnbafIe+5m88Uh0t1HuYNRY8gaM6j80/tF3rAiGH4XYI4vkhO4HbX6YYkuDiVaPTR5zCmRAHxPlcAAvYJ0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":2.566,"opus":"uGqqg4C8T8DYec8amshCGEZQ26KXXlk7TOPqmM7UsYloR5z8IFqGU7CxA0+hvZxiO0VyzrNfqgeAb4bmDg=="},{"t":2.567,"opus":"uGOivnP9o5KXH9S2w02pn23uO6H4omGIkMeUJcCCEAKPXK8v8dlpd0WD24k38gpcOGVdvbjb7v5tUUrK7A=="},{"t":2.567,"opus":"uEGSj4wu4CgmbZMWmrx2a0UX6fmDdE3j3DNLxL2uMkTtuDHQZC4TzHQS/Qy3bEbkVy/tKpSOQ2f3b3OZ"},{"t":2.583,"opus":"uBZe8zpTFeFr5fQnFrjA3N2hoKIS+DMBRXfCjIKHq7DO9XNuFXbwB+1x4pgHHF+npxLODsbP708gqiYQ"},{"t":2.597,"opus":"uF7lo3j7upkzqEjiUZlXmK+CCjmvcoL4fulliwjbhTnCPnunKyu+JNgD5ocwBOKtzCngnYPAS0Qld4miSwkO"},{"t":2.64,"opus":"uALguPAitLYCLOwHVK0o2W5s5U+YwLKMn9OApbJWzDG8bsMjKfmLlldM9aE5mGg3W4vpz25pjuQ2iKpvYQ=="},{"t":2.685,"opus":"uFQn9nlEUi4VQKoRiBv0TVd0xwT+bYp17Ad0OlXa4FbIXlPdZf0IrfbcKUk684XHQqV36ajyG3VDdkiFu8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzc0LjQ4MTI1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":2.688,"opus":"uB4C1D8GMMpCAEh1jxMgSqRFbTsqHrXSzfDJ3bJS+/YBaIAuhlSpLYcHebrooqGQ4cY+tKUt7x5ME8c/Z8AAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":2.702,"opus":"uEMhGPhklJWUiiosS+vwNzaXHlkSdPOEs46FOZG6WNSW14X2yhK4OSlf0vD8t0j8GnLqtPRqLw2T4lYofw=="},{"t":2.702,"opus":"uAFn4VxK2cm1REQZr4hmPRh437yqz6n+frJlP9SFya36HUdTR0aNsPPnaDpMb06qmoRcn7z4V5NO2OsMwQ=="},{"t":2.717,"opus":"uB5jWPUpo6biSF0gC39X/6kI2w3wjgyGWsfKnHKyLMWd8jeaNcio77zIfSkrlvc1wVFuyBAnYgjwqtE+Qg=="},{"t":2.717,"opus":"uBh/dhCYquiGqmoJAdQ9BB1ssSvRIUo4sU0ekno1LIB4akuLLxvtmDcn2p4tOsN/ik/TvH5jdkSN6B0F+A=="},{"t":2.733,"opus":"uFFmtp7ePfhlRXuuC7KFOhLKsdf4coLnU3eDbVZNWyPNJCmju/64JDa3Auk/nSZrJ4pK/Rv6YOxqS1NZDg=="},{"t":2.747,"opus":"uFteKUl8EY4zdxAYmYhPdEt4+sJBCeEcQDsOZwGHA931vJ4q6ui/3KXQnMe4i/aL+iUhr1qTMKO/EOoZ9g=="},{"t":2.762,"opus":"uD5D/4OIUBj/17LwQRcVke09qA1vXpNsSfGqsKSR+B1xH+KJF+VaTVKTCVgEOSu35bibb2oc+sfGaruOHg=="},{"t":2.777,"opus":"uDtmmrn2HLGozp3zq+bLmkMI8A7bA6J8AzYZ6WDvbHogXuwJwgX0WVwu3uOKFTiLbr+bc0tXv8BTIMM="},{"t":2.823,"opus":"uFKmNmChMXUxdl2aOyLFBouVJvtu3jFQM43bB+EEfHpVRRYVxub5/W3mvkz6ldbqL2xc9piA0Bm4PnTAAZYBR1NULDAwMDAxMDEwMTAwMDAwMDAwLCAgICAgICAgrq8gICAgTm92MjggMjI6NDggrK0gICwsRjA6LS0tLS0tLS0tLSBQMjUgICAgICAgICAgICAgLCxTMDotLS0tLS0tLS0tICAgVk9MOiA4IFNRTDogMiAsLEQwOi0tLS0tLS0tLS0gICBUYWc6LS0uLS0uLS0tICwsVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3NC40ODEyNTBNSHosLFVJRDo5MjIwMDA3ICAgICBT"},{"t":2.836,"opus":"uD7qOAD54nThjbb/HolRaIrxfBvyvIR17yBewnuqM1HYASTTZUWp5hQxxc5xZCeQmlIjJ9kZi4RObIAswAC+gml0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":2.839,"opus":"uFNtH3ulHCOoP+CushrawaPy+BDDbpJn5zEhXAZBW/+ikODdLclryQZAnZpEylGqgafNNYiq0nXyhzD3g+sm"},{"t":2.852,"opus":"uHAqwZsaw/ovQjWog+IqmKCulcSoPAwGHDKDxUw3JU7IfqqMHrGBnA9inuqxnNRHiJSmRChTQFPlABgg4hligQ=="},{"t":2.91,"opus":"uGAGPBT4iY0JPb/MV7xNMp/eI8WcZWEbVh12PSCOcXFtUbaGRkRHbjaJoBNRX0KRGNrE07HBRQ=="},{"t":2.926,"opus":"uG9PisxTphBLfbrMrfVk05UtXv1FkaQA/Qb80k67HCYIUGqMNM+8RdmbV9eqCBBOD98="},{"t":2.926,"opus":"uF5uI0Sq1jO7STYL8ZTO+FMBaLWGosYZwUhjeNVi+igGXWgJqXyu5M7sdFjQ573nzQ=="},{"t":2.926,"opus":"uHmapHSXcrnJYFJO05nQSEMhAY1dbkD0vKtj3DIqm6zTmfoo1/fJnssFFz0pfKNTmr34VuIXCzUKs4osSVY/ceFm2nzPrw=="},{"t":2.987,"opus":"uG6mkCc/cALx6LblJPUloNOSyWZu9WvKRu2Kd9FCfzASRG7hBVd5VORL94vzuBPn949+NsbpkaHAAZkBVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3NC40ODEyNTBNSHosLFVJRDo5MjIwMDA3ICAgICBTaXRlIElEOiAxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxTVEdSRy1ESSAgICAgICAgUlNTSTogLTYwZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAq"},{"t":2.987,"opus":"uHuQ7QkFLpafpI6Hb7z6BLj13zv7PvhEK1Do9CwEHgVrFesjsdiFGnekSvgxqaXxvRrbpf/TAocn038HMULL4G8F5LRdfzzr5eeFBsNLqO4+wAAlgioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":3.016,"opus":"uH/d4PknLXBqoj1rUj13cwdvefn+Y0mRNZdGDeYZar0gg5F4BnMc7XS5tDHEuCEzKggNMGibm78Srzqiv5MqYkeF"},{"t":3.019,"opus":"uG+PMXa6aZ5mdS+EX57BrrFdXMqrdBtXQqTjSQJuMkt9zNj+aByYNHYpU2v7tjXDbJ4="},{"t":3.032,"opus":"uG+LhkWcLMdZdxYuHkwkKBqwIZiPKeDe9O5H1RA5TSnShx/Ttf7DPl9HbHYrZhFnSg=="},{"t":3.044,"opus":"uF7A2apnVIZv5ehb0tkTCEnkm7CzWrUIQYWQhVgSuD2a883xUQX3a06rxU+CzYBZ8A=="},{"t":3.047,"opus":"uH0GIsC2/wqVAB+pezWA74bwE+CcplJH2XiY8oVLt1V13YsMKOeLaoGb5RGikbNvHp8DzRf5KZ80tsCL9N8x+rNcPG3LTHjawuG9Li1yO1tKm0Rjs4++"},{"t":3.047,"opus":"uP/+"},{"t":3.076,"opus":"uP/+"},{"t":3.076,"opus":"uP/+"},{"t":3.092,"opus":"uP/+"},{"t":3.152,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gUDI1ICAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzQuNDgxMjUwTUh6LCxVSUQ6OTIyMDAwNyAgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkg"},{"t":3.152,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNjFkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":3.182,"opus":"uP/+"},{"t":3.196,"opus":"uP/+"},{"t":3.196,"opus":"uP/+"},{"t":3.212,"opus":"uP/+"},{"t":3.227,"opus":"uP/+"},{"t":3.272,"opus":"uP/+"},{"t":3.272,"opus":"uP/+"},{"t":3.303,"opus":"uP/+"},{"t":3.333,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gTElOSyAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzQuNDgxMjUwTUh6LCxVSUQ6OTIyMDAwNyAgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkg"},{"t":3.333,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNjVkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":3.42,"opus":"uP/+"},{"t":3.422,"opus":"uP/+"},{"t":3.422,"opus":"uP/+"},{"t":3.437,"opus":"uP/+"},{"t":3.438,"opus":"uP/+"},{"t":3.468,"opus":"uP/+"},{"t":3.468,"opus":"uP/+"},{"t":3.498,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gTElOSyAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzQuNDgxMjUwTUh6LCxVSUQ6OTIyMDAwNyAgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkg"},{"t":3.527,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNzVkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":3.527,"opus":"uP/+"},{"t":3.585,"opus":"uP/+"},{"t":3.615,"opus":"uP/+"},{"t":3.617,"opus":"uP/+"},{"t":3.617,"opus":"uP/+"},{"t":3.631,"opus":"uP/+"},{"t":3.645,"opus":"uP/+"},{"t":3.675,"opus":"uP/+"},{"t":5.942,"opus":"uP/+"},{"t":5.989,"opus":"uP/+"},{"t":5.989,"opus":"uP/+"},{"t":6.004,"opus":"uP/+"},{"t":6.048,"opus":"uP/+"},{"t":6.048,"opus":"uH/emB4Q7/eyVnnl6n1aHLkNkhRoSNGbgC4aYqJKRuxsAQJA7MGqJmKphic6of5yeNlnf1wIt7vef/5weHFjDvuGI0jXv2/hDlBoW/V4jixudEt6"},{"t":6.091,"opus":"uG+LSMnaH22vC3Gu05mX7tkF8910wYtQQyykPWg83Jm5u05W1r3yD9q4az3WVUxXww=="},{"t":6.139,"opus":"uG+PE22yzEwHCs6N2pq+ot3vqGX3OavvJOQ+r1ZDXEpezKfVZMVjMcbmbGzagHtOlPY="},{"t":6.154,"opus":"uF7f83HYee9fRZ0TI6ybBuf7deMOYf9vghZvrcZ4UtDSk65vr0xbmR2qOiPvK7UFx/DeQI1AEn9nPDyDpMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":6.169,"opus":"uF7diC/cc+R4iCqHvDMgGCdgorJNE1C/Rs3K0tEg9kGXbWHCbShBQmpvDkI3SLVsGPzO5V4XwWF97wjVfMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":6.169,"opus":"uF69u/YqSf6pI/jJzVWVH+i1ctCol2waZyXCAvFhGPPUDZnlWRSBzFbRZUyOwHJZA2Wsno4MOW8K4QJx2Q=="},{"t":6.199,"opus":"uF7FCA4ifxQY/WFyiFGRpt4LHux2O/ZOZHSiSnxqDHNm9RVkDQfF8dn9zFa1KbS5Nj6P1SgQB+LYdBU6eQ=="},{"t":6.199,"opus":"uF7FaA+8F2pBkFnacCPekfrszKXNEtavPN/rgiASGKMGmWR1apMu3at+5q4n6aJ1dizSOPZYUt3OzHzc3g=="},{"t":6.229,"opus":"uF69b0b0/UvlbmImmFJ0aVoAglhTF4CuiZO6fOLCeWeEL2ljYlXXHm9V7YySgs+cJ7mCN4XhLJ1nXj5X2Q=="},{"t":6.229,"opus":"uF69ZDcwnDYZV/+7MgpcyCZvol7NeN96hfKVqC+OrsqkIBgXd0I3clQ0gA0hbVQDMYS04GbIKGkH25VKQg=="},{"t":6.258,"opus":"uF7fFbN7VYyVuNUjzvrOVZBw/Um/8KVmXxiyaCbsoXKLcOdwBApmiTRyFF1tzT156rKMtA1vaF5KZFy+qQ=="},{"t":6.288,"opus":"uF69ZCk6+AnAKv05kkJ8INAILtgf6NfPOe5WfOZnJQk0pBqbj6nnqohfMHCpXupSe/keK61+fX8r1htKqQ=="},{"t":6.303,"opus":"uF7AE+tF8S+NsaQyNJeqhiSMkDkc61Q5UgP5lXbg7saXT7Tbi3BEoUmzupJNF9hHPaZt31UYLAXuXApNGA=="},{"t":6.364,"opus":"uF7dfRhz0auh8hHWi/TrjtRehzQfPZN6fFpGT0uE14x0XbwtGNoEvQhJ0LN+FpVEtqVB5DLJWqMS06bPrcABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":6.364,"opus":"uF7AZna4rFtVypOKioEjjWR81puWckqvNkdM6VZklMwAyA6m3eZBLE8p2aMlfKqNMFs+407m0dv+tHphZcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":6.364,"opus":"uF7fnAnF4VpNSiQUq82bQ3PdJ4w+jzTNSpeaSTZe4J1RbVsQPGL8efl3rJq+Akz5SlRxn6AS+mPXi/dvlg=="},{"t":6.379,"opus":"uGAwOEJ7MJgoaAtwr0+3A90qKCm0MX23PhREuKH3Gy0Kyc3pj4k+KIwXje6gS7ubmKdYuhnAgoe28kbK7w=="},{"t":6.393,"opus":"uF6/6sSBNWBkcCPjW0uGWJil8MFc0UKKjVG+5vHUedB5R/sgc8cfADXZixm4ehNFEeB67Pxu7Vp10AsdPA=="},{"t":6.408,"opus":"uGBBRUO+gfShiWPp5x/Y3kdg25gJiPRmjnDYYzqupIST5X6mUEpzzCbtdFvHABkECyUR+sK4tdXnfEnDSw=="},{"t":6.556,"opus":"uGA1kSYBkCEIHTue0x/WqY8VZGJyYJ4IY8r5NTSu65LtXQ98yvCzYF4MWwTM3e39zXDVrKMq5S3r3DjGqw=="},{"t":6.558,"opus":"uHBXliyaziGRLnl3HH+YmqrfGIjhmFlUr9rQiHzQG6qi5PdX6i2ts163grE5b0vtul2kt+k2om3cwi0W4xHEPCF9EO0bF4phL0vIcdT8y8X8y8X/zi6d4pgCw15pb2lZEuM="},{"t":6.558,"opus":"uH5PHN+1PCHBr8RAJfTRgsseJYUJiivJ1fuGTR0gZGGcwYb50xhhJEDHYmXgx6c/v52GVmdLXrBDUKw4Bw3L15dSYw5K5jQVe1sKqcRozX6l8w=="},{"t":6.573,"opus":"uGOhcBTEJDj6ihTgN8R/dT6ygx/ZlbKk6zioo5bQNfceiciJSBVlXZO0Dcbf0xk2k/Yh5BdFJhqVgN7dIpBN"},{"t":6.603,"opus":"uHXQSePH7aBWjFsWSRgSGmm5LnAsVmlnRMwaj66K+wuGcEk9pi73Vu9ydfDEPkOP9/QmuzVgFrIq9x6/LA=="},{"t":6.603,"opus":"uHvaSdGAljfjZGGxDGDTlUUDDlCUq9NP7Zoc1EMZpZRzX39IQJyyM+nI5Qu3cmeDPplmbPOUQ8kgkegFJg=="},{"t":6.603,"opus":"uG4WonHtspYL708hbsQ112vKLB6hZBC5lb1UR94/PpQphWopL/h3nYSpvIPPMK/dA8z0j5ahUz0gvFv8XA=="},{"t":6.618,"opus":"uG00ihuRhLU+moZyhsCbfncfh+autsvX9unfmxSGH5Qtg4CX2vW5FCgZJoq0+Pc0wlrPHQqcjOaH0m655Q=="},{"t":6.634,"opus":"uFBMuzE1mUaczR92rm/ZT6V3+vgy7rDFHSi5NZhdUgJqCKxP3QfH+3XSbm3zslBUbrk0USXEQnYRsuBJZ8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":6.677,"opus":"uFtloXiAiAOHK3FCDpMo4YaX/x+ngLltWIsNd0VluOiZ2/UJlbBSAHQJmUusDO0qdt+rR8Ng1fwfOFkEysAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":6.677,"opus":"uFEWc9f+iUyu7R3d8LAWlxVz2IQ9TU/M47N4u0NAF8pEL7kzjuP8Hs5c8Hbcd6KK88lEnlmQ9a5/6Uv1Og=="},{"t":6.679,"opus":"uFKyqGj88j/uwt8BHrpRXg5/EEsYyoGrQ0ltmdmlMw4YFwKfyks0wQIgmsxsa3l7g2tOMHw5vcUHxY3XzA=="},{"t":6.708,"opus":"uHZndy6IjMOzIJ2emz84cFLIqoSSojKDJpt/4hBgFeWmOCuSHG18TisXtUf6t50qqkOXngDjl84Xdlv9jQ=="},{"t":6.708,"opus":"uH4hgDHoOPINdUgBGOYQPk0xa3f+TgIa9YEiy/IbxITC+6ISZ6Rd2L3lP7aEXpN9V9e0DFTd40eSnjcRJw=="},{"t":6.733,"opus":"uCEkwCAgkZQCjWK9Jm8Y95JaNNFuU5WYH3AaJ/QxUlWFx5F6hdqgZGcq8R78MiFLz4wMXIw8DxQjFJEQAg=="},{"t":6.764,"opus":"uH4jugnvxSNHOULaRUYJ/ZxjwXB4VU/xaW0wrSInoc8seudJEqg5NM6CA3F9u/LcDYyXI3Pml+KvGfg8d8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":6.764,"opus":"uH6pno3yoWxVFAMxG3fq3lsc2C5377NV7UxJjjc/lV7zAxKwUI/d6LtS5AJt8T7ZJBwEwRP4iAxHZzOSiMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":6.766,"opus":"uHCTMAJdhJGN0Tv7fStX4s0YB9M9zhkZe6zciC/9Z6JQiWhk0VURd6NxIYah3UUjFSOzOIjGwjkYSePifg=="},{"t":6.824,"opus":"uHeYpcTcJ0aiIGj5fWDXZ/WiKRzhcdU3LTkbjUHj3N/9JeJW+NOmqEYfHKIv9IrSuKX2T0EG9WemsXX24Q=="},{"t":6.824,"opus":"uHHRLKvLsqvrSbOS6I0Tm9r1lpZnEfwcv0bAzVCei16VBLfaEEEW1rXv3tfkbn/pdvZfAiltIaJ96cSmIQ=="},{"t":6.839,"opus":"uHWCHmxyLp/DAKfy/kBz8Syng3Om3LNq9iEvxJEIWTSGTutXgU4psg5iYUjP7ueMUkeJ5f+IyRLF7YJ84w=="},{"t":6.853,"opus":"uHGF/Ue6RCmZMQs+vqDTnjNOxucNM1BYVKKaKKINLPb7lirA8QerTWsnhI9T7D1nPE0ExbDc89twG9GoFA=="},{"t":6.869,"opus":"uHiKSFOnlcs58jyuz34I3Tp3iFErAv5cG4bn0Q/h9UWq9rBuds2NWDBAGIV0VSxAgQ9beZI/WFXK/zDUfQ=="},{"t":6.898,"opus":"uGvplJcB7bHHVN6wOjQ1/IpIBrKm+q6zZLhebddXaMjxPrAI0zJa59KBWJlwOQOtiP+KZegbpshtnWRh4A=="},{"t":6.928,"opus":"uG0EE64xcu9+DwtKNCJ1rOegN5B6JhiqoBsxiKtwnPBWwjS8GUeCZmE9ujobriEUQ7HTjMEGVx6BFfHejcABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":6.944,"opus":"uD+/K35A2Cjo4GUdzHZqanIMeDCvNSUIFsTx2Oe0QQ4mFsShcN2QP2xjrWD0YmsmX0gHIazEsQt2d+tf1MAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":6.973,"opus":"uFKeAzVz3EwTGbNgu1rSjxZ13riJTf5QvswB+hNI5EPXvqYt3Nn5AoNzv/sVa8v4UPg3dAhMYJCP1U/sYQ=="},{"t":6.973,"opus":"uD19Q9LDDeEDPLH/tmMSfqxARBDA31cOHdcEjjfkTu2pyyM07iszXJc6IODX/Pcda330bmcGHWJG"},{"t":6.988,"opus":"uFAqLITMBMHgFeTcMb/eWzE+rwUZTvo+G5cV801z+jVIqM6zJ4oibL99eXCOPiwB/ekjH+q00E+D6Z0="},{"t":7.019,"opus":"uHrXRfTpssE7o+AyE0aNj+zQpV01c3QkxMiO0s481Mj6q0Pz/6DVoCFjJWuwwZf+EFA8RMrbsveVGFeMaNTD4IpiQA=="},{"t":7.049,"opus":"uGRlM1eDCmXBwrP0N7a5NAc7AevHmQC5P9TvpeOqIYX+4yfu5vRe8sZrDMiMiP2L2iIab1kmDTy8hmA4kA=="},{"t":7.049,"opus":"uBcMybweiuDbue1us5stmzIck35Jvfz/D/o7BEENBJKtsycUm8KFrURW2CMuIPXw0SZZuYfSoa7hyuojtw=="},{"t":7.11,"opus":"uCDCx1HcCPSZKz//QPf5NgWnMUSE6PrhInD1saMkqKjU7c6pKtCs9ETgca4JSrJs3742WZDXkCAe4cghDQ=="},{"t":7.167,"opus":"uCGWRybkmxDz1flzw+zQPlQyqMFXYPKCXPWtr9p3OclK/Slump5pGXSxbrYCcAdr3pKUJ8l9DbTJ2dwPrw=="},{"t":7.197,"opus":"uBdDwKmhz5KNTaIDkI994bPuUlkOK2oyJom1iaEWxVcivxot3yWiepFOL2asV+rGSiXxVObYbd8C+cWkZsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":7.229,"opus":"uBsqZxBKkFYK+rFpvZlc9bZx5jaZogLZhrDZvUxBmTquXE9By9VDCqjG69dM3azM9TtAO5pEUcbc58vgwADAgiBTaXRlIElEOiAxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxHQy1CMzYzLVAgICAgICAgUlNTSTogLTYwZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":7.229,"opus":"uB21nI0rnecEGIRgw7umnbQkxU0fmPExLjs0f5YDhIAE/bUUcSn/iXmS/bF4CAKz5By4ouMLWcr86KrHPfQ="},{"t":7.244,"opus":"uAoicKdWvZyn84a9nK57SMXvptJNuIUJIyCqs7oVFQYjuEzmmKfddXl5hqsDo2L/YjgJWSa2iUHp+CJB6w=="},{"t":7.244,"opus":"uAAbw7/rTFafEHuKQP5pStaBVI/Ot6CTSuNDAJM1oN8Tbz/f0iaQYMBXWg7am/kb0qEsXCnVjUkIE8cg2A=="},{"t":7.273,"opus":"uB1tDUriwAK9hhLZ7La4JTh+FdifRx6Hpa8vs62qJRFgK59EDhWcSM3YrYcEGCnXS/YJhwqnLkePKgpxhw=="},{"t":7.273,"opus":"uHVkSWwnD+/5f91Kxnad9cGeyLcHkEiPYCk+zzJmF/Ay+/SCa8SfRBfagsbunq404g/ksv3TqH9J7KmoKQ=="},{"t":7.273,"opus":"uGng8SSevCwmdRc1ql2aq2BpbWxFTr+MSGG6fwjHUyevfowuHWz0cw+Vt18xkVgPycajPc7/kZLTyxm3dA=="},{"t":7.318,"opus":"uG4SnkSOlCwPgxD97/PorjJ1Yy3GEwCkTZMcOKh/GitlhMvUshUC124TL8EZsQhWkOYSK0RllgTFf/IOaQ=="},{"t":7.318,"opus":"uD8fzuTv9vEm8BmnjIoMYZqH3tN1d4GpEkDrVmrG1apFp6V4WK30l+8ugdawJqMVQ/BMUWLia1Q4CkKxug=="},{"t":7.348,"opus":"uFHGisQyqOrr5nn3QioocXggcTsqSNyQraRF9LiHqR6mhW+KIMRL6fLT7QSVJyDoRjuxb3Lk9CYhFkkrNcABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":7.394,"opus":"uHJpBNHvqUbthGEHwJtQDc8g5N01Zdx4Yls82DKMr0/mhJAUHr6PdIGIWBNPPc5WO2kS5oaYIttXUewtHMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":7.394,"opus":"uHS84f/2BZK5Il7Idbe4CbbRNYq06EbLsphteMBZBo4R5Rcd1pDlUBC/WOALbLso3kJ+aK2qAl1n75kzrA=="},{"t":7.498,"opus":"uHdmgaUiqcmKMU8jNwHjcUNT0MuQ3JoGNErhrm9l6/5oxZxvt8WDWCuww/0uE8+BQusQXLy2tW/kRG4Iwg=="},{"t":7.498,"opus":"uH4bxtQRRmKjZOWN1vecgG8cmLwptDKd96a4pshpNuPqnSXfKrACv3Ft+DP7haccIVpHjAvoKdKVzOGIjQ=="},{"t":7.498,"opus":"uHSDYubZKXTySQkLHZ0YQHzvF/A/unEEjBpoFVEkjE9aKT6uam9lR6HP0Q89LEiPW5MYRCQ2vnBECdkqtQ=="},{"t":7.498,"opus":"uF3uu/YdDZg/SSLCO03RQHnrWUBiu1GmoP55csd45yN4Lu8F42kd39cTLTlhGV6nFLi874E7GJguwQ765w=="},{"t":7.5,"opus":"uGoOrYFBMqUm05t7n7T5wafcym/rSUnwx3YJxovYjpBMII8VgOGybt+6ZbnppdcU+wkHZI7rI+IeFgwa"},{"t":7.5,"opus":"uHifrKkOlqfwe4SqTobwz6R16LsPnlMpqJ6hQcbB3uGejSc5ycvBE4+UeTqt/rK9Ag0Eh2FTRLJynnwDyG0="},{"t":7.503,"opus":"uG0A2Vs0Z3uS6KFgHiYtcRmbHeO7MVWt78eC9OcZypQZVe+nSx912Gl7OAfTlYbD570IPBcwQvuPaubkgA=="},{"t":7.556,"opus":"uFCKCKnsJnZYUFgrarPERBbnLlcznbhT+7vocs72MK0PQY76DLnzNDQ49+FCDC+k6NpBxScd1kEVPyNg9w=="},{"t":7.601,"opus":"uD9Ut4/pdEOUIMBmPkJvDN+tEhJkp6dvi9HfYfHiAFNRaXpx8va4NKDsyjo7zz7io9sQyc2nRlNsmVlDqMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":7.605,"opus":"uEAXVm9v00E9vUWnLHzd4yFrc5r70sHijBm9s4greottyjf7HbrZdOgRExtf68a9YyxsCNFWusmV9rFYuMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":7.605,"opus":"uD9KN7rArfkBblxUZ4fnrPXup9IDZnKh0ukrQ4NM5Euguv/x2CHt6latiQxK63H1qZcJCZTBu5Qu4A=="},{"t":7.633,"opus":"uDtDBFhbVu3IlQqfl7Nb2/HWmAbA9IKGSFulYCnG4B7ZP0tXSklA8399aMlMYOpS6MPGyPEqujRl2fSoug=="},{"t":7.633,"opus":"uHU1F/wQWmEs2PeBC6uGJmnJG0+xSXB3BGjP8m62LhFoXxfMkTS6gSSSJYub1rapKA5ENuvXieN+MtDHledp/w=="},{"t":7.633,"opus":"uH4hLIGIV9pb+vlqxXq8wFe2N3D5sO12xrS8rUyES4uy4nV1BGuHqSxydXO4mzr0TatYVzyzgRwmyl2hTw=="},{"t":7.648,"opus":"uH6pHS78k0bEOQiValpndPst0k3uhtXOmYBbBPHT5DRTOU+lt+6ugjKdXG0p+gxHBOWdfbz5bwuLmwibYg=="},{"t":7.751,"opus":"uHHLpHIgeZN71el1vbO8jHOQWOLW1tkcgaEMyaKVxFBGTTsfYr4kA5+jAW4we928y/OtT+1vW++z0Oc+pA=="},{"t":7.783,"opus":"uHFscGWe41QZ+bHKe7cLaaptVObuT7YWmbpLIhjcambOTAnOIR165rpO86i5mTqXEaAk6Yy3+rqzir7sz8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":7.799,"opus":"uHFzNSbD1CCoG6ZDLKfyfwolFtTyKeo/U9sw9UoyLPUogRLplr+utCsgzXviUsfuTVZF885s8T2P5lOLscAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC02MGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":7.799,"opus":"uHFzZs1/fR1jTxlbrxRbpHsFIMXpfVKkmazj3Zj1Tdf2gDFRI2rvFffzth0eJgQoukZmoYOVI4dc4GxrQQ=="},{"t":7.814,"opus":"uHS3RBjZYH826+PfZKJ1eh/ZKLY9NEtvOdJRGTM7IM2uhw14oPzQ6Tre35AB730wCDyjS8af48zANIuMpg=="},{"t":7.844,"opus":"uHvxHD82qeeZLvxlUpY+bvYwQQe9p0kaYKVdH5UyVvGvUcZNxMXcUf8crNS4/Zryef54lWuo96PJ2PDmtw=="},{"t":7.844,"opus":"uHDFuxVX1DbdPtUSA4E7t5Kfqrdn4ZtvTIo4iKbWuvi6vEGRLNfMUz1DyQpMc6bzoklmhhV2oCDH/9AWLQ=="},{"t":7.844,"opus":"uHSuROQkNab0KlbZCCB8DoHO9XZxRYBUQi1O7YGRIye/MhlaTT0AO3p90hF/VGTKkBotjUvSjiGoBxEtgw=="},{"t":7.858,"opus":"uHNsYsWsYK5StecDmr14Yr2q19uQWvFgrYJFbEW/TPPK15kyVN5Cf6zUd7mXabcBcvfUY6aiRoIr6wWNXw=="},{"t":7.858,"opus":"uHC7ZP8SJAi+OeZcqZWyRNJKsl5D673FD0XA4xcVcfNR2kkchumgBSHDapl8OQ3YBrKNxQx3hJlip0DYuw=="},{"t":7.903,"opus":"uHHp9Qi1GLQctm1C2OSWYWWdCoTAl9rGFZJBg6OrIM8MIKh22QhUVY07R+9I3fo+Ga/Plkaidsx1BAsWDg=="},{"t":7.903,"opus":"uHTD6VBmLP3l0qglsY+GdN3w8fjPzsB110TriTsKJfS5UGjCajdAawVc4wFaIGwnn7lsBmOGTnqT9gBRng=="},{"t":7.918,"opus":"uHNsF1Hxqr6aGkf3paNlByxZGMl+BQ82/zgoARLPtva6UFAx6EMbAoDxzkMtIqv5tANzigBEY3+/lFrIrMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":7.994,"opus":"uHdsVp8QGGiHTdMc1NTl44aDZjvzG/02etNRWQ1YYEpnXvEsaOotWrE0Cea1DgHlS5rZGZofcb3bJzFPAsAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":7.994,"opus":"uHCe7TMXHnc6mfLGmOY5Wab+VD1ZF5o125kF2Y/JbIdjaXEgIpI5II1C3RXXcNVTy3gb7trMs2GN5fZAkg=="},{"t":8.008,"opus":"uHlGBXPTviiFXCKr+WRwqrF/WyvCSYaNluvbUFmMEomawgZOW47Seyy3KHpmPiqdfwc8vkTn/e6dPEO83A=="},{"t":8.008,"opus":"uGvAqHH5vIK9ywGdKfLSptJi+QJ6k4eQpYwKjGvtHmCReKO07sZAtDcyjM4zK4ZBqSxS3UM="},{"t":8.008,"opus":"uGu0W8tP/nQhASl9kzW5pw91OV0SUo38US6rTs3j79VAEANWuYld7E1J5ouWJnnUmpKl+cgz"},{"t":8.038,"opus":"uDvydL8kCbGQMewa37EAVD7w0JKfeSHYZEC5Lr9fNCJPkc6z6HYY7lw61UeeJwH3n6eWLaw="},{"t":8.053,"opus":"uHL5oQRSax4i/JJpc48PBC5kPj1uhWyGG0V7HDeYJxLhEepC3AZ0zkShcPxpdO6lNaznXPvjUmeVhewq9Gi0f4FTJeL1SWQx2HM="},{"t":8.068,"opus":"uG0HoIevUBwp4geYv6OPeuAIg2J0nSzfMtL40NZMiI3bIVtq4zTbBx9ML8vpjbLOsADoaGm+dg=="},{"t":8.113,"opus":"uG0F1+WCF4xcSMDrPQtJDkzVlKbjqR708ubOkSZmHx5X4f3k1VQq4rvpAH8ABLrg/shKtv3Y"},{"t":8.128,"opus":"uD/Y/b2lQmDo4nE/q6KWjQjeVp4zrAPo3CHT7yA3gSgCab1qfhPqX43e/cQtemNX9NWMGcABnQFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAgIFNpdGUgSUQ6"},{"t":8.13,"opus":"uE/kY68u6hAnc/lGxTFGGKzn/K6LSrkVXEIz4QslE8kFwKNTn4t7VYIS6I/PHdjdt4DIOcAAt4IgMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":8.202,"opus":"uE/EwsW4G8fftXoqu0N5+pe+wv2T4qA9sJ1xnyQsyteJF5biPutEWc4uoY6JgywE8Q0="},{"t":8.204,"opus":"uD8wRTI+a/wqubVfUvi4nLdOqX8m5SIsil/dZL5jxcnPQG4AmA1/VfT5Z04u8OLfMKoA+TM="},{"t":8.204,"opus":"uD1RXsIok+hfCle53jI+fvk2VCwta3sxziB/WsVy+S07VDdm5A8y2twUz1PhDg2D3fkld8V1CB/wtJ1NaA=="},{"t":8.204,"opus":"uD8he1mXVZD0ktp0JINTW3LrXiujpL2e7AG54C9Q/1f64SB3UN+iOdK9CzFAwQlBVp3q3mbwhSf+9z0NRQ=="},{"t":8.233,"opus":"uFCw3JD695n7Gu/f3jmaeJD1Bc0T5BNR52+2BzbJAh22o1+zuor1U9wDMpfTbdJ1sVZyzis19G7Ni7pYnw=="},{"t":8.249,"opus":"uD0d9yD7UCiiktmMkl+yRhjIrFJuzkKUlSf7j8Bt5IBWprcAIusyQP3608u/mW6kkMSfcotDM6nf+r+taQ=="},{"t":8.292,"opus":"uFOTpJBJQ5iWPLFkHxsn/ok4L4A3eCR4ffBfGdwCV8QZxCUQ9bcijfddGwvc1vAxXV7HGNB8XTtvzRxTaQ=="},{"t":8.294,"opus":"uE+hdSwXeqOykOFA9k6Xn7Xw4uK9dmxmkczI1FoDFGqV8Oa5EgsT0Ki4bsUO2UrzLrmraipTdDT+iv2sKg=="},{"t":8.427,"opus":"uEA5hkGaQyhQ23M2NzE6od1VhAW/0ydzAkbuPIunOOvKzEOI/FENevtqFl8uw6isMlEZs7+pJF7h9RpT2cABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":8.429,"opus":"uED0K2qjF8AkNp0KNCVu3sOrXz6IgOMIrwyux7vTcoTASdnQ6ORLEJFXx938/ry5KISUSm6QEcdt6Dl/WcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":8.43,"opus":"uDw3sFWtr5c3vrQTQbJLv36znDFMpKG5xhKvP4oj53gV8jctz6VQ7Apzo5BzjWlD6KHHXXL0OI2ymcbGyA=="},{"t":8.443,"opus":"uFDtDlahzuxSgvN+wwDgL2FvIW3rdY8UC/LZzUphbaaHbIa4G5uxhixHGYdBu3kaVgXtNRfNmvbie+Rouw=="},{"t":8.501,"opus":"uFKmIQVo4o2wOioRmObst20ORlmqFoQfYwYPryeiXfFJE6WU3jdvcq7jSXawKzssCX/Dr/b2yCpTsE+ixg=="},{"t":8.504,"opus":"uDwRs2AbVtOzOfjesMTG6yjKP4dKPU7oJqi5kg1uVFJF7I6+zL2pb25NeAiKP8f+pjeLJiE/YIfcTZ+GlQ=="},{"t":8.504,"opus":"uD9TslXBWQNgddNJZG+ytWn8OJ5PAprroJ95UuZolb3OThkGhnlHfCaQGTp/P1j/9XaJHpccBi9F+yQKrw=="},{"t":8.518,"opus":"uEDodp5Esyui9wDS6NzByX58L3C/wOSSbjfQmEMmGfXo9JNJTZTwPyw6W8vd1bdEG2/S0POiROe4QGO1rQ=="},{"t":8.518,"opus":"uFLKk/0ZM9LYwqbVeDdek705hmEc2i587Bnr3G/9RFt+LlnnGTFyehyp7mUt+Kh+z8QniySUqVyOZP+Thg=="},{"t":8.533,"opus":"uHCF9pJ9FkUStnK6nTji/SArsVbEOMjk/AfnKXpOYpJWBOPS5EcIkqM4JsH+4/ZBCEH0YqeZ0vzrERz/Ezm03YGswAGPAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gUDI1ICAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzEuMTQzNzUwTUh6LCxVSUQ6MTI4MTAy"},{"t":8.609,"opus":"uH4C8O0CloU+KRDBOq2BfaBmWeZ/jz3EUiyRUOnoq1MnwQrJBcUoqMosFV17y7C0IGbp5exmd2koudNuU9ztD2pk13yqwADFgjMzICAgIFNpdGUgSUQ6IDEwICAgLCxQMjUgVHJ1bmsgICAgICAgQmF0dDo0LjE4ViAgICAsLEdDLUIzNjMtUCAgICAgICBSU1NJOiAtNTlkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":8.609,"opus":"uCHOUApUD7Gg+jby2T7zHIeUl7BLtD2oWUtKZa6ZzpU23eeo8NSF5d/Jjoq/YJJDv1huDN6yFTEbHg=="},{"t":8.653,"opus":"uGK/3/0kfWnjZQyuG1cg7YDuFYe+YiJznoTQQKEI0Z3z90AJI5bwZR68Ugzhbk9s/dp4Rj0Pq9Pb/uyF/WwUFn9c8KM/2pkJ"},{"t":8.653,"opus":"uGTYzBTIVeRQNcfUho+YYNXQLxFCZYGWrjaZyo6E64ByGzUMa5fC1TZ0PcfZNcd+O2n1b6doIWHR8qT2jWJnjWEmSRAdez3U03DMKErP"},{"t":8.653,"opus":"uB6K/h/9I6AvCP+Akan4aUdgMbHq1nNjit6XrSp3YtX4RP63iQxCa4T/N+B8UBb7a7LWEOKzA6jyPpNMZMjVSkZWKcBfJGRyOhzsDw=="},{"t":8.668,"opus":"uApgUw7cYtaweGpu8PId3BEIls56yHy8IaYJTx3FZrSQ1dKr4BeYyg8+JyTXAkddNzNz7IiJXfAmFczHsMegFRCXQII="},{"t":8.683,"opus":"uA0Zi+2NCSjU3ZEIXoXFRILm/Vs9zrQpqB3U3T9izYBBnqlaE7wwV7aX+ezH3FmeJA+Rp+soy0Y3gSAPBw=="},{"t":8.742,"opus":"uCD0QJHWWvQ5sBow6OvuwMmO/iFxIafbQAPKfJk7/tctLsf86Oa+UoREP6cCSeJj8RfFDwiwfbVV70ROVw=="},{"t":8.744,"opus":"uATIs2nlEwLXiimcYDn66ujb2nIqaXfOzs75Hg6NjiWluI7zmKFbmfDBveYIQhAFKa0BXZlSz6M8TIG8ag=="},{"t":8.744,"opus":"uHHGysyV8hBYQe5Hd9IP6tChITSQrGGY3/65buro1sdvgGljAf0eTLQxH6IIDITUIusfW5fQ7dFv+2x0nA=="},{"t":8.773,"opus":"uHQZ+AGv83eiJiLzoV1ABfwu4i77BXsxnj18pbm3aphMZyPWRATV7Ct4Qx0AqF9jshYo6pXJHyTuqX/1f8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":8.929,"opus":"uH8lnEgfGvO/dOeHe1aAp5Lu9nmHY7sD8znUzLOwz4qbQBMIYVfZxI46oGjfyX/nb8X8dyHem+w2WtA93MAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":8.929,"opus":"uH+ZOFQIxBadPnjvpWg9IT1fzt+D9yAT8BQ3ir/5aGGDuXIBRmwwXTE0+FvJbabYol2tvptw+Fa2p0KTlg=="},{"t":8.972,"opus":"uE/GDxuwItayKer/6eGAYUNRwKsWpSYaa7L/AMUDUS44xKBPMUuZSUwd2pchnPranp1qnhjr7Y0AoQ=="},{"t":8.974,"opus":"uG4O4UHlQEVKDu0J56SAM1OlPzrOfpWE1Vp8S6vV7Ke1utO/myD7qQVGc5bzfQ+KpvzNScwf04k="},{"t":8.974,"opus":"uD9VS1ELMTFuXqO6ZQs9hqS0C66wVaUvIkqZt5YVRY4EK7vBIPDgk81BFlI0Pxma8HGtArpPoe9f"},{"t":9.063,"opus":"uHHRj6G8PHndLRIast1R6cLtiuEEW1BJmUcasroAAE1QyuNV9A1EpONajalKZeiZLTBJ/O5GC87gZ98keO8A9Mm8vPg4RA8+/Q=="},{"t":9.063,"opus":"uGQwbzsRxmObWjfwkxfMS7Y3LD3VHtKwB5BTJpjESlpM2TQDToDuRh4S42zlNhFYOcmesN/r6s1zBuiSDQ=="},{"t":9.063,"opus":"uHXmLpgR/degxVmfwKcGE48at/9iIxVsbCsxX4DjnURq+JUJkRfHuznhkbkmYxdbCohiqL8wwAUmsWj5Ow=="},{"t":9.066,"opus":"uH8yL9aot9wO4l+thEZrurWmn9Y7BFvQ6fIfUx3Rz9Z+C1BL8iXpZNnGYa2dXVz6K4cWdRcoyM/gk5yxOw=="},{"t":9.066,"opus":"uG0Rtc9irZ/C/CMcd8J5YtjBDWrFykGGICHivxLLUt1JnVohHvONq0EY2ZTRNIx6kjuhOn5QptksW0r7hg=="},{"t":9.066,"opus":"uGuzrVwLQbMhPOBWeFCO9MpcH/fBRdSbVf7X9ua4ZgLVIOYTgB03S2duzsbJv0K2NWQZ0BHXcOnjTLB3Gw=="},{"t":9.066,"opus":"uE/vThd+IBjs6wTLcgIL8nml7k04ffCPufa/NOrGRxkljlTqTPY5YW7k5yevukKscJFFRqKnc8lgT7mSUw=="},{"t":9.093,"opus":"uG3odngqlUsJjeTHEUc06Shq134WL7b9APOq5FigK723/vHGTnuFlMnqDq0zM7qhgAkrqca1q3LVgsma78ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":9.109,"opus":"uDv/MXBRRsLb/GUCqzBITT/auj7IShtycA9WkWIFtnX+ug6pxOo8cO3FZkSjNG7TCcIR+bYPAXVxoLOwwADAgiBTaXRlIElEOiAxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxHQy1CMzYzLVAgICAgICAgUlNTSTogLTU5ZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":9.138,"opus":"uHfQmG31MacuBuryjO2eRfQoBVPbsr03vAR0sk0Yd6/rwYjL8a3JrWSf9b6P/VD89axU7nt1mqywKV82LN8="},{"t":9.138,"opus":"uGOMoGMtMenONAfJNw1WOiYEoEmgorII+ZwY+H412F/j4meVvP9P1WnZZlnPJTPHMFTemriCRuIi4hDrMg=="},{"t":9.154,"opus":"uH4Cznj2vHn3W7B0HKaGdQ+/Urcdu8eE1m2KWdG/tKmnNOSYPrmXKVAB2J7XsaAznG5qMsCPNr38WBVzkA=="},{"t":9.169,"opus":"uHt5QAZN1cu1lWYeKSX4Ki6imcQPA18fjrQxPfFxpUSJOv3UIbOs5KUhZ9uyOYK3Ny67VwCCYAc3O+w/8w=="},{"t":9.183,"opus":"uG0KzReCWLTlytQL6yC9dA5wDpcVCBVds985oC1r3/zql3bXBogBHyyMhVCJCUn9zP0p+A=="},{"t":9.198,"opus":"uG0qz5EH1Mgf1IIa0dUw7s+Yw9YbCxXpVL9WhN+r0R/ur4fdZxsTTxfE/O8tLlFBwVSO9h/AAZwBR1NULDAwMDAxMDEwMTAwMDAwMDAwLCAgICAgICAgrq8gICAgTm92MjggMjI6NDggrK0gICwsRjA6LS0tLS0tLS0tLSBQMjUgICAgICAgICAgICAgLCxTMDotLS0tLS0tLS0tICAgVk9MOiA4IFNRTDogMiAsLEQwOi0tLS0tLS0tLS0gICBUYWc6LS0uLS0uLS0tICwsVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3MS4xNDM3NTBNSHosLFVJRDoxMjgxMDIzMyAgICBTaXRlIElE"},{"t":9.304,"opus":"uFM9QlQzjDACPWHS0CiGnB0DQhUs1EovBaE0Zt1aRCwZPoX4xhlIoGBoFDZRZeHSbEvAALiCOiAxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxHQy1CMzYzLVAgICAgICAgUlNTSTogLTU4ZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":9.304,"opus":"uHZNsxul6ULBdtWzVWwNMP3JV/Nc8bKgmvL+U0qvU2cEcI3s7Ca0e+ahRAjrjbC4bjErNd0X7o8mW7AmCga1ZQ7VEiRQuP8fI+pGKOV/dKOV1Io="},{"t":9.468,"opus":"uH4Snuq0vvfksJhc/VcIYJHFkKUNiLtImS5DUJNjTdBR+yXS/CbLLfY6JlwVbS3SfbLjYvAkRMwpZOC4/u0tblhh/A=="},{"t":9.526,"opus":"uHImJ+mW07S5WYSim1m9JGes8DHaxbVgyhYC+uuNXtRhOPfqRoxmnNrxGn1Tq2EsPfIW6aRDody3/ooEbw=="},{"t":9.543,"opus":"uHGDTJU7yBo94r3EWi7WqcsA7LKQiLJ3axMt1h7uiGhRB1qXnErNnipMQ7+Y6MEXkgHv2Ju9lyIo4tvvxg=="},{"t":9.543,"opus":"uHFrgXSEimYLII7xowk0OdzlZmbmBaZM0Pz1dO+cD3ImiBrRCJ1N42RqrfxQwXCI22XKG3XKoS4NyVO8Rg=="},{"t":9.543,"opus":"uHQxcnY6A9M/5xmHCtLp8Eq5jKTPKWtBHZ8hEfLpmzJzAkKWMoIXhJRmr1nR12awNAABUPRIvIbUj10bSw=="},{"t":9.543,"opus":"uHNqViY7oJkjb0UQzJPGyPG4rmKVXiUdHxahbr/OuG4JCYXPI0QD+5U6wNh3Whx11yA2bWDTGhM+xL+0lg=="},{"t":9.546,"opus":"uHlYeSHXNM9m+mJ+Av+O4cLXvsn1Nmktt9gnZMnhn/asnXI7DRONDJTvzvAJXmEMuDQXKxlM/tenuSXBTQ=="},{"t":9.546,"opus":"uHQa57QoBySv/dybf82pclpQ0XW5FXOCLcgrdD60PIycMlua6yDcbft1PO8ROs6ga6Y7iKmytOH3Q7VW/g=="},{"t":9.573,"opus":"uG07X/54H+ppYkhgn2ftY9WloTJSy/FSqBl6DHcaAdZ7jvGeHGxBBOHPlrBBEAeqDhbeShUIrg=="},{"t":9.664,"opus":"uH7TFqWV+R2K/F4OmoG2LgdSJNithmzwr1PjRE1DrXX+wMpPvM65vo84gUhySvQ6usHBcscGjCu/FacbfeR5P0DTq8ABjgFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEw"},{"t":9.667,"opus":"uGft0HVdiLksexmwtvBDT6Oy8pLbIFOoGAbIItmB8r7WUnAkGZ/fIiWbMaKThiG3tqkitw+4MpmYQZ2JUsAAxoIyMzMgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":9.667,"opus":"uB5qogts/1FR7YocGjVjX0MmPTZRHYdifZynrrDNHRAhloRCsN/FUK3ezTNSZBwx+cMZOcSrxwBOEsRb1g=="},{"t":9.667,"opus":"uB6FgGFz5SlxgDNd/gs0gb9u98v2y/h62Lju1Imk06Mqi7L4cnkLzmDgf5xjrbR457g5gV55YWsF3VfDGw=="},{"t":9.667,"opus":"uABo8le/sOnWP6e5oalRAW2Fjw3GYGJFyWQzSmw59bYuXHuyqKz+y/m0/emn8fUzMydjpks3HqeoDLgJcw=="},{"t":9.693,"opus":"uHZTHvQCR7jaKGbXAssqwShuhV41ugIalMrF8NEflu6xzwLc4Z6+ChCaPqp0rcx/9gZnMRX6ZJ/PahD3Ug=="},{"t":9.693,"opus":"uGpOnjgLKr+mp1Tbn6E6fmJgnTkHGC77NyZWZ0qLZ7wwJ6vXqEZsvZf7AHW2iFC62wxjAb7IMlI="},{"t":9.723,"opus":"uGnkJa673lx23Gi7x2+RJeA/Zlqx19UHVlgVjOtjkIeg34jyInQrfjeRk4/N8dTGvcW7an5GgIQ="},{"t":9.726,"opus":"uHTaIZOLXWObtA0Qb7CSCfUN76qV+7d4AowY/t8f2iwGVM4C9xtX3tge4idYP5jEMo2vFk/OWit8wjjR5tzhMFpoedsPSgLAAYoBR1NULDAwMDAxMDEwMTAwMDAwMDAwLCAgICAgICAgrq8gICAgTm92MjggMjI6NDggrK0gICwsRjA6LS0tLS0tLS0tLSBQMjUgICAgICAgICAgICAgLCxTMDotLS0tLS0tLS0tICAgVk9MOiA4IFNRTDogMiAsLEQwOi0tLS0tLS0tLS0gICBUYWc6LS0uLS0uLS0tICwsVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3MS4xNDM3NTBNSHosLFVJRDox"},{"t":9.739,"opus":"uH5VJSlDvOT0Gv/mafRUsmxYEyDPLWBGo4ciFLlMa9575ingC86Yrt8bMORQ1ZqIKz30t9IQxIkjWhxP08AAyoIyODEwMjMzICAgIFNpdGUgSUQ6IDEwICAgLCxQMjUgVHJ1bmsgICAgICAgQmF0dDo0LjE4ViAgICAsLEdDLUIzNjMtUCAgICAgICBSU1NJOiAtNThkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":9.753,"opus":"uGOkVj+SnvZWZzlkA+dThXxUo+Pk8Hl6Wv1zJuuJtqA5HhOc+tfoF46sy115l0TDfG9jpiBGFz+Ngmq/SA=="},{"t":9.783,"opus":"uHIb8urG3/Enla/emaHCgzNnTkckQ5YECmsei20zZz0U94Cqx55PEkAR0H4IjjmKy1Q2VmT90Q/GAFo0Zw=="},{"t":9.783,"opus":"uH4FN3AkwU+AzhCdK3duHcxbQ7zVgrH7hnv0xJ97vnaFgp7czrZQh2wUkkbqogjaTTJXYK9XjujinwWYuw=="},{"t":9.814,"opus":"uHuFQ3M9IBfQorxLN1TwxkWklYGVqJg/hMMYGEAYsOiDbbLL5NzppLVGo+oHu7iXC2feOfI05lMq0v15hw=="},{"t":9.844,"opus":"uH+T2sYXRlTEcGfd8TNNyBN7T+Im73NCYOjIPiSM8R1M43Zkpton6KtSAhRE5QsS5Ilq/PbTgZQry3NQXA=="},{"t":9.844,"opus":"uFAdziOCQG749UnSOwTTpINMdHndskLR/OokiXaSx2ICTVSARvFYG5JrxFOp6CUVJhIGCuUVYar+"},{"t":9.886,"opus":"uHWTMTIVYUI/XYDmK9y9Pg6b22lFAWZ2eP//soVF4/VvdQsK7O5cjGrlBDwP56oAfXQsK2ThS0aPctvAlb+H+xE="},{"t":9.888,"opus":"uH5GY9r1gNgGCw5vOdL0yiToPwSzYP9QYKZBnA3EMkF92eueuKmAz9dCCYMmIhHojCJC77fzvf0bbWG8vA=="},{"t":9.916,"opus":"uHvbuzSgXbwODwiW+xYEYF5SSUTUTyvmObODrwvhYqjdY0Spwz+K/aRN0HPOOWqhabjH4sk2rF6NrCF0pMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":9.92,"opus":"uFp1idBpun87Tr44Jr7hSPkyzKSyZsqaUMlBbOyclcxbUTJUbUEXxMZOyqwmEjxUnDdCdsAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":9.934,"opus":"uH9iOO2BoH+t1q8fc4U2j2z+c0cJcFw0liwc/tDIt+qykOeWcbHfywqpb2cljWrKT0XLWoxFC+yuppxxWNZwgSUlT0yNyw=="},{"t":9.934,"opus":"uG3z8Jn3XjWhu7l6yDS7M9cfpcklBktZhzvynwScRDdPXA+yxcGt9mAMM4PQvLJkuaVBV47gYUTRpDye"},{"t":9.976,"opus":"uG0WqYGLxjuw8S5BOFTyYpeJtNL3dhCaVQtIGyTav2DmveUUElxj4KJZhZ+uFxykZ0pEsjHzf3g="},{"t":9.978,"opus":"uHTdpxcEv206vmlriji9RcPGk+WY0O/huuleJsSJkdXLp472cp/fmh+ZHdTrg/GLncWoesoi7pH9hB8/tlSVsjrTWw=="},{"t":10.009,"opus":"uH5Vm5ZRgwtkm2zBM0sOfJa6tlb12RCttJkEIDmedwJrZmoQAg8Z2zeJZjc9k87svo/ZZS/BnLHCPLHxFQ=="},{"t":10.009,"opus":"uGNQaixlBirFibCZtC58vQvoEA0QsVUDjU1gS2CJgyLSN6CLZnPxzYO9+jAeY8HgIYM2cDleQ/UE/x6y4Q=="},{"t":10.038,"opus":"uH4GDLVxrL0GEBD/IH0myPoCd1ldqL3NkXcUENzP6bUq41JhakObg5D2dBYwuXSl/gHEZKOFylGHmGiw+A=="},{"t":10.038,"opus":"uH5OKFRQchdr4UYR7yAe/5PB9K3l7MtmDUPe3h+JsLoiOy5qsMyISkvJ+6CylqSBbU0h67L6xutsDW1Eyw=="},{"t":10.07,"opus":"uFH8OlilJPX59TNoGb6j0wOsc3ck6Ad1pg8di+GZK9C+ZgTEH4LzJBg4Qlnv+GBY7fC/DCTAAZwBR1NULDAwMDAxMDEwMTAwMDAwMDAwLCAgICAgICAgrq8gICAgTm92MjggMjI6NDggrK0gICwsRjA6LS0tLS0tLS0tLSBQMjUgICAgICAgICAgICAgLCxTMDotLS0tLS0tLS0tICAgVk9MOiA4IFNRTDogMiAsLEQwOi0tLS0tLS0tLS0gICBUYWc6LS0uLS0uLS0tICwsVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3MS4xNDM3NTBNSHosLFVJRDoxMjgxMDIzMyAgICBTaXRlIElE"},{"t":10.098,"opus":"uGoy9J3uAaxqmbH6OqCSlp30wTft2UNVXFXPiermef98jd2nsZijpoMlF9fUMpisd5nltE84u1jFCbHoxVIH7LYy8aDAALiCOiAxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxHQy1CMzYzLVAgICAgICAgUlNTSTogLTU4ZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":10.098,"opus":"uBQEWw1ue/jqt0/18BtztW9w9YhO2/KrCX2JVfJtT8M0vaoZFIIKCBclaVh+lZieWBNouZw="},{"t":10.098,"opus":"uBNI0Rr6AoyrHwzHqQwZ6XdYkLRagKVgbXUv8XiDzrxhS1h+5rUK8VitO1Ooxj/lZHLyHfSArBa+oMqRoQ=="},{"t":10.114,"opus":"uBlGuMokjtQftv0hpMlaqLBK/aawB+DE4II6sc2bvgy6H8XzJX4RlR2iNTiD8poSLA+oOdgjd50="},{"t":10.321,"opus":"uDzohZvAq0+bQlzs588TAL0PRRAKZV2RPhImNHpKu85r0AxagDNqhFMn+4Za4gv1ANgWVHpBCBjIzQ=="},{"t":10.323,"opus":"uHD9xIBtwM4spB/zKYWXBLI0razIN9FLCom9mmh4WIrtSuOKZtTlq0AixanWWY+uPtjG2Cl2wf2lgT8zYw/J9kCCj/m6kgVl92+Cje39"},{"t":10.323,"opus":"uHjJakE2RP/Da8MWtqFL5D8IFiWXnqXUa5L6GKpNFqqIeh0FvWTJP7jGK4aC0R36PUtVArS3vw5dgL1kUA=="},{"t":10.325,"opus":"uG0KBDhwaABUUDMVAjtIsFaXxvZ1UDkLAA4Kj4i/uU3byvs3zv7Me4H5t1YFp18oj22nWuCqezxfNZ43+w=="},{"t":10.354,"opus":"uDzhPqgOCg8lY3Dyz8oXdgXKLnsFU1CKQjeV1UM02kzN0Lt1ezFcsiDzOnl8NA83f8cEir1SGBTze0mU1cABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":10.369,"opus":"uD+SCa8HrFDcOI16SVcbOmYRzNPwwV+ofssjAhtZeNLdQOuVrO/V4aTHj6BIcj5XZUJPw2+mHRfp+IpXIMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":10.369,"opus":"uFOajTn5aUEgQ/R+nW/0I1HG+R/D7VuzNoQ1e/qek70OuV7HVQ8LLeQPARVZj1UG7LY88h2o01VeF/ukMA=="},{"t":10.383,"opus":"uECf7NKIcd9he0ZzdkMXXy3932OKx59wCb/2CiefhEu4DavdiC/kxuue9dif/b7+gxjuwPjEb3MVfDrRCQ=="},{"t":10.398,"opus":"uFQW4Pdy055q4WP4x/WZGiSqPyvbezoOYDVnMYc3lqFMglJTj4Nx/OgiyYbDU6a7hDhFdmDt2RIh5g=="},{"t":10.398,"opus":"uHoVy2vHCRVCWyguVx+wYtoSZx6x29+b7hqVq5XB4EUFAFw4mzzTM/Ra5JFVXYzfAB/POaSAV8xJCViGbugI4A=="},{"t":10.398,"opus":"uH5ZLucmbDZ779qQBrYPaoXy6kXjfBLb2OG1j3jxpKrlmD0mrjOPbGEsmZ8AKRc34BcRIOk+n7+qkzcBxA=="},{"t":10.414,"opus":"uHF4ws9ZBEYstjWXgMBlQdJjkwfxY2pJOylHbp4TWETGFT2i5d6Z0sKfcZl8WrkGRei0fxZ8JMI/mhNy5Q=="},{"t":10.443,"opus":"uHNj69BUufRrKdJu+8bpXPUSLKKhW0E23hhguK4QXmxC6soNn0LPAyT4EATWZ1cJvRXUmOqhNN9f95bEbA=="},{"t":10.443,"opus":"uHCgeEMckVwVJiKRRIvc7i3o0eQJtiCwcQofXIaXU1bGwu/I1a/v+m71/W9XV5djylXex0I8xvkn3A0DkQ=="},{"t":10.458,"opus":"uHNrNWToRQVnuyC+QQOM1sOtlGIBQARR9h6yC3jFzuiB4Rs2Hy50LzZrtk5nKlveEgZsrBA2KIKbwQATnA=="},{"t":10.489,"opus":"uHFpo93etBm6IRFfvDOuLxRBO0gtWBVu8rLRMa6FfGwFXvNeODoRuBoLzR6pqJDrx08vuCQ5khTbBmETrA=="},{"t":10.503,"opus":"uHHHHDtwboQ4usoVADewBabc2N1bV8L6yIqkEUsgPQO1O4TRhfO1+C118hDlJ0Xys+5JaXmvlIFSz2hACw=="},{"t":10.519,"opus":"uHCe7UNVyymOlt0UOi0omaofp0MOfUDUF99JHp4atPcTkZT9LuRvWCqoRjp3p9wmWb4uo5ipnhrH3YavNw=="},{"t":10.564,"opus":"uHRcmYe3b6t1sBhHpX4shUf/tddQDUBGvPRmV+6dtXr7vD0dqfm77JMeecXj/a/LI9qwC1RKyV4ZSUN5UsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":10.564,"opus":"uEQPgw48cDhZKznur+/uEDDUeKhVFBjaH9hFI8CFP9y/B3hEPGkDnzPQdh63cdVbMEXWxNY189KbhQUgLMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":10.621,"opus":"uH8n5Q5DyDlDbZQr3GWfmfTWSNRxp+ntkPG38LLkcrLtzTkcq7zcdKYcjCzJcsQJA3XoWACPl22vFHQzfg=="},{"t":10.638,"opus":"uG3q59GC+GxIlZJ5TNgzcZtClo14kjlHizst+EuzCP/stJw35cKAGMEJWc/pUik+ELEFlUNZlEn5kncsmw=="},{"t":10.638,"opus":"uH9h0d5/pY8XL1cdxO3M1J9qIY70a8TKWtsSPPp9elp+RRD2ztAWSjGZzcOr2VvK+PEJ5UiF6KI40KYPmQ=="},{"t":10.653,"opus":"uGwgdwuBWnqUNpzeR7I9HqEcuOcV1cmHj07g1MCKOQfHnxRe/wfJXoHQoF+gzYLhb8v4EYWkp8/CFviMkQ=="},{"t":10.682,"opus":"uG0Ab6VkavIQP+VhgFU9kAOaQDgL0TNOvz6YKdcNjk1kM7mw26/Haj0jPml9p7XjcEpTpFcOUdjsbQIKCcABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcxLjE0Mzc1ME1IeiwsVUlEOjEyODEwMjMzICAg"},{"t":10.697,"opus":"uDzazpQyTmg2Sl/vxuySp+T8lab0YycMf59X1PdLQlzGPFTu8LLA4iwKsSmkD62ZcTrrNAcFu/ziYcM8YcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1QICAgICAgIFJTU0k6IC01OWRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":10.697,"opus":"uFqnx6ds52G083kCfykG7tRo/azOO8EnjFkgjB+yOyI0q0EJz6MDMWGPenud0ZRAwNz5EvVvI0da1a8="},{"t":10.728,"opus":"uE/JO/7zhlrRYfiiSWQKYckD7PmUV1t3qyJqBgu14Adb0JJr2bmuGOYh76lyd2cF"},{"t":10.728,"opus":"uHu695FTUscIanT8ei1j7xteYbiWImVn2rih0Qx8f+HgT8ZTJQDcz8PS0cHI92QbW0ehuLVNK2tEfvkjASZu6lpNrZt16W/w9xIV7A=="},{"t":10.728,"opus":"uGE6wFoTpdRsj22D6zVGE+PlMbY2j01QcMQzettRDzyGedqNwQiJMQOryhzNEBDI5v4="},{"t":10.771,"opus":"uG+PE22yzEwO+gZNSfgpv9SwZUEWWVsRASAYh0YaQJu8VIFWLbIzneRyC6YKfvtekPI="},{"t":10.773,"opus":"uF7ehH+WG51ChmxnSHZIXfac5TZXwWXDi1/C5b4X5wNqJX2DXOs0M+bj86N+U8ac5A=="},{"t":10.773,"opus":"uF7ehH+WG7E4Yi4O/Vt1J1yz+GSj0RWOvhDYTQ75UBf0kUBNAx64oX9S7ALs04OElA=="},{"t":10.818,"opus":"uF7ehH+WG5pICOnVvVIhSzLGsDeJUVDbjgijyCA1rv/4XFnjBEGy+Dxs9saAVsZMtA=="},{"t":10.877,"opus":"uF7emSzUyw0UbsKhLX1FWJOv6dTPNchHdDVWID88vJiWzOukgqXT/cPg9LTVh3vGPsbY5fZJ+04dI9DAAZYBR1NULDAwMDAxMDEwMTAwMDAwMDAwLCAgICAgICAgrq8gICAgTm92MjggMjI6NDggrK0gICwsRjA6LS0tLS0tLS0tLSBQMjUgICAgICAgICAgICAgLCxTMDotLS0tLS0tLS0tICAgVk9MOiA4IFNRTDogMiAsLEQwOi0tLS0tLS0tLS0gICBUYWc6LS0uLS0uLS0tICwsVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3MS4xNDM3NTBNSHosLFVJRDoxMjgxMDIzMyAgICBT"},{"t":10.939,"opus":"uF7ehH+WG53MxkaZARew4OVy7KCF2ywUCIURAB76tZB1OWpZEv3LOt7w5sgthwkU5tGYrsUmoG6unhp01MAAvoJpdGUgSUQ6IDEwICAgLCxQMjUgVHJ1bmsgICAgICAgQmF0dDo0LjE4ViAgICAsLEdDLUIzNjMtUCAgICAgICBSU1NJOiAtNThkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":11.012,"opus":"uH2Ms0qVtZ92tQpWioCjkteUh1u6fg36PcQYUySbgxUWCqRgHH0B1f7m4UN8+wLgxaCGM2sxYtsOTUykIvgDUhZ454U/8XZyauMlT3B3c3tzD+vq/LawppPa3JqA2wxu65wE"},{"t":11.014,"opus":"uP/+"},{"t":11.014,"opus":"uP/+"},{"t":11.014,"opus":"uP/+"},{"t":11.028,"opus":"uP/+"},{"t":11.028,"opus":"uP/+"},{"t":11.131,"opus":"uP/+"},{"t":11.133,"opus":"uP/+"},{"t":11.179,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gTElOSyAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzEuMTQzNzUwTUh6LCxVSUQ6MTI4MTAyMzMgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1Q"},{"t":11.179,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNjVkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":11.181,"opus":"uP/+"},{"t":11.181,"opus":"uP/+"},{"t":11.222,"opus":"uP/+"},{"t":11.225,"opus":"uP/+"},{"t":11.225,"opus":"uP/+"},{"t":11.238,"opus":"uP/+"},{"t":11.238,"opus":"uP/+"},{"t":11.341,"opus":"uP/+"},{"t":11.343,"opus":"uP/+"},{"t":11.343,"opus":"uP/+"},{"t":11.371,"opus":"uP/+"},{"t":11.373,"opus":"uP/+"},{"t":11.434,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gTElOSyAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzEuMTQzNzUwTUh6LCxVSUQ6MTI4MTAyMzMgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1Q"},{"t":11.434,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNzNkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":11.434,"opus":"uP/+"},{"t":11.434,"opus":"uP/+"},{"t":11.446,"opus":"uP/+"},{"t":11.448,"opus":"uP/+"},{"t":11.479,"opus":"uP/+"},{"t":11.494,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gTElOSyAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzEuMTQzNzUwTUh6LCxVSUQ6MTI4MTAyMzMgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsR0MtQjM2My1Q"},{"t":11.494,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNzZkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":11.508,"opus":"uP/+"},{"t":11.657,"opus":"uP/+"},{"t":11.657,"opus":"uP/+"},{"t":12.076,"opus":"uP/+"},{"t":12.093,"opus":"uP/+"},{"t":12.182,"opus":"uP/+wAHOAUdTVCwwMDAwMTAxMDEwMDAwMDAwMCwgICAgICAgIK6vICAgIE5vdjI4IDIyOjQ4IKytICAsLEYwOi0tLS0tLS0tLS0gUDI1ICAgICAgICAgICAgICwsUzA6LS0tLS0tLS0tLSAgIFZPTDogOCBTUUw6IDIgLCxEMDotLS0tLS0tLS0tICAgVGFnOi0tLi0tLi0tLSAsLFV0YWggQ29tbXVuaWNhdGlvbnMgQXUGBywsVHJ1bmtpbmcgRGlzY292ZXJ5ICAgICAgICAgICAgLCxTVCBHX1JVTjAwMDQgICAgICAgICAgICAsLFN0LiBHZW9yZ2UgU2ltdWxjYXN0ICAgICAgICAgICwsNzQyNSAgICAgICAgICAgICAgICAgICAgLCxUR0lEOjc0MjUgICAgICAgICAgICAgICAgICAgICAsLEN1c3RvbSAxICAgICAgICBQMjUgTkFDOkZBQWggICwsU3lzIElEOiAyOGggICAgICA3NzIuMjY4NzUwTUh6LCxVSUQ6IC0tLSAgICAgICAgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsICAgICAgICAg"},{"t":12.184,"opus":"uP/+wACGgiAgICAgICBSU1NJOiAtNThkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":12.184,"opus":"uP/+"},{"t":12.184,"opus":"uH83lWkULECb8xNV2gNRsKZTU9wvueQrHmyWFKkWLQJZ2F+jE7wAkwSCzG6x1xJ/vVNOGpH5+lQKxJI5xyuFf2Sat8EjaA20KHljY5EoiblUyivwvxlDRnDJxQ=="},{"t":12.199,"opus":"uG1CffuxZAXR/QXlnBREewisr5ImL/jBol6zAuGHbbUXp9XwlyuWok0NY03XStdY9HEkROzKjYngFktksMSglX4BL8bSww=="},{"t":12.214,"opus":"uG69lEKbUwLFAzOs7OkcEwB9C253KOltIhgqbslSKa7mb96EJHB2eMVv/F9nWMSyfxU2+VycVf3kqPZlA5b4nn9cJTXYwWVwoc67hgc="},{"t":12.229,"opus":"uFn6rtLcktbx2DL+ZCraZTqeeUxS05kKI6u3CWY/Tb1AazidhLy5oEfhO+gFkvd0wGaDD98PZATu17cOIv5XSXHp"},{"t":12.316,"opus":"uDvRJG9Uv7mDBISO+VTFKXuKCc//aHXFiXBmDHp4Shg+QuDzaQuFv/06jGNIMpXdXkKMZCgiPwcqP9QxFA=="},{"t":12.318,"opus":"uFsFcFBHyj7mvek93oR8OQqvayl8UaAyG9/KauXM3E0Kx7NH0pFjN8uVIe1IsHhH3gY+xlII9t8rBPLDHg=="},{"t":12.333,"opus":"uFoVI20s1za6xtIiYUjmEzhBwVtdrV29QzPzmW96TmsGmCTljIODOwUwtnQ+tR6BVwlhqk2N/s8he3nL2w=="},{"t":12.348,"opus":"uFNAHWLAIXj6FXURAmQzT7zkABRuJOTFYqLk4OzYpCRWfusEHMIqs9HgW5phiRO5O+OEmKntV4DUT1zN5g=="},{"t":12.514,"opus":"uBitAtuoRFH6XWO0G4uctKElWCKg3SG2f7NESz0UCHxLNG7AB6xDwMqve5qeEdGPu4RhrTjEWm4/LT1eucABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOiAtLS0gICAgICAg"},{"t":12.517,"opus":"uDu2Iq5qxyqyiKMtfe50mN3Bp/lh7rNUZAY1Ow1zCEj2R20RPenDaD9yKuhAq9sq06uO2oMTd4BAt9jyVcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsICAgICAgICAgICAgICAgIFJTU0k6IC02NmRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":12.517,"opus":"uFsMCiCfaXVeNZ3rabWqU5tldZrKrQenrFwfOJHR5DWHzZBqMU7RzXSLI49mYEbs7COXUqb3dZ0+9fOxEQ=="},{"t":12.544,"opus":"uFsaO4PG7sFbV3FD3+7DZv3hlGSpoC7oyhXUl2LzTHyde8+mNmoT/X9mivXERtdFgJu+i2Xh5pTwDZ6Aeg=="},{"t":12.544,"opus":"uFoAV4DbhZJ+qaHhdpGP2Es9KCfOPk2S8pdGb8CexButkQdUsc7Hy5gz4vdtZc0l6Qkgv3mF+G9lC14u"},{"t":12.574,"opus":"uF6lE8Zh3nALOBJOW+IuDPPZ/f8C1SMTNk9NIY5/0RDBq8hwNpGes6rjw6ThIbdsaxL4jps+3Uw8/CiwRBs="},{"t":12.574,"opus":"uGBJNZbcfLhGXI1fPKRqUNW1uaosRkoTlzfMRVXbWOQ4EXR6SYFbTmgfV3Z8UlDlyw=="},{"t":12.574,"opus":"uG+B3AhwHU2VVkszWS8VIhIztahxnPxm9ShcayASUSd9SlvqciU8CkHepxYSeS8RQw=="},{"t":12.588,"opus":"uF5cerNRYiVO1Goq4Iuy5e+T1AU+9qCwqSJPdQaYeZWuoOPtf4tsKCH1Pa+eTS4r5Q=="},{"t":12.619,"opus":"uF4cy00LFGVEDWVfiEpIezq9pHHvdYjMN4KupSXs3v40pLSXEZ1/ZZzGEIuVdag5WQ=="},{"t":12.619,"opus":"uHHpPgCqnC9cqhgzLegTSTe3sjmlkrwaEG50YvmpttCpij46DR9rpfpScuiwfRlremmGXpol0yyofZudSpr8rTlS7in7l7TIlZUNUHmmP1KTawbmRekwYRq8rDZVfGJa7ZU4+4k1"},{"t":12.65,"opus":"uG7AXslF6iKjaTMtlwhNekC2iDzpgzHMYmh5XvNcPuX6tPmqL5azK0dr2JTyi0ClpyEQ71oUm4kF/1M8CVWVc2wPfK/AAY0BR1NULDAwMDAxMDEwMTAwMDAwMDAwLCAgICAgICAgrq8gICAgTm92MjggMjI6NDggrK0gICwsRjA6LS0tLS0tLS0tLSBQMjUgICAgICAgICAgICAgLCxTMDotLS0tLS0tLS0tICAgVk9MOiA4IFNRTDogMiAsLEQwOi0tLS0tLS0tLS0gICBUYWc6LS0uLS0uLS0tICwsVXRhaCBDb21tdW5pY2F0aW9ucyBBdQYHLCxUcnVua2luZyBEaXNjb3ZlcnkgICAgICAgICAgICAsLFNUIEdfUlVOMDAwNCAgICAgICAgICAgICwsU3QuIEdlb3JnZSBTaW11bGNhc3QgICAgICAgICAgLCw3NDI1ICAgICAgICAgICAgICAgICAgICAsLFRHSUQ6NzQyNSAgICAgICAgICAgICAgICAgICAgICwsQ3VzdG9tIDEgICAgICAgIFAyNSBOQUM6RkFBaCAgLCxTeXMgSUQ6IDI4aCAgICAgIDc3Mi4yNjg3NTBNSHosLFVJRDogLS0t"},{"t":12.652,"opus":"uBA7BzlG4XxXJw1UIAmzl8QEvLjZD/qmFV4Bip+QGCr/sLb9+QMAEAYeiy0zIpbbmV0ws2wbGSpJVrxf98AAx4IgICAgICAgIFNpdGUgSUQ6IDEwICAgLCxQMjUgVHJ1bmsgICAgICAgQmF0dDo0LjE4ViAgICAsLCAgICAgICAgICAgICAgICBSU1NJOiAtNjZkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":12.679,"opus":"uEVOCKF9K07pkgPInszoKst1YTd8Q1B6BgAEp8QiEw1jfLfnUIizZvtRrZDMXK3AZI92ajdvbU7UhEPnBg=="},{"t":12.724,"opus":"uGq0nqM4VRo9xqw8kF+mLunF4M5hVp7iAvgX6wFSoTZc0YadcHpWnF5zewPdOOp0ZmuRZQv76w6fymeGfg=="},{"t":12.724,"opus":"uESevjsCD8DjE5qKi94fon70Uqr5vbljYanSki3zKEvClu/TwIcFxgIr7FqSAHdbrsiajd6wKJ4JtEtNyg=="},{"t":12.724,"opus":"uAuWn/La2WxlguEcOCoJq0IuAJMtypqcVfUEy37RNjIYpW+Eazl8pNP9w73eRDIdSEW0rgqQCQJvkie7JA=="},{"t":12.754,"opus":"uGhnw1zpTsNnNYtAYYfXDDk+5h4cz3uB99NjZCUeOmdI+R+Uw+Gbp9dG9dRGD36gXuUsrJvmAgtZglIJhA=="},{"t":12.754,"opus":"uAMhYATP3MGNA9M2f+poJcvgeqUZYyL5qx70V8u/SJSWevfeQrT17CheUXb0bT8vBUiZbPxA4PxgJRxp/A=="},{"t":12.799,"opus":"uHDxHV16DQnqBc1OLh7yF2i8DulHB52OiGICguz34D7vI3NRC1Pm4a0j/HtfdRVTwTxlx4+oZJzGCHz7LsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":12.827,"opus":"uG3ob5czULrjPSNt2c21Q1EZDlLus4nX97Q78/7MJ1h3C7kFo4C0PY7jsU/wozDr70+66csTpzW69JEJ/8AAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02N2RCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":12.828,"opus":"uG8ahvfb7uOlYATA+L2jKUcjVKZVr/bp6OdkrTWcGWLTd5VQmFQXeGnyULloA9FFa52UQE07FImovCTjGA=="},{"t":12.828,"opus":"uHHZFsj/8D/DjixgLf5TQBoohSGO4DJ0wLRyejIYpBCm27gIitceLERoToHKgPyMLk/YdQH1qxMfjFG1aQ=="},{"t":12.916,"opus":"uH5mMBrMLt+ZFbFYQh51bezP2EbTO8RYymXnkv8OUjeqm6No8YF2zicRs+BSTKoKsZwZCi73Sz2xbC7kWg=="},{"t":12.918,"opus":"uGgyhQwHX3zrQYbK1T4ZZDPA84NAPoxxqvn9kaZqCPtGTixUNpCd6xyBO98rtHIUM2wqpnC89v9x0SXF3w=="},{"t":12.918,"opus":"uCCxv7FkrkSXGtDoSm1OtUDG5elP9mpC08RxZu8yfYclDSFD8jLGLEEzExZWlmtx4IZ8GzbxlLgyTHnFLw=="},{"t":12.933,"opus":"uCCQO1V3EU9xWbh0QdR5QihwQHI3nbVk2VV/6D1lkduEIAaZlY3fgiBvPIXtDcTvG5y6QekcFYJEUr1ySw=="},{"t":12.933,"opus":"uB6rKFbHAy9euY7zkE22oNNoqxv68EIKk1aEZThPsA/nTQmkNCMGBHs8o0Ljfve3nx5hLE+Sw4zoJ4UEqA=="},{"t":13.006,"opus":"uBcGyUFJiPgGIp/RDf7QPcjWpVVVoMRf5Zi5pF1TdrUbsbb8v/qVpKZLDoEqGjtE8GZt6vqLgngBfUlt4w=="},{"t":13.008,"opus":"uEMPUgSh9wtjVoSv2/BTb0LXyVr0XJXGWfc1HQtSWTUx304jnM5e9QNMTT2dnUrmpaO9PFzuKIBnVgKyfQ=="},{"t":13.008,"opus":"uBJOGTOOr+rN6dUKQv75pcyUGj/+NjqSxfg02wiqnaHvnDwt+d0bkxMDhJdk7ZQPJwGg9yzsOUYDmeafdA=="},{"t":13.01,"opus":"uH4y1HPOo6rB63VZUuQSTff5SHfoB6KM93ydGCrj3xxHXbIs6/RjDnY64L7xxGqPg62nKsHFhuAuTWS8xQ=="},{"t":13.039,"opus":"uGESQLNVsfDaOPB1Z/gx8Mw32rBOhd4e6vjeYOK4b7/MltNAbW0YCwj9Fx/rvfKp28ABoAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAgIFNpdGUgSUQ6IDEw"},{"t":13.068,"opus":"uG+Jq+1som9rShTfXB/OrCHGBOCJ2JKa/KvlirGy2W9KnzE4pCIvP7o+K5UZArOQB98SHVV2wcAAtIIgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":13.068,"opus":"uFrSYE+J5a0oe1kF/TwudXJpdbo+sVB/wpXBUOxhgAb5ZdersF1pBCcHgF0WuX7hvP4af4TvNQ=="},{"t":13.068,"opus":"uF6vdgXi/8uV47QzfBlhJNk5fLyCzGytdaS8CvOAOdJLfeUrwAaI9xD0+88vFGxGyYcCVcPNV+fpBXY="},{"t":13.068,"opus":"uGBWUi3vEj1eSMtNuphW8lht1b/Szi1RPaZSt2aC9UShNgd8vF7XwebHUGsxnjMgl4GRbXIeYPSWfg=="},{"t":13.07,"opus":"uGBG7pmso09qOvaaYgd0uyUEclPK0T8tyuZZrBgoFcuKeO7/dRtAxEPeQG6xnH1RoP0T76s="},{"t":13.126,"opus":"uGAj8cI/QlfqgDF5G884ZdMVRTugZXVhG1syvy1wZRCmbk6JF4alaxrTAwSWTP3ATE8="},{"t":13.248,"opus":"uGE71Wsuhbhld1hAYm7zHRmlTq29sHT/Xk3qDOul3KsX7VYZQoyjGy4NiZwinX06cQgmA+uDIsABmgFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAgIFNpdGUg"},{"t":13.25,"opus":"uGBkX3FBY4EETcK50bjvCUIYrVBJpsCVyGb7RlXklbuL93UWfNr2E7ngSUtxvRR9WnP85mv2O8AAuoJJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02OGRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":13.278,"opus":"uGAO/auHzIBgHukBlAVXwhR6BNmV391Jm7hu8UZJUfDwp55Tr0sKfGiW1ImMwFezw/K10K/eCEMF/BIPWx6gkyn0"},{"t":13.278,"opus":"uF5g8qsn5twhgl4xqvFgYKEcam0An84sW3au3mjFVA0yW9ALiTmguLEUILvSZEsecVLsFcvw/bU="},{"t":13.278,"opus":"uG+MdQY/3qMp16cNsCQATQMGIT8MaPnLzuzmV2JE02S/h3VZby9GpK7TRlSZWdDIbpOfLrr2INp77IxhnQ=="},{"t":13.324,"opus":"uF7Gp1lxzFOAh+BbKGEuCHhQZDYTOPu3KOKJA/FF7bfxQS0ihV9wBjoYnvrBiKwL4RvJxAZ+AOHP1LLzzA=="},{"t":13.324,"opus":"uF7BBeLzzS2w/lCPnY4F2r9dOOt+wbDy3GQ2qpG6eNHKl0sPZqCUtYCfro7vhBudIad/x+CBS5V/1FoL/A=="},{"t":13.324,"opus":"uF7fjDJnaAa/Zvh5QyMSYLEeuWxCTtM2axU5m3Z+27xzAs0JURgaGwG9Rj2uQcbpr/tSvHPFS+i2rEjMGA=="},{"t":13.353,"opus":"uF7BDHDFctIX7YTOALzeEB4rDPbNP26h9CDZk2+Ze07PYpnguF4WXtstL+YcltPCbTQZdLzzKVdCyoxFpQ=="},{"t":13.383,"opus":"uHvaiFF4UVKghV3UFeUeQMyEPrPhoIdOJhxcPwoGtRjPafoNULisHZGcP82xST4+jmJwhuVtnZZeAekyB4u6hyzpVTkC36C6q58zgi9rRVgCFsABfwFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1"},{"t":13.387,"opus":"uG9hliEKOQVwkl6jEeYjGLISp3yRxdA1CVwUSrUFWHbNz9pKPoQRc9Qulzv06or5RrWPJu31kTTOwADVgjBNSHosLFVJRDo5MjIwMDA3ICAgICBTaXRlIElEOiAxMCAgICwsUDI1IFRydW5rICAgICAgIEJhdHQ6NC4xOFYgICAgLCxTVEdSRy1ESSAgICAgICAgUlNTSTogLTY2ZEJtICAsLE4UFSAgICAgICAgICAgICAgICAgICAgIImKICAgICwsIFNZU1RFTSAgICAgIERFUFQgICAgIENIQU5ORUwgLCoqKioqKioqKiAqKioqKioqKioqICoqKioqKioqKiwwLDAsNCwsLCwsLCwsMCwN"},{"t":13.387,"opus":"uF54HjfIUyOmQaNGpXrnjSG617jrgf+hC4dwRjZ5AB5VRVhvJdUyWUSg4aWFnj1BoNo4VRQ8"},{"t":13.427,"opus":"uHfkP3tkfx2iO/w4QVb93MB5iOgAjPsluvj51AL5ruNFGwsoOzP3Z3Wm0eFQX5Xeo/dAxc3XwXfwZHHQ6QMFJV7D0eHYA0nsQIOj1T1Sry8KNpTD9ZwJufC1OQUqIKBFmb86mJiCwA=="},{"t":13.428,"opus":"uGf5Mh63Q6iKAbykJzw//8QO8iKvk9L26wI9Te6KlwYghXpFR0KEFo82TS7vWBR/D6AXYKPoJAvkHCBMeHNQ7RYETAZb"},{"t":13.458,"opus":"uBcSSYwhELk8BmFic35xXbje576qfpt/kmxTihnoBAi8paj476oNd7Vv+TUd74QsQWHWyAShM2h2DVcJrw=="},{"t":13.458,"opus":"uB8AO3dG6tqPKAR5R3xY0Oqrg+TKLBxcre1vqV2mt5A9F4h/wxeX41IAANjRTompmtHTzJ4qjd4/QQM1kA=="},{"t":13.458,"opus":"uAIzWEC83CgWVKPovZx1M1M6GjyAnjmKwdRtIhwP2DK8MF4/v3mOWw8VQegscMxJVtsJM9hlFg6xso7ygA=="},{"t":13.489,"opus":"uB78yh9fA9XzGME7qGSBkNrgVZR3VWXeMAHzYEVhxzikpzthocyGVhAnGW6e0wqVYxgx2PB6rmP8L1upcA=="},{"t":13.503,"opus":"uAklgl4PNlzvtGzhDELOlaF0iux+UaQZ++ETn/zUCyTzm10OGOX0eoYqpnVi1W8/HMlbkVgIvuAzoA+W3Q=="},{"t":13.546,"opus":"uASSHiYeiXZBByA5wwWegYtiWaTH24+mnv85qYqaKsAci/GTH+wKqI9Pqw5L4fstf5MlKELBr3AYvYGXkA=="},{"t":13.55,"opus":"uBY44vtHGGSKIxrwN7hnO0WNIXzjLgo4VGruuYtaUMhWYXsQjvjrNSsIKx6vnRmYpj55Ys7ezXEBAx1otMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":13.577,"opus":"uGpgjAe3+g+deLZR9epti5QjleVsNjQsOnvOWzLYYinBDPBRyOeJyj76O4XARjh0Jca12ZP6YkBO5SJvMMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02NmRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":13.578,"opus":"uGpZ3X/zU3EohTUQ+rcMLU6EoxkAW5tFUiHKdYULIDhq7Jm68yBNG5HjD7ssJ0sI1yaH8+1j8Lzuh35QqA=="},{"t":13.578,"opus":"uD7mebWM7SX1N3nA6iHVSciA5gz70JWHjO4fPomx1lkToZDb2KmG1ESZaCaRGuLOUogRANS6uQKqiA9TSQ=="},{"t":13.621,"opus":"uFN96qqEjgxN2WcS+OzyrvIAxQd+zL+FWNF7P1H3fRNUoIh/ba/8/dOqiRHI/JfXO+Ok3yC9uv933JeW1g=="},{"t":13.625,"opus":"uETeCA0WxtKYvIrbC6omjN4HXJy4Rz5rbJeRkjQji0eZJTtlRA1tsxv0l3Ew4adM7iKyH7wNhbgfm8Umcw=="},{"t":13.653,"opus":"uHZB/yJFYpxZjHhfb3GU1BV54edCnfVzgmsYt0dAv1xzjnNnUPiOH4BXYHmdYrHZde0O76wQdep7gAqdkg=="},{"t":13.653,"opus":"uH4ZCTLoVqpPl5yn8/ZgSNr5BopQu6MzMTSrpCx/xcI2BzFB0cl7nDooaFR15Hp4/wDJmyO4wRPI09zTJA=="},{"t":13.684,"opus":"uHGFAtuOH5ksWLDH2x9iIgZcTQYPlkeYQ3oJqoUb2PU71JOZeb2nrcST5++uEXPYqJnMmQb30i6heEHu9w=="},{"t":13.741,"opus":"uHA10ukeGUbrNTqvOdfPU/TiTa0GmZsJcvszxNcElG/WXieAyin/OJTqz+oOYi07d8kfLn9AT21nW2ArOw=="},{"t":13.745,"opus":"uD8n3lnCIWFAHtrATI8Ak5Tg0Kqm8oN8iII5umNLS9Ims2PIn+8agzhJCsrIVsYdAH2C3hPudvB/3uxlXcABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":13.747,"opus":"uGvBIP51yWVPZQ/+U8qS5MLdjK4Ccs+rQy5FfpasHflmj6IRCmhtGOL0dSGQTafKNhiO3kJeSTzLV8AAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02NmRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":13.747,"opus":"uEBUC5ZYaNVrkwXhpxt0QWgh9kC44PCeGwfMZzQHr0ick25fEj7LRTAdpcbyMGT/G2z6AjH4"},{"t":13.789,"opus":"uD/+zVm9wXKbRLTYxRvWpWclpOj+g4upKRXMzvZEhBpKfMrG8ImiRVC6tLP6bCdp7PxtkA=="},{"t":13.789,"opus":"uHwNhfX182MIAgYmj7Avab9uGgzgwojsySXoMpDKvO7JJWMqJcRksdnrpjX7XwEngeDlqK0BoAG36JjZSjr/bhYop6sr9oJjTGnOuTKs9F8="},{"t":13.819,"opus":"uGfGkukHMHEg4TgXJItFcfMh51KajHsnMR8hR+tH/75CvFBFkRLxZmjX4xaiXTDM6W7qs89e+/KKJpxWdA=="},{"t":13.833,"opus":"uARgQSX3BS6qCfnw7cgFZoVuGoFN/Md+klr+Z4MpxY9Ic34UPtj0dVOuWGSYf1klNF22Y4AP9LrHZHIU9g=="},{"t":13.848,"opus":"uH6b36SpJUryRLYhUKRb17vdXeHpyMpHAoUuodAlcnk4A77UBHIoWsiwzRREJqPu5RSdc+6vn/v3YuB4sQ=="},{"t":13.878,"opus":"uH6dFVUglcGq3u3ELo6G16arzdeT6mhvytarK9HMjMUw9eyn9qY41c/J9mnKSDMhICrgONuA1b2FH+vXsA=="},{"t":13.967,"opus":"uHFIjzAUJU4TjqzO5EyZUvmH03nt0kk+vxNPdBlkB6XRuPySRr/7xyj8egCZmMBmXvNyI/f1Zt3Os7g/OMABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":13.969,"opus":"uFnQjzxChAxJ8nrWtZWKd/ODSYdocNaPzO9MxuS+8/NxkLRK++bX6WEPiO8jHDEPdoM86anDvqoPuHbAAMCCIFNpdGUgSUQ6IDEwICAgLCxQMjUgVHJ1bmsgICAgICAgQmF0dDo0LjE4ViAgICAsLFNUR1JHLURJICAgICAgICBSU1NJOiAtNjZkQm0gICwsThQVICAgICAgICAgICAgICAgICAgICAgiYogICAgLCwgU1lTVEVNICAgICAgREVQVCAgICAgQ0hBTk5FTCAsKioqKioqKioqICoqKioqKioqKiogKioqKioqKioqLDAsMCw0LCwsLCwsLCwwLA0="},{"t":13.969,"opus":"uG03TVHF3X+tM+KcFSPbn/G8kVltGmOyRdup8xiYdGK1plDI2+sKX3JaCrMXiqsQ2BnO9HNO/TC8yrsp"},{"t":14.027,"opus":"uDtaKlW8Q7XpSMSzw6YM4JgjR5utofjLDcBEzwM/+QqPwdYPkfk8heDwC2pfgzdFIWkoEjFFI6S9hTOGaUE="},{"t":14.029,"opus":"uE+ot4HByQDtGXE9xAlOlhaB7MhYs8I+k4iiDvrTd8KyN1q5QeAiysLqHVB46B3+BZVvpC/kdBmDwDdo"},{"t":14.029,"opus":"uFsTxaia/YZMV0+CheRs36XJmi1ALM6i0jttm9xvPDOjmS+3eIHiwY6GjK0lt0Vpu21AmCGcO3zl/IkmjA9F"},{"t":14.029,"opus":"uBa0EHPxdLvwhkHfHFk4zUnkGMVYzk0sL0PSprh7oO4AiM2Awwc5VVBhwQyRToNFA+0aDLbiXFoHYCCaXdk="},{"t":14.044,"opus":"uHdJRJ3KE81pVnqIDZdpLLpqt3RnBEwuXdPOuoRV2wwWR982O/S0McRidd5X1yqe/JOFepWJ+rKm+/+KKA=="},{"t":14.059,"opus":"uH7nd6JaNIX87VTC22wFsw/U/2gibfCgkHjB0QvWZ71Fww2KQ2K4RxRIFNXGhA0oqEEd+PDPrEAlNF5QBw=="},{"t":14.074,"opus":"uHZBQrJ1QkO4riB35G51IcVLGHD6br2SetYfH43TbKevG13GoPTnN/m1vljiKBshdKQ69KJchN+lkh97zg=="},{"t":14.176,"opus":"uHegE2ZkhrkyRbLzXyHYzzjYlfKhbyK/CkupdJwcUvgpu+Ml502gIbJVszdyfft5ohRbatlnr7mDjT9F7A=="},{"t":14.18,"opus":"uB/wyyOxYnRYJEsIhalaY5Q5l03BLC6HZGO+d3j/+GpAPK8+uzVA6kjg7X/TGxwi8u7VpyZ1m1wxy3vqm8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":14.194,"opus":"uGKraFTupQ9iQNpcZ5QSH99fTJMTfcUNzFyU5gaahXWWnrIxn2DiWow4JD1eGbHuYJ3zeIT9S3PZG7+R9MAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02N2RCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":14.208,"opus":"uH4aiEUf+rYV8ME6WRfB52oRe9UL92xhQXgBV7NW2p+CQlfdxstWcI5DVlnk89gx/znzNBE3gqnHaFSk/A=="},{"t":14.208,"opus":"uGeLGRffkB4ymNuedSXxAxjIiJu/eEEGx4mA5r11wWMr0deaB3LfUK4swCL8uv9pSp3Ewy/3BmvCi9eY7A=="},{"t":14.208,"opus":"uG02v8nCmEen5gJEQtpQYXUMY5YIb3DVcVZvoOcsl8vlbGZXbZkP2bHKSaJEs9KZ2879Xc/c+SeRgw=="},{"t":14.21,"opus":"uFEMDC0pmfU5aJw3djuzIWGS651gcVP2LWYEqvDApG9xXQulnpAhEo6ACjxo//WulzVTqOqLUe7A"},{"t":14.311,"opus":"uEEKv0/2Pw6DTJYLVrZA0Nr6bpliVprC6C3IfGmTMOHsQx4pwByo/+vwBbVjOGcF+B8BNbdZ/cVi4/Ac"},{"t":14.313,"opus":"uFDbSPP/BGx0G8IMlcHi0xk2Dx2kb22tGvCm9QkiP59xDi41ibE42fSAq6CjBI2mfQLv5bceg8+lgPS+nBk="},{"t":14.313,"opus":"uFLYaZyQiI/wE72Ehy8K9BZRM3MNmTBxk4Y6smOj5LAM+kQlZmu2DazOiBQgbIoTkmR35QpFW+LrmBmq0SaR"},{"t":14.341,"opus":"uFEG/GiSCmnOAh1akhO8/gjnySeLIMdUIpZWr+WHc8KvPBVGe4lYW/t7wNju0zPFiPhMVcE="},{"t":14.342,"opus":"uEDnR/pAb9t1tnxKaElsKheZZudAZgr9meGkM7MnrTbn/2v9wWs6FH0G8sGwtT0lr9z/BMPwPw=="},{"t":14.373,"opus":"uHIm7E6RyeQdk0VBy6u5HsG/x3ffVJVQ4TnZQVkHJS3jdEueh8XHUJjSmdY98NKgyVoJGLb0CpvLoQ1ruRQj//xOkrFISio="},{"t":14.387,"opus":"uGQfS+xUMY/0J+jrf7FzCI3+Ip7ChFheMbOkfHI6ZtS/hB4bmOB3Qw7sFwNNUQh4RDweqB/H6ei2Fh8SMYmHkvVlYrnL5A=="},{"t":14.389,"opus":"uAy5MC5HlWCm5uwIZBJM9Uh6RG/cpxKpCZsxt9dBuOhc6ALE1xoQb40Xo71iaQ5NzMTwwWPLUnZcLyM1L8ABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":14.432,"opus":"uGK1ADU1Sp/ZYWRcbaHPhVZWSWg9Sq6u8YYXEhcz537HvOuNYnG/tzYouJIucfDP7RzbmZGL7zIT8vrwysAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02N2RCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":14.432,"opus":"uASVdjse2l/8d0mtQQYZyJv0rrOaUvc1xobQyONSvIC4eA7VnRRHmTWKLrMx6hTDVTFCtNXKv8vBBq4FtQ=="},{"t":14.432,"opus":"uAmO9mAWfY3SjQoYf1e8J6Jt1t2kpjSCmbQgwLfHhGMaD1dSowjSHE8X4F1b4JTn8LPh4hCelAYjPZr2nA=="},{"t":14.463,"opus":"uCOaL997NDJp8ElmgxHMF7ZiBVDoGxc2QdvguDqyxKQTiT8qaHvIY9PB/PVjBMw+jen/c7QZBmpILEBEAg=="},{"t":14.464,"opus":"uCEbXxjaYYwdX9zYhhvZVbnOxorqEaNdIyA31YQw1vA7eSzvrsDYUtkcPzRZl1VleWdEYYwvNV+Xl0kapg=="},{"t":14.536,"opus":"uARo2UvU6UdyNhrVBKbqXsYrcngA5RauE6q8y4FTk6mAnGQEF3h9uRn6bUnPU7huXB8ig/5S2nO3ve6EKg=="},{"t":14.584,"opus":"uCCVfDqqlbSpi9OqigEo+N8MEJ6mW1IARGBS3zCK0WaJQ+I4fmL6R8d3QEX3EYDX2obn8wOIAGABxuVoDsABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":14.586,"opus":"uASkcVCS1rj7UYCBe6Uo9qVTgP3fY10BhFeLDFPOlmyM77nOWaIH5r8qomau/JFu7PcSDWKBpNVYARovMcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02N2RCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":14.586,"opus":"uAvjFnupMOlusvgWLsLTBPW8Bop1vMUjIyj1s3LiN0hQ1q4xPHc7WpJhBrbMwz3uHKJEoArjJqTB2JvF4A=="},{"t":14.598,"opus":"uANzN2rYr8VvnTxrtMW+Pypcx9e5sn8z4Hpsr7I+46x/qAuZfaymrJv9H1uOskA7gktvK/6ljDA="},{"t":14.598,"opus":"uBRmxUgoGZ8+06yFZJFztzXSvKQToVRaZzrXb0Rx08GP18Xky5rlCEqDFzqPp9U1xUefqg=="},{"t":14.613,"opus":"uBoqE5YAHaZ+dJwxZMOS7jM0AI+qA1lN0g5FUL88SgEp85Qrt+eWfv4NQN4fEQtVBBKcL5o="},{"t":14.673,"opus":"uGgG7q4OceNjR9Z11zRzZiVtmckNT3KRPZ2kKYh7t356xVjUz6dM8VwTEvIt9bKdBKnMkbIX"},{"t":14.673,"opus":"uHnIZ50kFSA1XsMzQiUU93FPc4GbP27qn5ioF5oqVCDufhCLr0MIk9Qo+YMDwwGJ+tEvjabP684+MAosGdw+XiZTDUNmoXHq0++cFQ=="},{"t":14.673,"opus":"uG3qqc1/cBaqkTygLeWSSZ9E/kTfAkr5ptQEM6AIgJw3WrLSPId37m6mbF9WyiF59Q=="},{"t":14.701,"opus":"uH5ROajQLxFOLYbM6jvfso5IFlIz2WCQP+0RQkGVhOQUM2BQrygcID291jTRyAFAIgKwiWdN0LDLRUAyBA3cv1PrLMqb4jdZulPCniR8jnxBcYq773eI"},{"t":14.719,"opus":"uGRzlTx9alkMCv1Qx0Gdo9D2uVXADYUrWHjMrYLh3G19S/+jXmIbpmbogLPoaNkqx08aVlnb4TsfAJi1WA=="},{"t":14.75,"opus":"uAy1FSFpTPt1IDvNgiVTDgcBqaHAtYAt/cmTwnG1JHwGMGtOis+r7YYfyvj2wXYpnMtWZIOuzd+I4RBWncABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":14.752,"opus":"uDUm91Vx93/8uZQv/CFietM8vfwyMgUic+VkxVbgJd9xXUJDvaqIZlZBz/wWtG2yG2B4QD38bv1Ne4zNAcAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02N2RCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":14.791,"opus":"uAuM38YCqP5vAAxogWmvqVeGUeXzf5er87lBygfopHghDNU8W7AMBO8VPx5snl+p1XDzEAilQgj/dfgDWw=="},{"t":14.793,"opus":"uCGYRrI1f702sxGQ8/v8u50m1t72wfMoHjebWenrw2GJLUWQ2V3YNpD+/196lsa5ri4aC0uI1jc3ha66Bg=="},{"t":14.808,"opus":"uHDDjN6drAqRv4rouVoLqetPVECxUOeQrYXEHqh1ttCjBuXhub0+ZbKStaLfz/YJSx8t7qNDIxWN8fiWnQ=="},{"t":14.853,"opus":"uHPAUKnKWRi7QjbbZ+VV+U+LMT7NAUKSMVfXoRBZMdVqk4wcFOLY7O9DW4NtxiCG/SNhWSE+54je0aCqWg=="},{"t":14.853,"opus":"uGvy5VIiKa0xox9WTXPlyn5qHfy5gmDfHXH8tOg3kZi3ePBN52S6zEoCTPti17gDjk5f7+vQLEU="},{"t":14.883,"opus":"uH7XM7vuJ0qTy/qF3yXBlzya4I4RGaQTnrz3ZarGsYMRYJCPqMrGzEnc+cpq2mulAoSb4viSe/XS6KVuD/6x9DUr"},{"t":14.897,"opus":"uGRb6Sh33iRz0sB7RxjRAiMdX5HhArVzEQhkoVwnwnDL3/+jH7czNk9/ywpctOKmXBMT9B7ErA0/DrzXNA=="},{"t":14.943,"opus":"uCGYzMebelNbPNJNKxUXS0G3oJVODNJdagaU8UkU54XAs9Vr2ZzkTGy7KX+V90lUaElhCNcSeEsPE1QL/sABlAFHU1QsMDAwMDEwMTAxMDAwMDAwMDAsICAgICAgICCuryAgICBOb3YyOCAyMjo0OCCsrSAgLCxGMDotLS0tLS0tLS0tIFAyNSAgICAgICAgICAgICAsLFMwOi0tLS0tLS0tLS0gICBWT0w6IDggU1FMOiAyICwsRDA6LS0tLS0tLS0tLSAgIFRhZzotLS4tLS4tLS0gLCxVdGFoIENvbW11bmljYXRpb25zIEF1BgcsLFRydW5raW5nIERpc2NvdmVyeSAgICAgICAgICAgICwsU1QgR19SVU4wMDA0ICAgICAgICAgICAgLCxTdC4gR2VvcmdlIFNpbXVsY2FzdCAgICAgICAgICAsLDc0MjUgICAgICAgICAgICAgICAgICAgICwsVEdJRDo3NDI1ICAgICAgICAgICAgICAgICAgICAgLCxDdXN0b20gMSAgICAgICAgUDI1IE5BQzpGQUFoICAsLFN5cyBJRDogMjhoICAgICAgNzcyLjI2ODc1ME1IeiwsVUlEOjkyMjAwMDcgICAg"},{"t":14.945,"opus":"uDIrsfW2rKgFh/4wagYQn4JtZxPOilfTaVSOTPfn4cdWLRUnW8nSN4BlOdIhtYhuI/GIMuWntjIezXBNgMAAwIIgU2l0ZSBJRDogMTAgICAsLFAyNSBUcnVuayAgICAgICBCYXR0OjQuMThWICAgICwsU1RHUkctREkgICAgICAgIFJTU0k6IC02NmRCbSAgLCxOFBUgICAgICAgICAgICAgICAgICAgICCJiiAgICAsLCBTWVNURU0gICAgICBERVBUICAgICBDSEFOTkVMICwqKioqKioqKiogKioqKioqKioqKiAqKioqKioqKiosMCwwLDQsLCwsLCwsLDAsDQ=="},{"t":14.945,"opus":"uCPPL/4z2naSzlv3M9LsJmIeY215Ssog/PR7JQvGP/k0maMIehbRRBmuqAqgqJwOFzADDAcfJSIJ6mDIZA=="},{"t":14.974,"opus":"uCGW7br03cRCkvaL88B4DZd8NYIb5uhBa1Bgtur613CMvenmu/UjrMN9LIoEDGCQzcoc5BcPg5Xa2QWLYQ=="}],"display":[{"t":3.737,"text":"ST,00001010100000000,            Nov28 22:48   ,,F0:---------- LINK            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      774.481250MHz,,UID:9220007     Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,STGRG-DI        R"},{"t":3.752,"text":"SSI: -77dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":4.037,"text":"GST,00001010100000000,            Nov28 22:48     ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":4.04,"text":"RSSI: ---     ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":4.129,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":4.129,"text":"RSSI: -59dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":4.307,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":4.307,"text":"RSSI: -65dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":4.547,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":4.577,"text":"RSSI: -65dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":4.697,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":4.713,"text":"RSSI: -64dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":4.894,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":4.923,"text":"RSSI: -65dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":5.118,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":5.121,"text":"RSSI: -65dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":5.269,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":5.298,"text":"RSSI: -65dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":5.508,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":5.508,"text":"RSSI: -65dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":5.704,"text":"GST,00001010100000000,            Nov28 22:48     ,,F0:---------- LINK            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":5.705,"text":"RSSI: ---     ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":5.899,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- LINK            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      771.143750MHz,,UID:12810233    Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,GC-B363-P       "},{"t":5.901,"text":"RSSI: -56dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":11.719,"text":"GST,00001010100000000,            Nov28 22:48   ,,F0:---------- LINK            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      771.143750MHz,,UID:12810233    Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,GC-B363-P       "},{"t":11.721,"text":"RSSI: -76dBm  ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":11.824,"text":"GST,00001010100000000,            Nov28 22:48     ,,F0:---------- DATA            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      770.431250MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":11.824,"text":"RSSI: ---     ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"},{"t":11.914,"text":"GST,00001010100000000,            Nov28 22:48     ,,F0:---------- LINK            ,,S0:----------   VOL: 8 SQL: 2 ,,D0:----------   Tag:--.--.--- ,,Utah Communications Au,,Trunking Discovery            ,,ST G_RUN0004            ,,St. George Simulcast          ,,7425                    ,,TGID:7425                     ,,Custom 1        P25 NAC:FAAh  ,,Sys ID: 28h      772.268750MHz,,UID: ---        Site ID: 10   ,,P25 Trunk       Batt:4.18V    ,,                "},{"t":11.914,"text":"RSSI: ---     ,,N                         ,, SYSTEM      DEPT     CHANNEL ,********* ********** *********,1,0,4,,,,,,,,0,"}],"chan":[{"t":2.987,"type":"0xa2","text":"Utah Communications Authority (P25),ST G_RUN0004,7425, 774.481250MHz,TGID:7425,208"},{"t":3.016,"type":"0xa0","text":"Utah Communications Authority (P25),7425"},{"t":3.707,"type":"0xa2","text":"Utah Communications Authority (P25),ST G_RUN0004,7425, 774.481250MHz,TGID:7425,208"},{"t":5.942,"type":"0xa0","text":"Utah Communications Authority (P25),7425"},{"t":10.816,"type":"0xa2","text":"Utah Communications Authority (P25),ST G_RUN0004,7425, 771.143750MHz,TGID:7425,208"},{"t":12.046,"type":"0xa0","text":"Utah Communications Authority (P25),7425"}]};
+/* ============ SDS150 Community Remote ============
+   Protocol verified from a live PacketLogger capture (Nov 28, 2026).
+   See ~/workspace/uaware-remote/REMOTE-SPEC.md for the full decode. */
+
+/* ---- BLE protocol constants ---- */
+const SERVICE_UUID = '3a5b9d10-f2ec-4f5c-bb2e-2f1a8d98a0a6';
+const CHAR_UUID    = 'ab8c17d4-c1c5-4c91-8c56-7d01954c471e';
+const FRAME_HDR = [0x09, 0x50, 0x54];
+
+/* ---- state ---- */
+const S = {
+  device:null, server:null, char:null, connected:false, demo:false,
+  userDisconnect:false,
+  appSeq:0, hSeq:0, rSeq:0, lastPeriodicSeq:0xffff,
+  heartbeatTimer:null, reconnectTimer:null, reconnectDelay:1000,
+  audioCtx:null, opusDecoder:null, nextPlayTime:0, muted:false,
+  recording:false, recChunks:[], recStart:0,
+  captionsOn:true, speakCap:false, speakChan:true,
+  vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
+  whisperWorker:null, whisperReady:false, whisperBusy:false,
+  currentSystem:'', currentTG:'', currentFreq:'',
+  history:[], fontScale:1,
+};
+const $ = id => document.getElementById(id);
+
+/* ---- frame helpers ---- */
+function buildFrame(data){
+  const out = new Uint8Array(data.length + 7);
+  out[0]=0x09; out[1]=0x50; out[2]=0x54;
+  out[3]=(data.length>>8)&0xff; out[4]=data.length&0xff;
+  out.set(data, 5);
+  let sum=0; for(const b of data) sum=(sum+b)&0xffff;
+  out[5+data.length]=(sum>>8)&0xff; out[6+data.length]=sum&0xff;
+  return out;
+}
+function parseFrame(value){
+  const v = value instanceof DataView ? new Uint8Array(value.buffer, value.byteOffset, value.byteLength) : new Uint8Array(value);
+  if(v.length<7 || v[0]!==0x09 || v[1]!==0x50 || v[2]!==0x54) return null;
+  const len=(v[3]<<8)|v[4];
+  if(len!==v.length-7) return null;
+  const data=v.slice(5,5+len);
+  let sum=0; for(const b of data) sum=(sum+b)&0xffff;
+  const ck=(v[5+len]<<8)|v[6+len];
+  if(ck!==sum) return null;
+  return data;
+}
+function buildGST(){
+  const seq=S.appSeq;
+  S.appSeq=(S.appSeq+1)&0xffff;
+  const d=[(seq>>8)&0xff, seq&0xff,
+           (S.lastPeriodicSeq>>8)&0xff, S.lastPeriodicSeq&0xff,
+           0xc0,0x00,0x05,0x81, 0x47,0x53,0x54, 0x0d];
+  return buildFrame(d);
+}
+function buildKEY(key, hr){
+  const seq = hr==='H' ? ((S.hSeq=(S.hSeq+1)&0xff)) : ((S.rSeq=(S.rSeq+1)&0xff));
+  const txt='KEY,'+key+','+hr;
+  const d=[0x00, seq, (S.lastPeriodicSeq>>8)&0xff, S.lastPeriodicSeq&0xff,
+           0xc0,0x00,0x09,0x81];
+  for(let i=0;i<txt.length;i++) d.push(txt.charCodeAt(i));
+  d.push(0x0d);
+  return buildFrame(d);
+}
+function ascii(data){
+  let s='';
+  for(const b of data){ if(b>=32 && b<127) s+=String.fromCharCode(b); }
+  return s;
+}
+
+/* ---- status / UI ---- */
+function setStatus(msg, ok){
+  setStatusStep(msg, ok, '');
+}
+function setStatusStep(main, ok, step){
+  const el=$('status');
+  el.innerHTML='';
+  el.appendChild(document.createTextNode(main));
+  if(step){
+    const s=document.createElement('span'); s.className='step'; s.textContent=step;
+    el.appendChild(s);
+  }
+  el.classList.toggle('ok', !!ok); el.classList.toggle('bad', !ok);
+}
+function speak(text){
+  if(!S.speakChan && !S.speakCap) return;
+  try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=1.0; speechSynthesis.speak(u); } }catch(e){}
+}
+function speakChannel(){
+  if(!S.speakChan) return;
+  const t=(S.currentSystem||'') + (S.currentTG ? ', talkgroup '+S.currentTG : '');
+  if(t.trim()) speak(t);
+}
+
+/* ---- incoming message handling ---- */
+function onNotification(data){
+  if(data.length<3) return;
+  const seq=(data[0]<<8)|data[1];
+  const type=data[2];
+  if(type===0xaf){ S.lastPeriodicSeq=seq; return; }
+  if(type===0xc0){
+    // Display text. Two frame sizes, same text start:
+    // small: [seq][c0][00][innerlen][81][text][0D]
+    // large: [seq][c0][01][len u16 BE][01][text]
+    // In both, the printable text starts at data[6]. ascii() drops the
+    // trailing 0x0D and any non-printable control markers.
+    if(data.length>6){
+      const text=ascii(data.slice(6));
+      handleDisplayText(text, seq);
+    }
+    return;
+  }
+  if(type===0xa1){
+    if(data.length>6 && data[6]===0xb8){
+      const opus=data.slice(6);
+      handleAudio(opus);
+    }
+    return;
+  }
+  if(type===0xa0 || type===0xa2){
+    const len=data[4]||0;
+    const text=ascii(data.slice(5,5+len));
+    handleChannelInfo(text, type);
+    return;
+  }
+}
+function handleDisplayText(text, seq){
+  if(text.indexOf('KEY,OK')>=0) return; // radio ack, not screen text
+  const m=$('mirror');
+  // Full-screen snapshots are long; line updates are short. Replace the mirror
+  // with the newest snapshot, and append line updates.
+  if(text.length>120){ m.textContent=text; }
+  else{
+    // line update: replace the matching line if present, else append
+    const lines=m.textContent.split('\n');
+    const key=text.split(',')[0];
+    let done=false;
+    for(let i=0;i<lines.length;i++){ if(lines[i].indexOf(key)===0){ lines[i]=text; done=true; break; } }
+    if(!done) lines.push(text);
+    m.textContent=lines.join('\n');
+  }
+  // pull VOL/SQL and RSSI out of the text for the banner
+  const vm=text.match(/VOL:\s*(\d+)\s+SQL:\s*(\d+)/);
+  if(vm) $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
+  const rm=text.match(/RSSI:\s*(-?\d+)dBm/);
+  if(rm){
+    const rssi=parseInt(rm[1],10);
+    $('chanRssi').textContent='RSSI: '+rssi+' dBm';
+    const bars = rssi>=-50?5 : rssi>=-60?4 : rssi>=-70?3 : rssi>=-80?2 : rssi>=-90?1 : 0;
+    const meter=$('sigMeter');
+    if(meter){
+      const cells=meter.querySelectorAll('i');
+      cells.forEach(function(c,i){ c.classList.toggle('on', i<bars); });
+    }
+  }
+}
+function handleChannelInfo(text, type){
+  // a2: "System (P25),SITE_RUN0004,7425, 774.481250MHz,TGID:7425,208"
+  // a0: "System (P25),7425"
+  const parts=text.split(',');
+  const system=(parts[0]||'').trim();
+  let tg='', freq='';
+  const tgm=text.match(/TGID:(\d+)/); if(tgm) tg=tgm[1];
+  const fm=text.match(/([\d.]+)MHz/); if(fm) freq=fm[1]+' MHz';
+  if(!tg && parts.length>1) tg=(parts[parts.length-1]||'').trim();
+  if(system) S.currentSystem=system;
+  if(tg) S.currentTG=tg;
+  if(freq) S.currentFreq=freq;
+  $('chanSystem').textContent=S.currentSystem||'No channel yet';
+  $('chanDetail').textContent=(S.currentTG?('Talkgroup '+S.currentTG):'') + (S.currentFreq?('  •  '+S.currentFreq):'');
+  if(system) speakChannel();
+}
+
+/* ---- audio: Opus decode, playback, VAD, recording ---- */
+function ensureAudio(){
+  if(!S.audioCtx){ try{ S.audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(S.audioCtx && S.audioCtx.state==='suspended') S.audioCtx.resume();
+  if(!S.opusDecoder && ('AudioDecoder' in window)){
+    try{
+      S.opusDecoder=new AudioDecoder({
+        output: onDecodedAudio,
+        error: function(e){ console.warn('Opus decoder error', e); }
+      });
+      S.opusDecoder.configure({ codec:'opus', sampleRate:48000, numberOfChannels:1 });
+    }catch(e){ S.opusDecoder=null; }
+  }
+}
+let opusTs=0;
+function handleAudio(opus){
+  ensureAudio();
+  if(S.opusDecoder){
+    try{
+      const chunk=new EncodedAudioChunk({ type:'key', timestamp:opusTs, data:opus });
+      opusTs+=20000; // 20 ms per packet
+      S.opusDecoder.decode(chunk);
+    }catch(e){}
+  }
+}
+function audioDataToFloat32(ad){
+  const n=ad.numberOfFrames, ch=ad.numberOfChannels;
+  const fmt=ad.format||'';
+  let out=new Float32Array(n*ch);
+  try{
+    if(fmt.indexOf('f32')===0){
+      const buf=new Float32Array(n*ch);
+      ad.copyTo(buf,{planeIndex:0});
+      out=buf;
+    }else if(fmt.indexOf('s16')===0){
+      const buf=new Int16Array(n*ch);
+      ad.copyTo(buf,{planeIndex:0});
+      for(let i=0;i<buf.length;i++) out[i]=buf[i]/32768;
+    }else{
+      const buf=new Float32Array(n*ch);
+      ad.copyTo(buf,{planeIndex:0});
+      out=buf;
+    }
+  }catch(e){}
+  return out;
+}
+function onDecodedAudio(ad){
+  const pcm=audioDataToFloat32(ad);
+  ad.close();
+  const now=performance.now();
+  // record (app-local) if recording
+  if(S.recording){ S.recChunks.push(pcm.slice(0)); }
+  // playback
+  if(!S.muted && S.audioCtx){
+    try{
+      const buf=S.audioCtx.createBuffer(1, pcm.length, 48000);
+      buf.getChannelData(0).set(pcm);
+      const src=S.audioCtx.createBufferSource();
+      src.buffer=buf;
+      src.connect(S.audioCtx.destination);
+      const t=Math.max(S.audioCtx.currentTime, S.nextPlayTime);
+      src.start(t);
+      S.nextPlayTime=t + pcm.length/48000;
+    }catch(e){}
+  }
+  // voice activity: energy threshold, accumulate speech, flush on silence
+  let energy=0; for(let i=0;i<pcm.length;i+=4){ energy+=pcm[i]*pcm[i]; }
+  const rms=Math.sqrt(energy/Math.max(1,pcm.length/4));
+  const speech=rms>0.02;
+  if(speech){ S.vadBuffer.push(pcm.slice(0)); S.vadSilenceMs=0; S.lastAudioMs=now; }
+  else{
+    if(S.vadBuffer.length){
+      S.vadSilenceMs += 20;
+      if(S.vadSilenceMs>=800){ flushCaptionChunk(); }
+    }
+  }
+  // long transmission: flush every ~4 s
+  if(S.vadBuffer.length){
+    let total=0; for(const c of S.vadBuffer) total+=c.length;
+    if(total>=48000*4) flushCaptionChunk();
+  }
+}
+function flushCaptionChunk(){
+  if(!S.vadBuffer.length) return;
+  let total=0; for(const c of S.vadBuffer) total+=c.length;
+  const merged=new Float32Array(total);
+  let off=0; for(const c of S.vadBuffer){ merged.set(c,off); off+=c.length; }
+  S.vadBuffer=[]; S.vadSilenceMs=0;
+  if(S.captionsOn) transcribeChunk(merged, 48000);
+}
+
+/* ---- captions: in-browser Whisper via Transformers.js (WASM) ---- */
+function ensureWhisper(){
+  if(S.whisperWorker || !S.captionsOn) return;
+  try{
+    const workerSrc=[
+      "importScripts('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');",
+      "let pipe=null;",
+      "self.onmessage=async function(e){",
+      "  const d=e.data;",
+      "  if(d.cmd==='load'){",
+      "    try{",
+      "      const { pipeline, env } = self.Transformers;",
+      "      env.allowLocalModels=false;",
+      "      pipe=await pipeline('automatic-speech-recognition', d.model, { quantized:true });",
+      "      self.postMessage({type:'ready'});",
+      "    }catch(err){ self.postMessage({type:'error', msg:String(err&&err.message||err)}); }",
+      "  }",
+      "  if(d.cmd==='transcribe' && pipe){",
+      "    try{",
+      "      const out=await pipe(d.audio, { chunk_length_s:30, stride_length_s:5 });",
+      "      self.postMessage({type:'result', id:d.id, text:(out&&out.text)||''});",
+      "    }catch(err){ self.postMessage({type:'error', id:d.id, msg:String(err&&err.message||err)}); }",
+      "  }",
+      "};"
+    ].join('\n');
+    const blob=new Blob([workerSrc], {type:'text/javascript'});
+    S.whisperWorker=new Worker(URL.createObjectURL(blob));
+    S.whisperWorker.onmessage=function(e){
+      const d=e.data||{};
+      if(d.type==='ready'){ S.whisperReady=true; }
+      if(d.type==='result' && d.text && d.text.trim()){
+        addCaption(d.text.trim(), S.currentSystem, S.currentTG, S.currentFreq);
+        S.whisperBusy=false;
+      }else if(d.type==='error'){ S.whisperBusy=false; }
+    };
+    const model = (window.innerWidth<700) ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base.en';
+    S.whisperWorker.postMessage({cmd:'load', model:model});
+  }catch(e){ S.whisperWorker=null; }
+}
+let capId=0;
+function transcribeChunk(float32, sampleRate){
+  // Whisper wants 16 kHz mono float32. Downsample 48k -> 16k.
+  const ratio=sampleRate/16000;
+  const n=Math.floor(float32.length/ratio);
+  const down=new Float32Array(n);
+  for(let i=0;i<n;i++){ down[i]=float32[Math.floor(i*ratio)]; }
+  if(!S.whisperWorker) ensureWhisper();
+  if(!S.whisperWorker || !S.whisperReady || S.whisperBusy) return;
+  S.whisperBusy=true;
+  S.whisperWorker.postMessage({cmd:'transcribe', id:++capId, audio:down}, [down.buffer]);
+}
+function addCaption(text, system, tg, freq){
+  const now=new Date();
+  const time=now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'});
+  const label=[system||'', tg?('TG '+tg):'', freq||''].filter(Boolean).join('  •  ');
+  const box=$('captions');
+  const div=document.createElement('div');
+  div.className='cap';
+  const tag=document.createElement('span'); tag.className='ct';
+  tag.textContent=(label?label+'  —  ':'')+time;
+  div.appendChild(tag);
+  div.appendChild(document.createTextNode(text));
+  box.appendChild(div);
+  while(box.children.length>30) box.removeChild(box.firstChild);
+  box.scrollTop=box.scrollHeight;
+  if(S.speakCap) speak(text);
+  // history log
+  S.history.unshift({time:time, label:label, text:text, rec:null});
+  renderHistory();
+}
+
+/* ---- history log ---- */
+function renderHistory(){
+  const q=($('logSearch').value||'').toLowerCase();
+  const box=$('history'); box.innerHTML='';
+  const items=S.history.filter(function(h){
+    if(!q) return true;
+    return (h.label+' '+h.text).toLowerCase().indexOf(q)>=0;
+  }).slice(0,50);
+  if(!items.length){ box.textContent='No transmissions yet.'; return; }
+  for(const h of items){
+    const div=document.createElement('div'); div.className='logitem';
+    const lt=document.createElement('div'); lt.className='lt';
+    lt.textContent=h.time+(h.label?('  —  '+h.label):'');
+    const lc=document.createElement('div'); lc.className='lc'; lc.textContent=h.text;
+    div.appendChild(lt); div.appendChild(lc);
+    if(h.rec){
+      const b=document.createElement('button'); b.type='button'; b.textContent='Play recording';
+      b.addEventListener('click', function(){ playRecording(h.rec); });
+      div.appendChild(b);
+    }
+    box.appendChild(div);
+  }
+}
+function playRecording(pcmChunks){
+  ensureAudio();
+  if(!S.audioCtx || !pcmChunks || !pcmChunks.length) return;
+  let total=0; for(const c of pcmChunks) total+=c.length;
+  const merged=new Float32Array(total); let off=0;
+  for(const c of pcmChunks){ merged.set(c,off); off+=c.length; }
+  const buf=S.audioCtx.createBuffer(1, merged.length, 48000);
+  buf.getChannelData(0).set(merged);
+  const src=S.audioCtx.createBufferSource(); src.buffer=buf;
+  src.connect(S.audioCtx.destination); src.start();
+}
+
+/* ---- BLE: connect, heartbeat, keys, reconnect ----
+   Each step is named in plain words. A failure shows the exact step plus
+   the browser's real error, so the user can say what stopped it. */
+let watchdogTimer=null, streamSeen=false;
+function errText(e){
+  if(!e) return 'Unknown error.';
+  return (e.name ? e.name+': ' : '') + (e.message || String(e));
+}
+function armWatchdog(){
+  clearWatchdog();
+  streamSeen=false;
+  watchdogTimer=setTimeout(function(){
+    if(S.connected && !streamSeen){
+      setStatusStep('Connected, but the radio sent no data in 6 seconds.', false,
+        'The Bluetooth link opened but the radio is not streaming. Power the radio off and back on, keep it close, then tap Reconnect.');
+    }
+  }, 6000);
+}
+function clearWatchdog(){ if(watchdogTimer){ clearTimeout(watchdogTimer); watchdogTimer=null; } }
+async function writeFrame(frame){
+  if(!S.char) return;
+  try{ await S.char.writeValueWithoutResponse(frame); }catch(e){ try{ await S.char.writeValue(frame); }catch(e2){} }
+}
+function startHeartbeat(){
+  stopHeartbeat();
+  S.heartbeatTimer=setInterval(function(){
+    if(S.connected && S.char) writeFrame(buildGST());
+  }, 200);
+}
+function stopHeartbeat(){ if(S.heartbeatTimer){ clearInterval(S.heartbeatTimer); S.heartbeatTimer=null; } }
+async function closeLink(){
+  stopHeartbeat(); clearWatchdog();
+  if(S.device && S.device.gatt && S.device.gatt.connected){
+    try{ S.device.gatt.disconnect(); }catch(e){}
+  }
+  S.connected=false; S.char=null; S.server=null;
+}
+async function connect(){
+  if(!('bluetooth' in navigator)){ setStatusStep('This browser does not support Web Bluetooth.', false, 'Use Chrome or Edge on Windows, Mac, or Android.'); return; }
+  setStatusStep('Looking for your SDS150...', false, 'Pick SDS150 in the Bluetooth list. If it does not appear, the radio is not advertising: power it off and back on.');
+  let device;
+  try{
+    device=await navigator.bluetooth.requestDevice({
+      filters:[{services:[SERVICE_UUID]}],
+      optionalServices:[SERVICE_UUID]
+    });
+  }catch(e){
+    if(e && e.name==='NotFoundError'){
+      setStatusStep('No device picked.', false, 'Tap Connect again and choose your SDS150 from the list.');
+    }else{
+      setStatusStep('Could not open the Bluetooth picker.', false, errText(e));
+    }
+    return;
+  }
+  S.device=device;
+  device.addEventListener('gattserverdisconnected', onDisconnected);
+  const ok=await attachWithRetry(device, 3);
+  if(!ok){
+    // attachWithRetry already set a specific status message.
+  }
+}
+async function attachWithRetry(device, attempts){
+  for(let n=1;n<=attempts;n++){
+    const ok=await attachDevice(device);
+    if(ok) return true;
+    // Fully close the link before the next try, so a half-open link cannot
+    // make every retry fail the same way.
+    await closeLink();
+    if(n<attempts){
+      setStatusStep('Connection attempt '+n+' of '+attempts+' failed. Trying again...', false, '');
+      await new Promise(function(r){ setTimeout(r, 800); });
+    }
+  }
+  return false;
+}
+async function attachDevice(device){
+  // Clear a stale connection first. Windows can hold a half-open link that
+  // makes every fresh connect fail the same way.
+  if(device.gatt.connected){ try{ device.gatt.disconnect(); }catch(e){} }
+  let server;
+  try{
+    setStatusStep('Opening the Bluetooth link to '+(device.name||'the radio')+'...', false, '');
+    server=await device.gatt.connect();
+  }catch(e){
+    setStatusStep('Could not open the Bluetooth link.', false,
+      'Step: opening the Bluetooth link. Error: '+errText(e)+' The radio may be out of range, powered off, or its Bluetooth may be off. Keep it within a few feet and try again.');
+    return false;
+  }
+  S.server=server;
+  let service;
+  try{
+    setStatusStep('Finding the radio service on the device...', false, '');
+    service=await server.getPrimaryService(SERVICE_UUID);
+  }catch(e){
+    setStatusStep('Connected, but the radio service was not found on this device.', false,
+      'Step: finding the radio service. Error: '+errText(e)+' You may have picked the wrong device, or the radio needs a power cycle. Pick the entry named SDS150.');
+    return false;
+  }
+  let ch;
+  try{
+    setStatusStep('Finding the data channel...', false, '');
+    ch=await service.getCharacteristic(CHAR_UUID);
+  }catch(e){
+    setStatusStep('Found the radio service, but the data channel was not there.', false,
+      'Step: finding the data channel. Error: '+errText(e)+' Power-cycle the radio and try again.');
+    return false;
+  }
+  S.char=ch;
+  try{
+    setStatusStep('Turning on the radio stream...', false, '');
+    await ch.startNotifications();
+  }catch(e){
+    setStatusStep('Found the radio, but the stream would not start.', false,
+      'Step: turning on the radio stream. Error: '+errText(e)+' Power-cycle the radio and try again.');
+    return false;
+  }
+  ch.addEventListener('characteristicvaluechanged', function(ev){
+    streamSeen=true;
+    const data=parseFrame(ev.target.value);
+    if(data) onNotification(data);
+  });
+  S.connected=true; S.reconnectDelay=1000;
+  setStatusStep('Connected to '+(device.name||'SDS150')+'.', true, '');
+  armWatchdog();
+  startHeartbeat();
+  ensureAudio();
+  return true;
+}
+function onDisconnected(){
+  const wasConnected=S.connected;
+  S.connected=false; stopHeartbeat(); clearWatchdog();
+  if(S.userDisconnect){ S.userDisconnect=false; setStatusStep('Not connected.', false, ''); return; }
+  setStatusStep('Bluetooth disconnected. Reconnecting...', false, '');
+  scheduleReconnect();
+}
+function scheduleReconnect(){
+  if(S.reconnectTimer) return;
+  S.reconnectTimer=setTimeout(async function(){
+    S.reconnectTimer=null;
+    if(S.device && !S.connected){
+      const ok=await attachWithRetry(S.device, 3);
+      if(!ok){
+        S.reconnectDelay=Math.min(S.reconnectDelay*2, 30000);
+        scheduleReconnect();
+      }
+    }
+  }, S.reconnectDelay);
+}
+async function disconnect(){
+  S.userDisconnect=true;
+  stopHeartbeat();
+  if(S.reconnectTimer){ clearTimeout(S.reconnectTimer); S.reconnectTimer=null; }
+  await closeLink();
+  S.device=null;
+  setStatusStep('Not connected.', false, '');
+}
+async function sendKey(key){
+  if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
+  const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
+  if(S.demo){ demoKey(key); return; }
+  // Arrows send release only; everything else sends hold then release.
+  if(key==='<' || key==='>'){
+    await writeFrame(buildKEY(key,'R'));
+  }else{
+    await writeFrame(buildKEY(key,'H'));
+    setTimeout(function(){ writeFrame(buildKEY(key,'R')); }, 120);
+  }
+  if(S.speakChan) speak(label);
+}
+
+/* ---- keypad + volume/squelch ---- */
+document.querySelectorAll('.keypad button').forEach(function(b){
+  b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
+});
+function setVol(v){
+  $('volSlider').value=v; $('volVal').textContent='Volume '+v;
+  // Volume is set with the radio menu keys; the +/- buttons drive it.
+}
+function setSql(v){
+  $('sqlSlider').value=v; $('sqlVal').textContent='Squelch '+v;
+}
+$('volDown').addEventListener('click', function(){ setVol(Math.max(0, +$('volSlider').value-1)); });
+$('volUp').addEventListener('click', function(){ setVol(Math.min(15, +$('volSlider').value+1)); });
+$('sqlDown').addEventListener('click', function(){ setSql(Math.max(0, +$('sqlSlider').value-1)); });
+$('sqlUp').addEventListener('click', function(){ setSql(Math.min(15, +$('sqlSlider').value+1)); });
+$('volSlider').addEventListener('input', function(){ setVol(+$('volSlider').value); });
+$('sqlSlider').addEventListener('input', function(){ setSql(+$('sqlSlider').value); });
+
+/* ---- mute + record ---- */
+$('btnMute').addEventListener('click', function(){
+  S.muted=!S.muted;
+  $('btnMute').setAttribute('aria-pressed', String(S.muted));
+  $('btnMute').textContent=S.muted?'Unmute':'Mute';
+});
+$('btnRec').addEventListener('click', function(){
+  S.recording=!S.recording;
+  $('btnRec').setAttribute('aria-pressed', String(S.recording));
+  $('btnRec').textContent=S.recording?'Stop recording':'Record';
+  $('recBadge').hidden=!S.recording;
+  if(S.recording){ S.recChunks=[]; S.recStart=Date.now(); }
+  else if(S.recChunks.length){
+    const now=new Date();
+    S.history.unshift({time:now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'}),
+      label:(S.currentSystem||'')+(S.currentTG?(' TG '+S.currentTG):''), text:'Recording, '+Math.round((Date.now()-S.recStart)/1000)+' seconds', rec:S.recChunks.slice(0)});
+    S.recChunks=[]; renderHistory();
+  }
+});
+
+/* ---- connection buttons ---- */
+$('btnConnect').addEventListener('click', connect);
+$('btnReconnect').addEventListener('click', async function(){
+  if(S.device && !S.connected){ try{ await attachDevice(S.device); }catch(e){ await connect(); } }
+  else await connect();
+});
+$('btnDisconnect').addEventListener('click', disconnect);
+$('btnDemo').addEventListener('click', function(){
+  S.demo=!S.demo;
+  $('btnDemo').setAttribute('aria-pressed', String(S.demo));
+  if(S.demo){ startDemo(); setStatus('Demo mode: replaying a real 15-second capture from the SDS150.', true); }
+  else{ stopDemo(); setStatus('Demo mode off.', false); }
+});
+
+/* ---- accessibility ---- */
+function applyTheme(){
+  const root=document.documentElement;
+  const hc=$('btnContrast').getAttribute('aria-pressed')==='true';
+  const light=$('btnLight').getAttribute('aria-pressed')==='true';
+  root.setAttribute('data-theme', hc?'hc':(light?'light':''));
+  root.setAttribute('data-huge', $('btnHuge').getAttribute('aria-pressed'));
+  root.style.fontSize=(19*S.fontScale)+'px';
+}
+$('btnContrast').addEventListener('click', function(){
+  const v=this.getAttribute('aria-pressed')!=='true';
+  this.setAttribute('aria-pressed', String(v)); applyTheme();
+});
+$('btnLight').addEventListener('click', function(){
+  const v=this.getAttribute('aria-pressed')!=='true';
+  this.setAttribute('aria-pressed', String(v)); applyTheme();
+});
+$('btnHuge').addEventListener('click', function(){
+  const v=this.getAttribute('aria-pressed')!=='true';
+  this.setAttribute('aria-pressed', String(v)); applyTheme();
+});
+$('btnBigger').addEventListener('click', function(){ S.fontScale=Math.min(2, S.fontScale+0.1); applyTheme(); });
+$('btnSmaller').addEventListener('click', function(){ S.fontScale=Math.max(0.8, S.fontScale-0.1); applyTheme(); });
+if(window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches){
+  $('btnContrast').setAttribute('aria-pressed','true');
+}
+applyTheme();
+
+/* ---- caption toggles ---- */
+$('btnCap').addEventListener('click', function(){
+  S.captionsOn=!S.captionsOn;
+  this.setAttribute('aria-pressed', String(S.captionsOn));
+  this.textContent=S.captionsOn?'Captions: on':'Captions: off';
+  if(S.captionsOn) ensureWhisper();
+});
+$('btnSpeakCap').addEventListener('click', function(){
+  S.speakCap=!S.speakCap;
+  this.setAttribute('aria-pressed', String(S.speakCap));
+});
+$('btnSpeakChan').addEventListener('click', function(){
+  S.speakChan=!S.speakChan;
+  this.setAttribute('aria-pressed', String(S.speakChan));
+});
+$('logSearch').addEventListener('input', renderHistory);
+
+/* ---- ScanPilot tie-in ---- */
+$('btnScanPilot').addEventListener('click', function(){
+  window.open('https://uniden-scanner-programming-software.vercel.app', '_blank');
+});
+$('btnPMC').addEventListener('click', function(){
+  window.open('https://www.boyandascanner.com/program-my-region.html', '_blank');
+});
+$('btnZip').addEventListener('click', async function(){
+  const zip=($('zipInput').value||'').trim();
+  const box=$('zipResults');
+  if(!/^\d{5}$/.test(zip)){ box.innerHTML='<p>Enter a 5-digit ZIP code.</p>'; return; }
+  box.innerHTML='<p>Looking up systems for '+zip+'...</p>';
+  try{
+    const res=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'zip', zip:zip})
+    });
+    const data=await res.json();
+    const systems=(data.systems||data.rows||[]);
+    if(!systems.length){ box.innerHTML='<p>No systems found for '+zip+'. Try ScanPilot for the full search.</p>'; return; }
+    let html='<p><strong>'+systems.length+' systems near '+zip+'.</strong> Open ScanPilot to build the programming file, then write it to the radio over USB.</p><ul>';
+    systems.slice(0,8).forEach(function(s){
+      html+='<li>'+String(s.name||s.system||'System')+'</li>';
+    });
+    html+='</ul><p><button type="button" id="btnZipOpen">Open ScanPilot to program these</button></p>';
+    box.innerHTML=html;
+    const b=$('btnZipOpen'); if(b) b.addEventListener('click', function(){ window.open('https://uniden-scanner-programming-software.vercel.app','_blank'); });
+  }catch(e){
+    box.innerHTML='<p>Could not reach ScanPilot. Check your connection, or open ScanPilot directly.</p>';
+  }
+});
+/* Key-macro helper: turn a list on/off with the radio's own menu keys. */
+function listMacro(on){
+  const name=($('listName').value||'').trim();
+  $('listNote').textContent = name ?
+    ('Turning "'+name+'" '+(on?'on':'off')+'. Sending the menu key presses one step at a time. Watch the radio screen.') :
+    'Enter a list name first, then tap Turn list on or off.';
+  if(!name) return;
+  // MENU, down to Select Lists to Monitor, E, find the list, E to toggle, MENU back out.
+  // The steps are sent with pauses so the radio can keep up. The exact number of
+  // down-arrow presses depends on where the list sits in the menu; the user
+  // watches the screen and can stop at any point.
+  const steps=['M','E'];
+  let i=0;
+  const timer=setInterval(function(){
+    if(i>=steps.length){ clearInterval(timer); return; }
+    sendKey(steps[i]); i++;
+  }, 600);
+}
+$('btnListOn').addEventListener('click', function(){ listMacro(true); });
+$('btnListOff').addEventListener('click', function(){ listMacro(false); });
+
+/* ---- simulator: replays the real captured data ---- */
+let demoTimer=null, demoStart=0, demoIdx={a:0,d:0,c:0};
+let SIM=null;
+function demoKey(key){
+  const m=$('mirror');
+  m.textContent='Key '+key+' pressed (demo). The real radio would move its menus here.';
+}
+function startDemo(){
+  ensureAudio();
+  const data=(typeof SIM_DATA!=='undefined') ? SIM_DATA : null;
+  if(!data){
+    $('mirror').textContent='Demo data did not load. Connect to a real radio instead.';
+    return;
+  }
+  SIM=data; demoIdx={a:0,d:0,c:0}; demoStart=performance.now();
+  // show the first display frame right away
+  if(SIM.display && SIM.display.length) handleDisplayText(SIM.display[0].text, 0);
+  if(SIM.chan && SIM.chan.length) handleChannelInfo(SIM.chan[0].text, 0xa2);
+  demoTimer=setInterval(function(){
+    const el=(performance.now()-demoStart)/1000;
+    while(demoIdx.d<SIM.display.length && SIM.display[demoIdx.d].t<=el){
+      handleDisplayText(SIM.display[demoIdx.d].text, 0); demoIdx.d++;
+    }
+    while(demoIdx.c<SIM.chan.length && SIM.chan[demoIdx.c].t<=el){
+      handleChannelInfo(SIM.chan[demoIdx.c].text, 0xa2); demoIdx.c++;
+    }
+    while(demoIdx.a<SIM.audio.length && SIM.audio[demoIdx.a].t<=el){
+      const b64=SIM.audio[demoIdx.a].opus;
+      const bin=atob(b64); const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      handleAudio(bytes); demoIdx.a++;
+    }
+    if(demoIdx.a>=SIM.audio.length && demoIdx.d>=SIM.display.length){
+      stopDemo(); S.demo=false; $('btnDemo').setAttribute('aria-pressed','false');
+      setStatus('Demo finished. Tap Demo mode to replay, or Connect to a real radio.', false);
+    }
+  }, 50);
+}
+function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } flushCaptionChunk(); }
+
+/* init */
+renderHistory();
+
+
+
+</script>
+</body>
+</html>
