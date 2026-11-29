@@ -548,7 +548,15 @@ function handleDisplayText(text, seq){
   renderScreen();
   // pull VOL/SQL and RSSI out of the text for the banner
   const vm=text.match(/VOL:\s*(\d+)\s+SQL:\s*(\d+)/);
-  if(vm) $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
+  if(vm){
+    $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
+    // Sync the sliders to what the radio reports, so the app never shows
+    // a stale volume (e.g. 8 when the radio says 9). This updates the
+    // display only; the playback gain follows the volume slider.
+    const rv=parseInt(vm[1],10), rs=parseInt(vm[2],10);
+    if(!isNaN(rv) && document.activeElement!==$('volSlider')) setVol(rv);
+    if(!isNaN(rs)) setSql(rs);
+  }
   const rm=text.match(/RSSI:\s*(-?\d+)dBm/);
   if(rm){
     const rssi=parseInt(rm[1],10);
