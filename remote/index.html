@@ -76,12 +76,17 @@
   .banner .tg{ font-size:calc(var(--base) + 4px); font-weight:700; }
   .banner .meta{ color:var(--muted); font-size:var(--base); }
   .rec{ font-weight:700; color:var(--warn); }
-  /* LCD screen: dark glass, bright text, soft glow, like the SDS150 display. */
+  /* LCD screen: dark glass, bright text, soft glow, like the SDS150 display.
+     Monospace, because the radio screen is a character grid (30 columns),
+     so proportional type makes lines run wide and cut off. pre-wrap lets
+     an over-long line wrap instead of scrolling off the edge. */
   .mirror{
     border:2px solid var(--border); border-radius:14px;
     background:var(--lcd-bg); color:var(--lcd-fg);
     box-shadow:inset 0 0 24px var(--lcd-glow), inset 0 2px 8px rgba(0,0,0,.6);
-    padding:14px; margin:12px 0; overflow-x:auto; white-space:pre;
+    padding:14px; margin:12px 0; overflow-x:auto; white-space:pre-wrap;
+    overflow-wrap:break-word;
+    font-family:ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace;
     font-size:var(--mirror); font-weight:700; line-height:1.35;
     text-shadow:0 0 8px var(--lcd-glow);
   }
