@@ -278,11 +278,11 @@
   <div class="volrow">
     <button class="vbtn" type="button" id="sqlDown" aria-label="Squelch down">-</button>
     <label for="sqlSlider" class="sr">Squelch</label>
-    <input type="range" id="sqlSlider" min="0" max="15" step="1" value="2" aria-label="Squelch level reported by the radio" disabled>
+    <input type="range" id="sqlSlider" min="0" max="15" step="1" value="2" aria-label="Squelch level">
     <button class="vbtn" type="button" id="sqlUp" aria-label="Squelch up">+</button>
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
-  <p class="note">The volume buttons and slider change the radio's volume through its ROT key: the app opens the volume popup and turns the wheel until the radio reports the new level. The slider also sets how loud the scanner audio plays on this device, so the audio follows at once. The squelch buttons change the radio's squelch the same way, through FUNCTION then ROT. The squelch slider only shows what the radio reports. The radio's own knobs still work too.</p>
+  <p class="note">The volume buttons and slider change the radio's volume through its ROT key: the app opens the volume popup and turns the wheel until the radio reports the new level. The slider also sets how loud the scanner audio plays on this device, so the audio follows at once. The squelch buttons and slider change the radio's squelch the same way, through FUNCTION then ROT. The radio's own knobs still work too.</p>
   </div>
   <div class="side">
   <h2>What is being said</h2>
@@ -582,17 +582,19 @@ function handleDisplayText(text, seq){
   const vm=text.match(/VOL:\s*(\d+)\s+SQL:\s*(\d+)/);
   if(vm){
     $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
-    // Sync the sliders to what the radio reports, so the app never shows
-    // a stale volume (e.g. 8 when the radio says 9). The volume slider is
-    // the playback loudness on this device: it takes the radio's VOL once,
-    // when the link first comes up, and after that it stays where the user
-    // puts it. Syncing on every frame used to snap the slider back within
-    // a fifth of a second of any button press, so the volume buttons
-    // appeared to do nothing. Squelch is display-only, so it keeps
-    // following the radio on every frame.
+    // Keep the sliders showing what the radio actually reports, but
+    // only while no ROT adjustment is running and the user is not
+    // dragging a slider. Syncing on every frame used to snap the slider
+    // back within a fifth of a second of any button press, so the
+    // volume buttons appeared to do nothing; syncing only once left
+    // the slider and the radio drifting apart (the radio stayed on 8
+    // while the slider jumped 7 to 9). This guarded sync keeps them
+    // aligned, including when the volume or squelch is changed on the
+    // radio's own knobs.
     const rv=parseInt(vm[1],10), rs=parseInt(vm[2],10);
-    if(!isNaN(rv) && !S.volSynced){ setVol(rv); S.volSynced=true; }
-    if(!isNaN(rs)) setSql(rs);
+    const levelIdle=!levelBusy && levelQueue.length===0 && Date.now()>(S.sliderActiveUntil||0);
+    if(!isNaN(rv) && levelIdle && rv!==+$('volSlider').value) setVol(rv);
+    if(!isNaN(rs) && levelIdle && rs!==+$('sqlSlider').value) setSql(rs);
   }
   const rm=text.match(/RSSI:\s*(-?\d+)dBm/);
   if(rm){
@@ -1080,7 +1082,9 @@ function setVol(v){
 function setSql(v){
   $('sqlSlider').value=v; $('sqlVal').textContent='Squelch '+v;
 }
-const levelBusy=false;
+let levelBusy=false; // was `const`: assigning it in pumpLevel() threw a
+// TypeError on every call, so driveLevel() never ran and no ROT/wheel
+// key was ever sent from the sliders or the +/− buttons.
 const levelQueue=[];
 function requestLevel(kind, target){
   target=Math.max(0, Math.min(15, target));
@@ -1160,14 +1164,19 @@ $('sqlDown').addEventListener('click', function(){ requestLevel('sql', radioLeve
 $('sqlUp').addEventListener('click', function(){ requestLevel('sql', radioLevel('sql')+1); });
 $('volSlider').addEventListener('input', function(){
   // Playback loudness follows at once; the radio follows through ROT.
+  S.sliderActiveUntil=Date.now()+1500;
   const target=+$('volSlider').value;
   setVol(target);
   requestLevel('vol', target);
 });
 $('sqlSlider').addEventListener('input', function(){
-  // Slider is a display of the radio's squelch; snap it back to the
-  // radio's reported value so it never pretends to set the radio.
-  setSql(+(S.screen.sql||$('sqlSlider').value));
+  // The slider drives the radio through FUNCTION then ROT, the same as
+  // the squelch buttons. It used to be disabled and only snapped back
+  // to the radio's reported value, so dragging it did nothing.
+  S.sliderActiveUntil=Date.now()+1500;
+  const target=+$('sqlSlider').value;
+  setSql(target);
+  requestLevel('sql', target);
 });
 
 /* ---- mute + record ---- */
