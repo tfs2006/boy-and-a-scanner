@@ -262,8 +262,10 @@
     <button type="button" data-key="REPLAY" class="fn" aria-label="Replay and record"><span>REPLAY</span><span class="k-rec">RECORD</span></button>
     <button type="button" data-key="ZIP" class="fn" aria-label="ZIP services"><span>ZIP</span><span class="k-sub">SERVICES</span></button>
     <button type="button" data-key="LIGHT" class="fn" aria-label="Backlight and power">&#9788;/&#9211;</button>
+    <button type="button" data-key="FUNC" class="fn" aria-label="Function">FUNC</button>
+    <button type="button" data-key="ROT" class="fn" aria-label="Rotary push, volume and squelch">ROT</button>
   </div>
-  <p class="note">Number keys, MENU, E, the arrows, SYSTEM, DEPT, CHANNEL, AVOID, REPLAY, and ZIP all go to the radio over Bluetooth. The backlight key is not mapped to a radio key yet, so it tells you that instead of sending a guess. Use the radio's own backlight button for that. The radio's own physical buttons keep working while the remote is connected.</p>
+  <p class="note">Number keys, MENU, E, the arrows, SYSTEM, DEPT, CHANNEL, AVOID, REPLAY, ZIP, FUNC, and ROT all go to the radio over Bluetooth. The backlight key is not mapped to a radio key yet, so it tells you that instead of sending a guess. Use the radio's own backlight button for that. The radio's own physical buttons keep working while the remote is connected.</p>
 
   <h2>Playback volume and squelch</h2>
   <div class="volrow">
@@ -280,7 +282,7 @@
     <button class="vbtn" type="button" id="sqlUp" aria-label="Squelch up">+</button>
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
-  <p class="note">The volume slider sets how loud the scanner audio plays on this device. It starts at the radio's volume when you connect, then stays where you put it. The radio's own volume knob still sets the radio's volume, and the radio's VOL number is shown on the screen above and in the status line. Squelch is set on the radio itself; the number here only shows what the radio reports.</p>
+  <p class="note">The volume buttons and slider change the radio's volume through its ROT key: the app opens the volume popup and turns the wheel until the radio reports the new level. The slider also sets how loud the scanner audio plays on this device, so the audio follows at once. The squelch buttons change the radio's squelch the same way, through FUNCTION then ROT. The squelch slider only shows what the radio reports. The radio's own knobs still work too.</p>
   </div>
   <div class="side">
   <h2>What is being said</h2>
@@ -1020,16 +1022,20 @@ async function disconnect(){
 async function sendKey(key){
   if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
   // Key codes from the Uniden key table (sdsctl, reproducing the SDS200
-  // V1.02 specification p.35) plus the live capture: MENU='M', E='E',
+  // V1.02 specification p.35) plus the live captures: MENU='M', E='E',
   // digits '0'-'9', '.', arrows '<' and '>', AVOID='L' (confirmed twice:
   // the spec table AND David's live test, where sending 'L' avoided a
   // channel), SYSTEM (Soft 1)='A', DEPT (Soft 2)='B', CHANNEL (Soft 3)
-  // ='C', REPLAY='Y', ZIP='Z'. LIGHT (backlight) is still UNKNOWN: there
-  // is no backlight key in the spec table, so it stays not-mapped. Do not
-  // use 'V' for it; 'V' is the volume-knob push, not the backlight.
+  // ='C', REPLAY='Y', ZIP='Z', FUNCTION='F', ROT (rotary push)='^'
+  // (confirmed in the Nov 29 PacketLogger capture: ROT opens the volume
+  // popup, FUNCTION then ROT opens the squelch popup, the wheel sends
+  // '<' and '>' to change the level). LIGHT (backlight) is still UNKNOWN:
+  // there is no backlight key in the spec table, so it stays not-mapped.
+  // Do not use 'V' for it; 'V' is the volume-knob push, not the backlight.
   const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow',
-    A:'System',B:'Department',C:'Channel',L:'Avoid',Y:'Replay',Z:'ZIP'}[key]||('Digit '+key);
-  const radioKey={SYS:'A',DEPT:'B',CHAN:'C',AVOID:'L',REPLAY:'Y',ZIP:'Z'}[key];
+    SYS:'System',DEPT:'Department',CHAN:'Channel',AVOID:'Avoid',REPLAY:'Replay',ZIP:'ZIP',
+    FUNC:'Function',ROT:'Rotary push',LIGHT:'Backlight'}[key]||('Digit '+key);
+  const radioKey={SYS:'A',DEPT:'B',CHAN:'C',AVOID:'L',REPLAY:'Y',ZIP:'Z',FUNC:'F',ROT:'^'}[key];
   if(radioKey){
     if(S.demo){ demoKey(radioKey); return; }
     await writeFrame(buildKEY(radioKey,'H'));
@@ -1056,15 +1062,16 @@ async function sendKey(key){
 document.querySelectorAll('.keypad button').forEach(function(b){
   b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
 });
-/* Volume and squelch.
-   The radio's own volume and squelch are set by its physical knobs; there
-   is no single keypad key that sets them, and guessing key codes made the
-   buttons do random things (the 0 key is just the digit 0, and the guessed
-   'L' for the backlight key actually avoided a channel). So this version
-   does NOT send any key for volume or squelch.
-   Volume here controls how loud the scanner audio plays on THIS device
-   (the playback gain). It works every time. Squelch is shown from the
-   radio's own screen data and is set on the radio itself. */
+/* Volume and squelch, via the ROT key (verified in the Nov 29
+   PacketLogger capture). ROT (rotary push) = '^'. Press ROT to open the
+   volume popup, then turn the wheel ('>' raises, '<' lowers,
+   release-only) to change the level; the radio reports the new VOL in
+   the next GST frame. Squelch needs FUNCTION ('F') first, then ROT,
+   then the wheel. There is no direct VOL/SQL key and no BLE VOL/SQL
+   command; 'V' and 'Q' are knob pushes, not level setters, so they are
+   never used here. The volume slider also sets the playback loudness on
+   this device (the gain node), so the audio follows the slider at once
+   while the radio catches up through ROT. */
 function setVol(v){
   $('volSlider').value=v; $('volVal').textContent='Playback volume '+v;
   ensureAudio();
@@ -1073,11 +1080,90 @@ function setVol(v){
 function setSql(v){
   $('sqlSlider').value=v; $('sqlVal').textContent='Squelch '+v;
 }
-$('volDown').addEventListener('click', function(){ setVol(Math.max(0, +$('volSlider').value-1)); });
-$('volUp').addEventListener('click', function(){ setVol(Math.min(15, +$('volSlider').value+1)); });
-$('sqlDown').addEventListener('click', function(){ setStatus('Squelch is set on the radio itself. The number here is what the radio reports.', false); });
-$('sqlUp').addEventListener('click', function(){ setStatus('Squelch is set on the radio itself. The number here is what the radio reports.', false); });
-$('volSlider').addEventListener('input', function(){ setVol(+$('volSlider').value); });
+const levelBusy=false;
+const levelQueue=[];
+function requestLevel(kind, target){
+  target=Math.max(0, Math.min(15, target));
+  // Replace any pending request of the same kind; the latest wins, so a
+  // slider drag queues only its final value instead of every stop.
+  for(let i=levelQueue.length-1;i>=0;i--){ if(levelQueue[i].kind===kind) levelQueue.splice(i,1); }
+  levelQueue.push({kind:kind, target:target});
+  pumpLevel();
+}
+async function pumpLevel(){
+  if(levelBusy) return;
+  const req=levelQueue.shift();
+  if(!req) return;
+  levelBusy=true;
+  try{ await driveLevel(req.kind, req.target); }
+  finally{ levelBusy=false; pumpLevel(); }
+}
+async function driveLevel(kind, target){
+  if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
+  const isVol = kind==='vol';
+  const cur = function(){ return parseInt(isVol?S.screen.vol:S.screen.sql, 10); };
+  if(S.demo){
+    // Simulate the radio responding: step the level straight to the target.
+    if(isVol){ S.screen.vol=String(target); setVol(target); }
+    else { S.screen.sql=String(target); setSql(target); }
+    setStatus('Demo: '+(isVol?'volume':'squelch')+' set to '+target+'.', true);
+    return;
+  }
+  // Starting level: the radio's reported value if known, else the slider.
+  const start = (function(){ const c=cur(); return isNaN(c) ? +((isVol?$('volSlider'):$('sqlSlider')).value) : c; })();
+  if(target===start) return;
+  // Open the popup: ROT for volume, FUNCTION then ROT for squelch.
+  if(!isVol){ await sendKey('FUNC'); await sleep(350); }
+  await sendKey('ROT'); await sleep(350);
+  const dir = target>start ? '>' : '<';
+  // One step per level, plus one slack step in case the first does not
+  // register. The GST check below stops early when the radio arrives,
+  // so a stale GST can overshoot by at most one level.
+  const maxSteps = Math.abs(target-start)+1;
+  let steps=0, reopened=false;
+  while(steps<maxSteps){
+    const c=cur();
+    if(!isNaN(c) && c===target) break;
+    if(!isNaN(c) && ((dir==='>' && c>target) || (dir==='<' && c<target))) break;
+    const before=c;
+    await sendKey(dir); // arrows are release-only
+    steps++;
+    await sleep(300);
+    // If the reported level did not move at all, the popup may have
+    // closed; open it once more and keep stepping.
+    if(!reopened && !isNaN(before) && cur()===before && steps<maxSteps){
+      if(!isVol){ await sendKey('FUNC'); await sleep(250); }
+      await sendKey('ROT'); await sleep(300);
+      reopened=true;
+    }
+  }
+  // Refresh the display from the last reported level.
+  const final=cur();
+  if(!isNaN(final)){ if(isVol) setVol(final); else setSql(final); }
+}
+function radioLevel(kind){
+  const c=parseInt(kind==='vol'?S.screen.vol:S.screen.sql, 10);
+  if(!isNaN(c)) return c;
+  return +((kind==='vol'?$('volSlider'):$('sqlSlider')).value);
+}
+$('volDown').addEventListener('click', function(){
+  const target=radioLevel('vol')-1;
+  setVol(Math.max(0, target));
+  requestLevel('vol', target);
+});
+$('volUp').addEventListener('click', function(){
+  const target=radioLevel('vol')+1;
+  setVol(Math.min(15, target));
+  requestLevel('vol', target);
+});
+$('sqlDown').addEventListener('click', function(){ requestLevel('sql', radioLevel('sql')-1); });
+$('sqlUp').addEventListener('click', function(){ requestLevel('sql', radioLevel('sql')+1); });
+$('volSlider').addEventListener('input', function(){
+  // Playback loudness follows at once; the radio follows through ROT.
+  const target=+$('volSlider').value;
+  setVol(target);
+  requestLevel('vol', target);
+});
 $('sqlSlider').addEventListener('input', function(){
   // Slider is a display of the radio's squelch; snap it back to the
   // radio's reported value so it never pretends to set the radio.
@@ -1235,7 +1321,7 @@ function demoKey(key){
   // Show the press in the status line. The old code overwrote the whole
   // mirror with "Key X pressed", wiping the demo screen on every press.
   const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow',
-    A:'System',B:'Department',C:'Channel',L:'Avoid',Y:'Replay',Z:'ZIP'}[key]||('Digit '+key);
+    A:'System',B:'Department',C:'Channel',L:'Avoid',Y:'Replay',Z:'ZIP',F:'Function','^':'Rotary push'}[key]||('Digit '+key);
   setStatus('Demo: '+label+' pressed. The real radio would move its menus here.', true);
 }
 function startDemo(){
