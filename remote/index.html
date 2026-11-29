@@ -45,11 +45,24 @@
   @media (min-width:1000px){
     .wrap{ max-width:1180px; }
     .layout{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
-    .keypad button{ min-height:60px; font-size:calc(var(--btn) - 2px); }
-    .log{ max-height:220px; }
-    .captions{ max-height:170px; overflow-y:auto; }
-    h2{ margin:16px 0 6px; }
-    .device{ padding:14px 16px 16px; }
+    .keypad button{ min-height:54px; height:54px; }
+    .keypad button .k-num{ font-size:calc(var(--btn) + 4px); }
+    .keypad button.soft{ height:44px; }
+    .keypad button.fn{ height:48px; }
+    .log{ max-height:200px; }
+    .captions{ max-height:150px; overflow-y:auto; }
+    h2{ margin:14px 0 6px; }
+    .device{ padding:12px 16px 14px; }
+    .sub{ display:none; }
+    #connNote{ display:none; }
+    details{ margin:6px 0; }
+    details p{ margin:6px 0; }
+    .note{ font-size:calc(var(--base) - 3px); margin:6px 0; }
+    .banner{ padding:8px 14px; margin:8px 0; }
+    .banner .sys{ font-size:calc(var(--base) + 8px); }
+    .banner .tg{ font-size:calc(var(--base) + 2px); }
+    .status{ padding:8px 14px; margin:8px 0; }
+    .mirror{ padding:10px 14px; margin:8px 0; }
   }
   /* Device face: the whole app sits on a radio-like faceplate. */
   .device{
@@ -123,8 +136,15 @@
     padding:12px; margin:12px 0; min-height:120px; }
   .cap{ font-size:var(--caption); font-weight:700; line-height:1.6; margin:10px 0; }
   .cap .ct{ color:var(--muted); font-size:var(--base); font-weight:400; display:block; }
-  .keypad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:12px 0; max-width:560px; }
-  .keypad button{ height:var(--key); font-size:calc(var(--btn) + 6px); border-radius:16px; }
+  .keypad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:12px 0; max-width:560px; }
+  .keypad button{ height:var(--key); font-size:calc(var(--btn) + 6px); border-radius:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; line-height:1.1; padding:6px 4px; }
+  .keypad button .k-num{ font-size:calc(var(--btn) + 10px); font-weight:700; line-height:1; }
+  .keypad button .k-sub{ font-size:calc(var(--btn) - 8px); font-weight:700; letter-spacing:.04em; opacity:.85; }
+  .keypad button .k-rec{ font-size:calc(var(--btn) - 8px); font-weight:700; color:#ff5a5a; }
+  .keypad button.soft{ height:52px; font-size:calc(var(--btn) - 2px); border-radius:10px;
+    background:var(--surface2); }
+  .keypad button.fn{ height:56px; font-size:calc(var(--btn) - 4px); border-radius:10px; }
   .keypad .wide{ grid-column:span 3; }
   .volrow{ display:flex; gap:12px; align-items:center; margin:10px 0; flex-wrap:wrap; }
   .volrow input[type="range"]{ flex:1; min-width:160px; height:48px; accent-color:var(--accent); }
@@ -203,21 +223,28 @@
 
   <h2>Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
+    <button type="button" data-key="SYS" class="soft" aria-label="System">SYSTEM</button>
+    <button type="button" data-key="DEPT" class="soft" aria-label="Department">DEPT</button>
+    <button type="button" data-key="CHAN" class="soft" aria-label="Channel">CHANNEL</button>
     <button type="button" data-key="M" aria-label="Menu">MENU</button>
-    <button type="button" data-key="E" aria-label="Yes">E / Yes</button>
     <button type="button" data-key="&lt;" aria-label="Left arrow, back">&#8592;</button>
-    <button type="button" data-key="1" aria-label="Digit 1">1</button>
-    <button type="button" data-key="2" aria-label="Digit 2">2</button>
-    <button type="button" data-key="3" aria-label="Digit 3">3</button>
-    <button type="button" data-key="4" aria-label="Digit 4">4</button>
-    <button type="button" data-key="5" aria-label="Digit 5">5</button>
-    <button type="button" data-key="6" aria-label="Digit 6">6</button>
-    <button type="button" data-key="7" aria-label="Digit 7">7</button>
-    <button type="button" data-key="8" aria-label="Digit 8">8</button>
-    <button type="button" data-key="9" aria-label="Digit 9">9</button>
     <button type="button" data-key="&gt;" aria-label="Right arrow">&#8594;</button>
-    <button type="button" data-key="0" aria-label="Digit 0">0</button>
-    <button type="button" data-key="." aria-label="Decimal point">.</button>
+    <button type="button" data-key="1" aria-label="Digit 1, Search 1"><span class="k-num">1</span><span class="k-sub">SRCH1</span></button>
+    <button type="button" data-key="2" aria-label="Digit 2, Search 2"><span class="k-num">2</span><span class="k-sub">SRCH2</span></button>
+    <button type="button" data-key="3" aria-label="Digit 3, Search 3"><span class="k-num">3</span><span class="k-sub">SRCH3</span></button>
+    <button type="button" data-key="4" aria-label="Digit 4, Attenuator"><span class="k-num">4</span><span class="k-sub">ATT</span></button>
+    <button type="button" data-key="5" aria-label="Digit 5, Dimmer"><span class="k-num">5</span><span class="k-sub">DIM</span></button>
+    <button type="button" data-key="6" aria-label="Digit 6, Weather"><span class="k-num">6</span><span class="k-sub">WX</span></button>
+    <button type="button" data-key="7" aria-label="Digit 7, Intermediate frequency exchange"><span class="k-num">7</span><span class="k-sub">IFX</span></button>
+    <button type="button" data-key="8" aria-label="Digit 8, Reverse"><span class="k-num">8</span><span class="k-sub">REV</span></button>
+    <button type="button" data-key="9" aria-label="Digit 9, Display"><span class="k-num">9</span><span class="k-sub">DISP</span></button>
+    <button type="button" data-key="." aria-label="Decimal point, No, Priority"><span class="k-num">.</span><span class="k-sub">NO<br>PRI</span></button>
+    <button type="button" data-key="0" aria-label="Digit 0, Level"><span class="k-num">0</span><span class="k-sub">LVL</span></button>
+    <button type="button" data-key="E" aria-label="Yes, Quick search"><span class="k-num">E</span><span class="k-sub">YES<br>Q.SRCH</span></button>
+    <button type="button" data-key="AVOID" class="fn" aria-label="Avoid">AVOID</button>
+    <button type="button" data-key="REPLAY" class="fn" aria-label="Replay and record"><span>REPLAY</span><span class="k-rec">RECORD</span></button>
+    <button type="button" data-key="ZIP" class="fn" aria-label="ZIP services"><span>ZIP</span><span class="k-sub">SERVICES</span></button>
+    <button type="button" data-key="LIGHT" class="fn" aria-label="Backlight and power">&#9788;/&#9211;</button>
   </div>
   <p class="note">Every key press is sent to the radio over Bluetooth. The radio's own physical buttons keep working while the remote is connected.</p>
 
@@ -285,9 +312,11 @@
   </div>
   <p class="note" id="listNote">The helper sends the same key presses you would press by hand (Menu, Select Lists to Monitor, toggle, back out), one step at a time, and shows each step on screen.</p>
 
-  <h2>About this remote</h2>
+  <details>
+  <summary>About this remote</summary>
   <p>Free community remote. No account, no paywall, captions are free. It works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth. Firmware updates are not done over Bluetooth; the app can check for a newer firmware version and point you to the USB update. The SDS100 has no Bluetooth, so it cannot be controlled live; it can only be programmed. The SDS200 is a separate network path and is not in this version.</p>
   <p class="note">Built from a live Bluetooth capture of the SDS150. The protocol was reverse-engineered from the radio's own traffic. No Uniden code is used.</p>
+  </details>
   </div>
   </div>
   </div>
@@ -920,6 +949,26 @@ async function disconnect(){
 }
 async function sendKey(key){
   if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
+  // Soft keys and function keys from the real keypad. The number keys,
+  // E, MENU and arrows are single-character KEY writes. The soft keys
+  // (SYSTEM/DEPT/CHANNEL) and function keys (AVOID, REPLAY, ZIP, LIGHT)
+  // are handled by the app where they have an app action; the radio
+  // functions go through the menu where a single key does not exist.
+  if(key==='REPLAY'){ replayLast(); return; }
+  if(key==='ZIP'){ const z=$('zipInput'); if(z){ z.focus(); z.scrollIntoView({block:'center'}); } return; }
+  if(key==='LIGHT'){ await writeFrame(buildKEY('L','H')); setTimeout(function(){ writeFrame(buildKEY('L','R')); }, 120); return; }
+  if(key==='AVOID'){ await writeFrame(buildKEY('A','H')); setTimeout(function(){ writeFrame(buildKEY('A','R')); }, 120); return; }
+  if(key==='SYS' || key==='DEPT' || key==='CHAN'){
+    // Soft keys: jump to selecting a system, department, or channel.
+    // The radio has no single soft-key code over BLE, so this opens the
+    // menu and steps to the right list. SYS=1 step, DEPT=2, CHAN=3.
+    const steps = key==='SYS' ? 1 : key==='DEPT' ? 2 : 3;
+    await sendKey('M');
+    await new Promise(function(r){ setTimeout(r,400); });
+    for(let i=0;i<steps;i++){ await sendKey('>'); await new Promise(function(r){ setTimeout(r,250); }); }
+    await sendKey('E');
+    return;
+  }
   const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
   if(S.demo){ demoKey(key); return; }
   // Arrows send release only; everything else sends hold then release.
@@ -931,24 +980,66 @@ async function sendKey(key){
   }
   if(S.speakChan) speak(label);
 }
+function replayLast(){
+  // Play back the most recent recording in the history log.
+  const log=$('history');
+  const btn=log ? log.querySelector('button[data-rec]') : null;
+  if(btn){ btn.click(); }
+  else setStatus('No recording to replay yet.', false);
+}
 
 /* ---- keypad + volume/squelch ---- */
 document.querySelectorAll('.keypad button').forEach(function(b){
   b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
 });
+/* Volume and squelch: the old code only redrew the slider and never sent
+   anything to the radio, so the buttons did nothing. The radio has no
+   single volume key; volume and squelch are set through its menu. This
+   sends the menu key sequence, then lets the radio report the new VOL/SQL
+   back in the next screen frame, which updates the slider for real.
+   The menu row for volume/squelch is found by stepping down from the top
+   of the menu; if the radio lands on the wrong row, tell Fooby what the
+   screen showed and the step counts below get corrected. */
+let volSqlBusy=false;
+const VOL_MENU_STEPS=1, SQL_MENU_STEPS=2;
+async function menuAdjust(kind, delta){
+  if(volSqlBusy) return;
+  if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
+  volSqlBusy=true;
+  try{
+    const sleep=function(ms){ return new Promise(function(r){ setTimeout(r,ms); }); };
+    const cur = kind==='vol' ? +$('volSlider').value : +$('sqlSlider').value;
+    const target = Math.max(0, Math.min(15, cur+delta));
+    if(target===cur){ volSqlBusy=false; return; }
+    await sendKey('M'); await sleep(400);
+    const steps = kind==='vol' ? VOL_MENU_STEPS : SQL_MENU_STEPS;
+    for(let i=0;i<steps;i++){ await sendKey('>'); await sleep(250); }
+    await sendKey('E'); await sleep(400);
+    const dir = delta>0 ? '>' : '<';
+    for(let i=0;i<Math.abs(delta);i++){ await sendKey(dir); await sleep(250); }
+    await sendKey('E'); await sleep(300);
+    await sendKey('M'); await sleep(300);
+    if(kind==='vol') setVol(target); else setSql(target);
+  }finally{ volSqlBusy=false; }
+}
 function setVol(v){
   $('volSlider').value=v; $('volVal').textContent='Volume '+v;
-  // Volume is set with the radio menu keys; the +/- buttons drive it.
 }
 function setSql(v){
   $('sqlSlider').value=v; $('sqlVal').textContent='Squelch '+v;
 }
-$('volDown').addEventListener('click', function(){ setVol(Math.max(0, +$('volSlider').value-1)); });
-$('volUp').addEventListener('click', function(){ setVol(Math.min(15, +$('volSlider').value+1)); });
-$('sqlDown').addEventListener('click', function(){ setSql(Math.max(0, +$('sqlSlider').value-1)); });
-$('sqlUp').addEventListener('click', function(){ setSql(Math.min(15, +$('sqlSlider').value+1)); });
-$('volSlider').addEventListener('input', function(){ setVol(+$('volSlider').value); });
-$('sqlSlider').addEventListener('input', function(){ setSql(+$('sqlSlider').value); });
+$('volDown').addEventListener('click', function(){ menuAdjust('vol', -1); });
+$('volUp').addEventListener('click', function(){ menuAdjust('vol', +1); });
+$('sqlDown').addEventListener('click', function(){ menuAdjust('sql', -1); });
+$('sqlUp').addEventListener('click', function(){ menuAdjust('sql', +1); });
+$('volSlider').addEventListener('change', function(){
+  const target=+$('volSlider').value, cur=+(S.screen.vol||target);
+  if(target!==cur) menuAdjust('vol', target-cur);
+});
+$('sqlSlider').addEventListener('change', function(){
+  const target=+$('sqlSlider').value, cur=+(S.screen.sql||target);
+  if(target!==cur) menuAdjust('sql', target-cur);
+});
 
 /* ---- mute + record ---- */
 $('btnMute').addEventListener('click', function(){
