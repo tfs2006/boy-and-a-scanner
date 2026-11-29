@@ -167,6 +167,9 @@
      box height and shoved the keypad up and down, flashing the text
      over it. A fixed box never moves, and the text scrolls inside it. */
   #rawScreen{ max-height:220px; overflow-y:auto; }
+  /* Keyboard typing panel: a plain text field, big enough to type in. */
+  #teText{ width:100%; min-height:52px; }
+  .te-status{ font-weight:700; }
   /* Waterfall: dark panel in the template's style, orange trace, green
      history strip. The canvas draws the real decoded audio spectrum. */
   .wf-panel{ border:2px solid var(--border); border-radius:14px; background:#080b0d; padding:10px; margin:12px 0; }
@@ -285,6 +288,29 @@
     <button type="button" data-key="ROT" class="fn" aria-label="Rotary push, volume and squelch">ROT</button>
   </div>
   <p class="note">Number keys, MENU, E, the arrows, SYSTEM, DEPT, CHANNEL, AVOID, REPLAY, ZIP, FUNC, and ROT all go to the radio over Bluetooth. The backlight key is not mapped to a radio key yet, so it tells you that instead of sending a guess. Use the radio's own backlight button for that. The radio's own physical buttons keep working while the remote is connected.</p>
+
+  <h2>Type with your keyboard</h2>
+  <div class="field">
+    <label for="teText">Text to type into the radio</label>
+    <input type="text" id="teText" placeholder="System name or frequency, e.g. St George FD or 155.670" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="teMode">What is this?</label>
+    <select id="teMode">
+      <option value="auto">Auto: name or number</option>
+      <option value="name">Name: letters and symbols</option>
+      <option value="num">Frequency or number: digits only</option>
+    </select>
+  </div>
+  <div class="row">
+    <button id="btnType" type="button" class="primary">Type it on the radio</button>
+    <button id="btnTypeStop" type="button" disabled>Stop</button>
+    <button id="btnTypeSave" type="button">Save (E)</button>
+    <button id="btnTypeBack" type="button">Delete one character (.)</button>
+  </div>
+  <p class="note te-status" id="teStatus" aria-live="polite">Not typing. Put the radio on the Edit Name or Edit Frequency screen first, then type here and press Type it on the radio.</p>
+  <p class="note">How it works: the radio has no letter keys. To name something, it turns its knob to pick each character, and 6 moves to the next one. This panel does that turning for you. Type the name here and it sends the knob turns and the 6 presses over Bluetooth, so you watch it appear on the radio screen. Frequencies and numbers go in with the digit keys directly, the same way the ZIP screen takes digits. For a name, the panel clears the field first, then types the new text. Check the radio screen after typing, then press Save (E) to keep it, or MENU on the keypad to cancel.</p>
+  <p class="note">One thing to know: the order the knob steps through characters is the manual's order, A to Z, then a to z, then 0 to 9, then symbols, then space. Letters and digits are confirmed from the manual and from the radio app's own code. The symbols order is the manual's listing and has not been live tested yet. If a symbol comes out wrong, tell me which one and I will fix the order.</p>
 
   <h2>Playback volume and squelch</h2>
   <div class="volrow">
@@ -603,6 +629,14 @@ function renderScreen(){
 }
 function handleDisplayText(text, seq){
   if(text.indexOf('KEY,OK')>=0) return; // radio ack, not screen text
+  S.lastDisplayText=text;
+  // Hint when the radio looks like it is in text entry: the typing
+  // panel above the keypad is where the name goes.
+  if(/edit name/i.test(text) && !TE.running){
+    const t=$('teStatus');
+    if(t && (t.textContent.indexOf('Not typing')===0 || t.textContent.indexOf('The radio is on Edit Name')===0))
+      t.textContent='The radio is on Edit Name. Type the new name above and press Type it on the radio.';
+  }
   parseScreenText(text);
   renderScreen();
   // Raw text and last-update time, so the user can see exactly what the
@@ -1112,6 +1146,93 @@ async function sendKey(key){
   }
   if(S.speakChan) speak(label);
 }
+
+/* ---- keyboard text entry: type names and frequencies from the PC ----
+   How the radio enters text (Easier to Read SDS100/200 manual, "To Enter
+   a Character", plus the SDS150 DMR-key threads): the radio has NO letter
+   keys. Turn the scroll control (the wheel, '<' and '>' over Bluetooth,
+   release-only, proven in the Nov 29 capture) to pick a character, press
+   6 to move the cursor right, 4 to move it left, '.' to delete the
+   current character ('.' twice deletes all), E to save, MENU to cancel.
+   Name-tag character set (manual): A-Z, a-z, 0-9, then symbols, then
+   space. The A-Z/a-z/0-9 order is confirmed twice: the manual's listing
+   AND the U/AWARE app's own string "ABC...XYZabc...xyz012...789" found
+   in libapp.so. The symbol order follows the manual's listing
+   ([\]^_`{|}~!"#$%&'()*+,-./:;<=>?@) and is NOT live-tested yet.
+   Frequencies and numbers are different: digits and '.' go in directly
+   with the number keys (same as the ZIP screen), no knob turning. */
+const TE_ORDER='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789[\\]^_`{|}~!"#$%&\'()*+,-./:;<=>?@ ';
+const TE_STEP_MS=110;
+const TE={running:false, stop:false, cur:'A', typed:''};
+function teSetStatus(msg){ const el=$('teStatus'); if(el) el.textContent=msg; }
+function teSteps(from, to){
+  const n=TE_ORDER.length, a=TE_ORDER.indexOf(from), b=TE_ORDER.indexOf(to);
+  if(a<0 || b<0) return null;
+  const fwd=(b-a+n)%n, back=(a-b+n)%n;
+  return fwd<=back ? {dir:'>', n:fwd} : {dir:'<', n:back};
+}
+async function teSendWheel(dir, n){
+  for(let i=0;i<n;i++){
+    if(TE.stop) return false;
+    await sendKey(dir);
+    await sleep(TE_STEP_MS);
+  }
+  return true;
+}
+async function teTypeName(text){
+  // Clear the field first ('.' twice deletes all, per the manual), so
+  // the cursor starts at position 1 showing 'A'.
+  await sendKey('.'); await sleep(200);
+  await sendKey('.'); await sleep(200);
+  TE.cur='A'; TE.typed='';
+  for(let i=0;i<text.length;i++){
+    if(TE.stop) return false;
+    const ch=text[i];
+    const st=teSteps(TE.cur, ch);
+    if(!st){ teSetStatus('Cannot type "'+ch+'": it is not in the radio character set. Stopped.'); return false; }
+    teSetStatus('Typing '+TE.typed+ch+' ('+(i+1)+' of '+text.length+')...');
+    if(st.n>0 && !(await teSendWheel(st.dir, st.n))) return false;
+    TE.cur=ch; TE.typed+=ch;
+    if(i<text.length-1){ await sendKey('6'); await sleep(200); TE.cur='A'; }
+  }
+  return true;
+}
+async function teTypeNum(text){
+  // Digits and '.' go straight in with the number keys.
+  TE.typed='';
+  for(let i=0;i<text.length;i++){
+    if(TE.stop) return false;
+    const ch=text[i];
+    teSetStatus('Typing '+TE.typed+ch+' ('+(i+1)+' of '+text.length+')...');
+    await sendKey(ch); await sleep(200);
+    TE.typed+=ch;
+  }
+  return true;
+}
+async function teRun(){
+  if(TE.running) return;
+  const text=$('teText').value;
+  if(!text){ teSetStatus('Type the name or frequency first.'); return; }
+  if(!S.connected && !S.demo){ teSetStatus('Connect to the radio first, or use Demo mode.'); return; }
+  const mode=$('teMode').value;
+  const isNum=/^[0-9.]+$/.test(text);
+  const useNum = mode==='num' || (mode==='auto' && isNum);
+  TE.running=true; TE.stop=false;
+  $('btnType').disabled=true; $('btnTypeStop').disabled=false;
+  try{
+    const ok = useNum ? await teTypeNum(text) : await teTypeName(text);
+    if(TE.stop) teSetStatus('Stopped. The radio shows what was typed so far.');
+    else if(ok) teSetStatus('Done typing "'+text+'". Check the radio screen, then press Save (E) to keep it, or MENU on the keypad to cancel.');
+  }finally{
+    TE.running=false;
+    $('btnType').disabled=false; $('btnTypeStop').disabled=true;
+  }
+}
+$('btnType').addEventListener('click', teRun);
+$('teText').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); teRun(); } });
+$('btnTypeStop').addEventListener('click', function(){ TE.stop=true; });
+$('btnTypeSave').addEventListener('click', function(){ sendKey('E'); });
+$('btnTypeBack').addEventListener('click', function(){ sendKey('.'); TE.cur='A'; });
 
 /* ---- keypad + volume/squelch ---- */
 document.querySelectorAll('.keypad button').forEach(function(b){
