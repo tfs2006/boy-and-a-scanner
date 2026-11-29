@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDS150 Community Remote</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   /* Modern scanner-radio look. Default is the dark "radio" theme, like the
      SDS150 itself: a charcoal device face, a bright LCD screen, chunky
@@ -120,6 +122,9 @@
   .mirror{
     border:2px solid var(--border); border-radius:14px;
     background:var(--lcd-bg); color:var(--lcd-fg);
+    /* faint scanlines, like the template's LCD look: a repeating
+       background pattern, so it never moves when the text changes */
+    background-image:repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
     box-shadow:inset 0 0 24px var(--lcd-glow), inset 0 2px 8px rgba(0,0,0,.6);
     padding:14px; margin:12px 0; overflow-x:auto; white-space:pre-wrap;
     overflow-wrap:break-word;
@@ -157,6 +162,20 @@
     background:var(--surface2); }
   .keypad button.fn{ height:56px; font-size:calc(var(--btn) - 4px); border-radius:10px; }
   .keypad .wide{ grid-column:span 3; }
+  /* Raw screen text: fixed-height scrollable box. The old version had no
+     height cap, so every screen update (about 5 a second) changed the
+     box height and shoved the keypad up and down, flashing the text
+     over it. A fixed box never moves, and the text scrolls inside it. */
+  #rawScreen{ max-height:220px; overflow-y:auto; }
+  /* Waterfall: dark panel in the template's style, orange trace, green
+     history strip. The canvas draws the real decoded audio spectrum. */
+  .wf-panel{ border:2px solid var(--border); border-radius:14px; background:#080b0d; padding:10px; margin:12px 0; }
+  .wf-panel canvas{ display:block; width:100%; height:200px; }
+  .wf-meta{ display:flex; justify-content:space-between; gap:12px; font-size:calc(var(--base) - 3px); color:var(--muted); margin-top:6px; }
+  .wf-meta .live{ color:var(--ok); font-weight:700; }
+  /* Site map: Leaflet map in a bordered panel matching the rest. */
+  #siteMap{ height:280px; border:2px solid var(--border); border-radius:14px; overflow:hidden; margin:12px 0; background:#0a0d10; }
+  #siteMap .leaflet-container{ font-size:14px; }
   .volrow{ display:flex; gap:12px; align-items:center; margin:10px 0; flex-wrap:wrap; }
   .volrow input[type="range"]{ flex:1; min-width:160px; height:48px; accent-color:var(--accent); }
   .volrow .vbtn{ width:64px; height:64px; font-size:28px; }
@@ -232,7 +251,7 @@
   <h2>Radio screen</h2>
   <div class="mirror" id="mirror" aria-label="Radio display mirror" tabindex="0">Radio screen will appear here.</div>
   <p class="note" id="lastUpdate">No screen data yet.</p>
-  <details>
+  <details id="rawDetails">
     <summary>Show raw screen text</summary>
     <p class="note">The exact text the radio sent, before the app tidies it into the screen above. Useful to check what the radio really says when something looks wrong.</p>
     <pre id="rawScreen" style="white-space:pre-wrap; word-break:break-word; font-size:calc(var(--base) - 3px); margin:8px 0 0;">No screen data yet.</pre>
@@ -283,6 +302,13 @@
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
   <p class="note">The volume buttons and slider change the radio's volume through its ROT key: the app opens the volume popup and turns the wheel until the radio reports the new level. The slider also sets how loud the scanner audio plays on this device, so the audio follows at once. The squelch buttons and slider change the radio's squelch the same way, through FUNCTION then ROT. The radio's own knobs still work too.</p>
+
+  <h2>Signal waterfall</h2>
+  <div class="wf-panel">
+    <canvas id="wfCanvas" width="640" height="200" aria-label="Live audio spectrum and waterfall"></canvas>
+    <div class="wf-meta"><span id="wfState">Monitoring</span><span id="wfFreq"></span></div>
+  </div>
+  <p class="note">A live picture of the audio coming from the radio, drawn from the sound itself. The top trace is the audio spectrum right now, and the scrolling strip below is its history. When the radio is quiet, the picture goes quiet too. This is the voice audio only, not a radio-frequency scan.</p>
   </div>
   <div class="side">
   <h2>What is being said</h2>
@@ -331,6 +357,10 @@
   </div>
   <p class="note" id="listNote">The helper sends the same key presses you would press by hand (Menu, Select Lists to Monitor, toggle, back out), one step at a time, and shows each step on screen.</p>
 
+  <h2>Where the signal is coming from</h2>
+  <div id="siteMap" aria-label="Map of the transmitting site"></div>
+  <p class="note" id="mapNote">Enter your ZIP code above to place the map on your area. When a transmission comes in, the app looks up the site in the FCC records and marks it here.</p>
+
   <details>
   <summary>About this remote</summary>
   <p>Free community remote. No account, no paywall, captions are free. It works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth. Firmware updates are not done over Bluetooth; the app can check for a newer firmware version and point you to the USB update. The SDS100 has no Bluetooth, so it cannot be controlled live; it can only be programmed. The SDS200 is a separate network path and is not in this version.</p>
@@ -363,6 +393,8 @@ const S = {
   captionsOn:true, speakCap:false, speakChan:true,
   volSynced:false,
   vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
+  analyser:null, wfRunning:false, lastPcmMs:0, lastRawMs:0,
+  zipLoc:null, fccCache:{}, mappedSiteKey:'', siteMap:null, siteMarkers:[],
   whisperWorker:null, whisperReady:false, whisperBusy:false,
   currentSystem:'', currentTG:'', currentFreq:'',
   history:[], fontScale:1,
@@ -574,8 +606,14 @@ function handleDisplayText(text, seq){
   parseScreenText(text);
   renderScreen();
   // Raw text and last-update time, so the user can see exactly what the
-  // radio sent and that the link is still live.
-  const raw=$('rawScreen'); if(raw) raw.textContent=text;
+  // radio sent and that the link is still live. The raw box is a fixed
+  // height scrollable panel (see the #rawScreen style), and it only
+  // updates while the panel is open and at most once a second. The old
+  // code rewrote the text on every screen frame, about 5 times a
+  // second, with no height cap, so the box kept changing height and
+  // shoved the keypad up and down, flashing the text over it.
+  const rd=$('rawDetails'), raw=$('rawScreen');
+  if(raw && rd && rd.open && Date.now()-(S.lastRawMs||0)>=1000){ raw.textContent=text; S.lastRawMs=Date.now(); }
   const lu=$('lastUpdate');
   if(lu) lu.textContent='Last screen update: '+new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'});
   // pull VOL/SQL and RSSI out of the text for the banner
@@ -627,6 +665,7 @@ function handleChannelInfo(text, type){
   $('chanSystem').textContent=S.currentSystem||'No channel yet';
   $('chanDetail').textContent=(S.currentTG?('Talkgroup '+S.currentTG):'') + (S.currentFreq?('  •  '+S.currentFreq):'');
   if(system) speakChannel();
+  updateSiteMap(); // a new transmission may mean a new site to plot
 }
 
 /* ---- audio: Opus decode, playback, VAD, recording ---- */
@@ -639,6 +678,19 @@ function ensureAudio(){
       S.playGain.gain.value=playVolToGain(+$('volSlider').value);
       S.playGain.connect(S.audioCtx.destination);
     }catch(e){ S.playGain=null; }
+  }
+  // Waterfall tap: an analyser between the gain node and the speakers,
+  // so the spectrum draws from the real audio the radio is sending.
+  // Everything played through the gain (live audio and log playback)
+  // passes through it. Muted means no audio is sent, so it stays quiet.
+  if(S.audioCtx && !S.analyser){
+    try{
+      S.analyser=S.audioCtx.createAnalyser();
+      S.analyser.fftSize=2048;
+      S.analyser.smoothingTimeConstant=0.5;
+      if(S.playGain){ try{ S.playGain.disconnect(); }catch(e){} S.playGain.connect(S.analyser); }
+      S.analyser.connect(S.audioCtx.destination);
+    }catch(e){ S.analyser=null; }
   }
   if(!S.opusDecoder && ('AudioDecoder' in window)){
     try{
@@ -687,6 +739,7 @@ function audioDataToFloat32(ad){
 function onDecodedAudio(ad){
   const pcm=audioDataToFloat32(ad);
   ad.close();
+  S.lastPcmMs=performance.now(); // any decoded audio counts as incoming
   const now=performance.now();
   // record (app-local) if recording
   if(S.recording){ S.recChunks.push(pcm.slice(0)); }
@@ -1280,6 +1333,11 @@ $('btnZip').addEventListener('click', async function(){
     const loc=data1.result||data1;
     const state=loc.state, county=loc.county;
     if(!state || !county){ box.innerHTML='<p>Could not find that ZIP code. Check the number and try again.</p>'; return; }
+    // Keep the location for the site map: it centers the map here and
+    // supplies the state and county for the FCC site lookup.
+    S.zipLoc={city:loc.city||'', state:state, county:county,
+      lat:parseFloat(loc.lat)||null, lon:parseFloat(loc.lon)||null};
+    updateSiteMap();
     box.innerHTML='<p>Found '+esc(loc.city||'')+', '+esc(county)+' County, '+esc(state)+'. Loading frequencies...</p>';
     // Step 2: the search action returns the raw frequency rows for the county.
     const res2=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
@@ -1342,6 +1400,10 @@ function startDemo(){
   }
   SIM=data; demoIdx={a:0,d:0,c:0}; demoStart=performance.now();
   S.volSynced=false;
+  // The demo capture was recorded in St. George, UT, so the site map can
+  // show it working. A real ZIP lookup later replaces this.
+  if(!S.zipLoc) S.zipLoc={city:'St. George', state:'UT', county:'Washington', lat:37.0965, lon:-113.5684, demo:true};
+  updateSiteMap();
   // show the first display frame right away
   if(SIM.display && SIM.display.length) handleDisplayText(SIM.display[0].text, 0);
   if(SIM.chan && SIM.chan.length) handleChannelInfo(SIM.chan[0].text, 0xa2);
@@ -1367,8 +1429,206 @@ function startDemo(){
 }
 function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } flushCaptionChunk(); }
 
+/* ---- waterfall: live spectrum of the real decoded audio ----
+   The template's spectrum is a fake animation (random peaks). This one
+   reads the analyser tapped into the playback chain, so it shows the
+   voice audio the radio is actually sending. No audio means a flat,
+   quiet picture. The top is the spectrum right now; the strip below
+   is its scrolling history. The x axis is audio frequency (0-8 kHz),
+   not radio frequency. */
+const WF_BINS=116;
+function startWaterfall(){
+  if(S.wfRunning) return;
+  const cv=$('wfCanvas'); if(!cv || !cv.getContext) return;
+  S.wfRunning=true;
+  const ctx=cv.getContext('2d');
+  const hist=document.createElement('canvas');
+  const hctx=hist.getContext('2d');
+  let W=640, H=200, specH=116, wfTop=124;
+  function size(){
+    const r=cv.getBoundingClientRect();
+    const dpr=Math.min(2, window.devicePixelRatio||1);
+    W=Math.max(200, Math.round(r.width)||640); H=200;
+    specH=Math.round(H*0.58); wfTop=specH+8;
+    cv.width=W*dpr; cv.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    hist.width=W; hist.height=Math.max(12, H-wfTop);
+    hctx.clearRect(0,0,hist.width,hist.height);
+  }
+  size();
+  let lastDraw=0;
+  function draw(ts){
+    requestAnimationFrame(draw);
+    if(ts-lastDraw<55) return;
+    lastDraw=ts;
+    const rw=Math.round(cv.getBoundingClientRect().width)||640;
+    if(rw!==W) size();
+    const live=performance.now()-S.lastPcmMs<1200;
+    // sample the analyser across the voice band (0-8 kHz, bins 0-341
+    // at 48 kHz sample rate, 2048 fft). No analyser or no recent
+    // audio means all zeros, a flat quiet line.
+    const vals=new Array(WF_BINS).fill(0);
+    if(S.analyser && live){
+      try{
+        const arr=new Uint8Array(S.analyser.frequencyBinCount);
+        S.analyser.getByteFrequencyData(arr);
+        for(let i=0;i<WF_BINS;i++){
+          const bin=Math.round(i/(WF_BINS-1)*341);
+          vals[i]=arr[bin]/255;
+        }
+      }catch(e){}
+    }
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+    for(let i=1;i<5;i++){ const y=specH/5*i; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    for(let i=1;i<8;i++){ const x=W/8*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,specH); ctx.stroke(); }
+    const pts=vals.map(function(v,i){ return {x:i/(WF_BINS-1)*W, y:specH-Math.max(0.02,v)*(specH-10)}; });
+    const fill=ctx.createLinearGradient(0,0,0,specH);
+    fill.addColorStop(0,'rgba(255,145,60,0.38)'); fill.addColorStop(0.6,'rgba(255,111,45,0.1)'); fill.addColorStop(1,'rgba(255,111,45,0)');
+    ctx.beginPath(); ctx.moveTo(0,specH);
+    pts.forEach(function(p){ ctx.lineTo(p.x,p.y); });
+    ctx.lineTo(W,specH); ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+    ctx.beginPath();
+    pts.forEach(function(p,i){ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+    ctx.strokeStyle='rgba(255,176,107,0.95)'; ctx.lineWidth=1.4;
+    ctx.shadowColor='rgba(255,111,45,0.6)'; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+    // tuned marker: current channel frequency as a label, not an axis
+    const mx=W/2;
+    ctx.setLineDash([3,3]); ctx.strokeStyle='rgba(150,242,204,0.5)';
+    ctx.beginPath(); ctx.moveTo(mx,4); ctx.lineTo(mx,specH); ctx.stroke(); ctx.setLineDash([]);
+    // waterfall: shift history down, draw the new row
+    const rowH=2, wh=hist.height;
+    hctx.globalCompositeOperation='copy';
+    hctx.drawImage(hist,0,0,W,Math.max(1,wh-rowH),0,rowH,W,Math.max(1,wh-rowH));
+    hctx.globalCompositeOperation='source-over';
+    hctx.clearRect(0,0,W,rowH);
+    vals.forEach(function(v,i){
+      const x=i/(WF_BINS-1)*W;
+      const s=Math.max(0,v-0.14);
+      const hue=22+Math.min(120,s*140);
+      const a=Math.min(0.95,0.12+s*1.3);
+      hctx.fillStyle='hsla('+hue+',92%,'+(28+s*40)+'%,'+a+')';
+      hctx.fillRect(x,0,W/WF_BINS+1,rowH);
+    });
+    ctx.drawImage(hist,0,wfTop,W,H-wfTop);
+    ctx.fillStyle='rgba(0,0,0,0.28)';
+    ctx.fillRect(0,wfTop,W,H-wfTop);
+    ctx.drawImage(hist,0,wfTop,W,H-wfTop);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(0,wfTop-2); ctx.lineTo(W,wfTop-2); ctx.stroke();
+    // labels: audio-frequency axis, honest about what this is
+    ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='11px monospace';
+    ctx.fillText('0',4,H-4); ctx.fillText('4 kHz',W/2-14,H-4); ctx.fillText('8 kHz',W-34,H-4);
+    const st=$('wfState'), fr=$('wfFreq');
+    if(st){
+      st.textContent=live?'Receiving audio':'Monitoring';
+      st.className=live?'live':'';
+    }
+    if(fr) fr.textContent=S.currentFreq?('Tuned '+S.currentFreq):'';
+  }
+  requestAnimationFrame(draw);
+}
+
+/* ---- site map: real FCC tower locations, never invented ----
+   The template's map is fake (hardcoded pixel sites, fake GPS lock,
+   fake Denver coordinates). This one plots only what the FCC records
+   say. It needs the user's ZIP (state, county, and your position).
+   When a transmission arrives it looks up the county's FCC sites and
+   matches the current frequency first, then the site name. No match
+   or no coordinates means the note says so plainly. */
+function haversineMi(lat1,lon1,lat2,lon2){
+  const r=3958.8, dLa=(lat2-lat1)*Math.PI/180, dLo=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
+  return 2*r*Math.asin(Math.sqrt(a));
+}
+function initSiteMap(){
+  if(typeof L==='undefined') return false;
+  try{
+    S.siteMap=L.map('siteMap').setView([39.5,-98.35],4);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,
+      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(S.siteMap);
+    return true;
+  }catch(e){ S.siteMap=null; return false; }
+}
+function updateSiteMap(){
+  const note=$('mapNote'); if(!note) return;
+  if(typeof L==='undefined'){ note.textContent='Map did not load. Check your connection and reload the page.'; return; }
+  if(!S.siteMap && !initSiteMap()){ note.textContent='Map did not load. Check your connection and reload the page.'; return; }
+  const zl=S.zipLoc;
+  if(!zl || zl.lat==null || zl.lon==null){
+    S.siteMap.setView([39.5,-98.35],4);
+    note.textContent='Enter your ZIP code in the ScanPilot section below to place the map on your area. When a transmission comes in, the app looks up the site in the FCC records and marks it here.';
+    return;
+  }
+  S.siteMarkers.forEach(function(m){ S.siteMap.removeLayer(m); });
+  S.siteMarkers=[];
+  const you=L.marker([zl.lat,zl.lon]).addTo(S.siteMap)
+    .bindPopup(esc('You: '+(zl.city||'')+' '+(zl.state||'')));
+  S.siteMarkers.push(you);
+  const site=(S.screen&&S.screen.site)||'';
+  const freq=(S.currentFreq||'').replace(/\s*MHz/i,'');
+  const demoTag=zl.demo?' (Demo location: St. George, UT, where this capture was recorded.)':'';
+  if(!site && !freq){
+    S.siteMap.setView([zl.lat,zl.lon],10);
+    note.textContent='Map centered on '+(zl.city||'your area')+'. Waiting for a transmission to place the site.'+demoTag;
+    return;
+  }
+  const key=site+'|'+freq+'|'+(S.currentSystem||'');
+  if(key!==S.mappedSiteKey){
+    S.mappedSiteKey=key;
+    lookupSite(zl, site, freq);
+  }
+}
+async function lookupSite(zl, site, freq){
+  const note=$('mapNote');
+  const ck=zl.state+'|'+zl.county;
+  let data=S.fccCache[ck];
+  if(!data){
+    try{
+      const res=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'fcc', state:zl.state, county:zl.county})});
+      const d=await res.json();
+      data=(d.result||d);
+      S.fccCache[ck]=data;
+    }catch(e){ data=null; }
+  }
+  if(!data || !data.available || !Array.isArray(data.sites)){
+    note.textContent='Site location unknown for '+(site||'this site')+'. No FCC site records for '+zl.county+' County, '+zl.state+'.';
+    return;
+  }
+  const fnum=parseFloat(freq);
+  let match=null;
+  if(!isNaN(fnum)){
+    match=data.sites.find(function(s){
+      return Array.isArray(s.freqs) && s.freqs.some(function(f){ return Math.abs(parseFloat(f)-fnum)<0.001; });
+    });
+  }
+  if(!match && site){
+    const sn=site.toLowerCase();
+    match=data.sites.find(function(s){
+      const hay=((s.entity||'')+' '+(s.city||'')).toLowerCase();
+      return hay.indexOf(sn)>=0 || (s.city && sn.indexOf(s.city.toLowerCase())>=0);
+    });
+  }
+  if(!match || match.lat==null || match.lon==null){
+    note.textContent='Site location unknown for '+(site||'this site')+'. The FCC records for '+zl.county+' County have no coordinates for it.';
+    return;
+  }
+  const m=L.marker([match.lat,match.lon]).addTo(S.siteMap)
+    .bindPopup(esc((match.entity||site)+' — '+(match.city||'')));
+  S.siteMarkers.push(m);
+  const line=L.polyline([[zl.lat,zl.lon],[match.lat,match.lon]],{color:'#ffb000',weight:2,dashArray:'4 4'}).addTo(S.siteMap);
+  S.siteMarkers.push(line);
+  try{ S.siteMap.fitBounds([[zl.lat,zl.lon],[match.lat,match.lon]],{padding:[30,30]}); }catch(e){}
+  const dist=haversineMi(zl.lat,zl.lon,match.lat,match.lon);
+  note.textContent='Site: '+(match.entity||site)+' near '+(match.city||'')+' — about '+dist.toFixed(1)+' miles from you. Coordinates from FCC license records.';
+}
+
 /* init */
 renderHistory();
+startWaterfall();
+updateSiteMap();
 
 
 
