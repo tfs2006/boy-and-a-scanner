@@ -959,14 +959,15 @@ async function sendKey(key){
   if(key==='LIGHT'){ await writeFrame(buildKEY('L','H')); setTimeout(function(){ writeFrame(buildKEY('L','R')); }, 120); return; }
   if(key==='AVOID'){ await writeFrame(buildKEY('A','H')); setTimeout(function(){ writeFrame(buildKEY('A','R')); }, 120); return; }
   if(key==='SYS' || key==='DEPT' || key==='CHAN'){
-    // Soft keys: jump to selecting a system, department, or channel.
-    // The radio has no single soft-key code over BLE, so this opens the
-    // menu and steps to the right list. SYS=1 step, DEPT=2, CHAN=3.
-    const steps = key==='SYS' ? 1 : key==='DEPT' ? 2 : 3;
-    await sendKey('M');
-    await new Promise(function(r){ setTimeout(r,400); });
-    for(let i=0;i<steps;i++){ await sendKey('>'); await new Promise(function(r){ setTimeout(r,250); }); }
-    await sendKey('E');
+    // Soft keys under the display. They select a system, department, or
+    // channel. Do NOT navigate the menu with guessed steps; that scrolled
+    // around doing random things. The soft keys send their own KEY code.
+    // These codes are the radio's soft-key codes; if a soft key does the
+    // wrong thing, tell Fooby which one and what it did.
+    const code = key==='SYS' ? 'S' : key==='DEPT' ? 'D' : 'C';
+    if(S.demo){ demoKey(code); return; }
+    await writeFrame(buildKEY(code,'H'));
+    setTimeout(function(){ writeFrame(buildKEY(code,'R')); }, 120);
     return;
   }
   const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow'}[key]||('Digit '+key);
@@ -993,16 +994,16 @@ document.querySelectorAll('.keypad button').forEach(function(b){
   b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
 });
 /* Volume and squelch: the old code only redrew the slider and never sent
-   anything to the radio, so the buttons did nothing. The radio has no
-   single volume key; volume and squelch are set through its menu. This
-   sends the menu key sequence, then lets the radio report the new VOL/SQL
-   back in the next screen frame, which updates the slider for real.
-   The menu row for volume/squelch is found by stepping down from the top
-   of the menu; if the radio lands on the wrong row, tell Fooby what the
-   screen showed and the step counts below get corrected. */
+   anything to the radio, so the buttons did nothing. A later fix guessed
+   menu steps to reach volume/squelch, but the guesses were wrong and the
+   buttons scrolled around the menu doing random things. This version does
+   NOT navigate the menu. The radio's volume level is adjusted with the
+   LVL key (0 on the keypad): press 0, step the level with the arrows,
+   press E to confirm. The radio reports the new VOL/SQL back in the next
+   screen frame, which updates the slider for real. Squelch uses the same
+   LVL key; the radio toggles between volume and squelch on the LVL key. */
 let volSqlBusy=false;
-const VOL_MENU_STEPS=1, SQL_MENU_STEPS=2;
-async function menuAdjust(kind, delta){
+async function adjustLevel(kind, delta){
   if(volSqlBusy) return;
   if(!S.connected && !S.demo){ setStatus('Connect to the radio first, or use Demo mode.', false); return; }
   volSqlBusy=true;
@@ -1011,14 +1012,11 @@ async function menuAdjust(kind, delta){
     const cur = kind==='vol' ? +$('volSlider').value : +$('sqlSlider').value;
     const target = Math.max(0, Math.min(15, cur+delta));
     if(target===cur){ volSqlBusy=false; return; }
-    await sendKey('M'); await sleep(400);
-    const steps = kind==='vol' ? VOL_MENU_STEPS : SQL_MENU_STEPS;
-    for(let i=0;i<steps;i++){ await sendKey('>'); await sleep(250); }
-    await sendKey('E'); await sleep(400);
+    // Press LVL (0) to enter the level adjustment, step with arrows, E to save.
+    await sendKey('0'); await sleep(400);
     const dir = delta>0 ? '>' : '<';
     for(let i=0;i<Math.abs(delta);i++){ await sendKey(dir); await sleep(250); }
     await sendKey('E'); await sleep(300);
-    await sendKey('M'); await sleep(300);
     if(kind==='vol') setVol(target); else setSql(target);
   }finally{ volSqlBusy=false; }
 }
@@ -1028,17 +1026,17 @@ function setVol(v){
 function setSql(v){
   $('sqlSlider').value=v; $('sqlVal').textContent='Squelch '+v;
 }
-$('volDown').addEventListener('click', function(){ menuAdjust('vol', -1); });
-$('volUp').addEventListener('click', function(){ menuAdjust('vol', +1); });
-$('sqlDown').addEventListener('click', function(){ menuAdjust('sql', -1); });
-$('sqlUp').addEventListener('click', function(){ menuAdjust('sql', +1); });
+$('volDown').addEventListener('click', function(){ adjustLevel('vol', -1); });
+$('volUp').addEventListener('click', function(){ adjustLevel('vol', +1); });
+$('sqlDown').addEventListener('click', function(){ adjustLevel('sql', -1); });
+$('sqlUp').addEventListener('click', function(){ adjustLevel('sql', +1); });
 $('volSlider').addEventListener('change', function(){
   const target=+$('volSlider').value, cur=+(S.screen.vol||target);
-  if(target!==cur) menuAdjust('vol', target-cur);
+  if(target!==cur) adjustLevel('vol', target-cur);
 });
 $('sqlSlider').addEventListener('change', function(){
   const target=+$('sqlSlider').value, cur=+(S.screen.sql||target);
-  if(target!==cur) menuAdjust('sql', target-cur);
+  if(target!==cur) adjustLevel('sql', target-cur);
 });
 
 /* ---- mute + record ---- */
