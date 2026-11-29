@@ -167,6 +167,20 @@
      box height and shoved the keypad up and down, flashing the text
      over it. A fixed box never moves, and the text scrolls inside it. */
   #rawScreen{ max-height:220px; overflow-y:auto; }
+  /* LCD mirror: a faithful replica of the radio's own screen. Each GST
+     text field is one line, in the order the radio sends it, set in the
+     same monospace grid as the radio's character display. The selected
+     menu item renders inverted, like the radio's highlight; the row of
+     asterisks the radio sends under the selected item is drawn as a
+     solid bar; a VOLUME LEVEL or SQUELCH LEVEL popup renders inverted
+     too, like the overlay on the radio. Lines never wrap: the radio
+     screen is a fixed grid, so a long line scrolls instead. */
+  .lcd{ font-size:calc(var(--mirror) - 2px); line-height:1.45; }
+  .lcd .lcd-line{ white-space:pre; display:block; }
+  .lcd .lcd-sel{ background:var(--lcd-fg); color:var(--lcd-bg); text-shadow:none; }
+  .lcd .lcd-bar{ height:0.85em; background:var(--lcd-fg); opacity:.85; margin:2px 0; box-shadow:0 0 8px var(--lcd-glow); }
+  .lcd .lcd-pop{ background:var(--lcd-fg); color:var(--lcd-bg); text-shadow:none; }
+  .lcd .lcd-foot{ opacity:.85; }
   /* Keyboard typing panel: a plain text field, big enough to type in. */
   #teText{ width:100%; min-height:52px; }
   .te-status{ font-weight:700; }
@@ -252,7 +266,10 @@
   <div class="layout">
   <div class="main">
   <h2>Radio screen</h2>
-  <div class="mirror" id="mirror" aria-label="Radio display mirror" tabindex="0">Radio screen will appear here.</div>
+  <div class="mirror lcd" id="lcdMirror" aria-label="Radio display, live mirror" tabindex="0">Radio screen will appear here.</div>
+  <p class="note" id="lcdNote">A live mirror of the radio's own screen. When you open a menu on the radio, the menu shows here too, so you can navigate without looking at the radio. The selected menu item is highlighted, just like on the radio.</p>
+  <h3>Channel summary</h3>
+  <div class="mirror" id="mirror" aria-label="Radio display summary" tabindex="0">Radio screen will appear here.</div>
   <p class="note" id="lastUpdate">No screen data yet.</p>
   <details id="rawDetails">
     <summary>Show raw screen text</summary>
@@ -420,6 +437,7 @@ const S = {
   volSynced:false,
   vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
   analyser:null, wfRunning:false, lastPcmMs:0, lastRawMs:0,
+  lcdSoftKey:'', lastLcdText:'', demoMenu:null, demoHoldUntil:0, demoFuncUntil:0,
   zipLoc:null, fccCache:{}, mappedSiteKey:'', siteMap:null, siteMarkers:[],
   whisperWorker:null, whisperReady:false, whisperBusy:false,
   currentSystem:'', currentTG:'', currentFreq:'',
@@ -535,6 +553,10 @@ function pick(re, text){
   return m ? m[1].trim() : '';
 }
 function parseScreenText(text){
+  // Menu screens carry no channel data, and the lists menu even contains
+  // the words 'Trunking Discovery', so never let a menu screen overwrite
+  // the structured channel values. The LCD mirror shows menus instead.
+  if(isMenuText(text)) return;
   const sc=S.screen;
   const dt=pick(/([A-Z][a-z]{2}\s*\d{1,2}\s+\d{1,2}:\d{2})/, text);
   if(dt) sc.datetime=dt;
@@ -627,6 +649,98 @@ function renderScreen(){
   if(bot.length) h+='<div class="scr-bottom"><span>'+esc(bot.join('   •   '))+'</span></div>';
   m.innerHTML=h;
 }
+/* ---- LCD mirror: a faithful replica of the radio's own screen ----
+   The GST text is the radio's display as comma-separated fields, in the
+   order they appear on the screen. The structured screen above tidies
+   those fields into system/site/frequency; this mirror shows them as the
+   radio shows them, so menus, lists, and popups are visible here and
+   David never has to look at the physical radio to navigate.
+   Screen families, all verified in the live captures:
+   - scanning: status bits start with 0 (e.g. 00001010100000000), fields
+     are 30 chars wide. A VOLUME LEVEL or SQUELCH LEVEL popup arrives as
+     an extra field at the end.
+   - menu: status bits are all 1s (1111111111), fields are 24 chars wide:
+     title, underline, items, and a row of asterisks directly under the
+     selected item. Confirmed in the Nov 28 capture (main menu, Set Scan
+     Selection, Select Lists to Monitor, including the Trunking Discovery
+     :Off to :On toggle) and the Nov 29 capture (Quick Key Navigation,
+     where the typed digits and a moving cursor show).
+   The trailing numeric fields (1,0,4,...,0) are key state, not display
+   text, so they are dropped. Nothing here is invented: every line comes
+   straight from the GST text the radio sent. */
+function lcdFields(text){
+  const f=text.split(',');
+  // Drop the trailing numeric run: single-digit fields where every
+  // non-empty field after is also a single digit (key state, not text).
+  let end=f.length;
+  for(let i=2;i<f.length;i++){
+    if(/^\d$/.test(f[i])){
+      let allNum=true;
+      for(let j=i;j<f.length;j++){ if(f[j]!=='' && !/^\d$/.test(f[j])){ allNum=false; break; } }
+      if(allNum){ end=i; break; }
+    }
+  }
+  return f.slice(0,end);
+}
+function isMenuText(text){
+  const f=text.split(',');
+  return f.length>2 && /^1+$/.test(f[1]||'');
+}
+function renderLCDMirror(text){
+  const m=$('lcdMirror'); if(!m) return;
+  // Full screens only: they start with GST, or ST, followed by the
+  // status-bits field (10 or more digits). Short line updates (the
+  // soft-key row, KEY,OK, audio markers) never have that shape, so they
+  // never replace the mirror. The shortest real screen is the All Lists
+  // confirmation at 98 chars, so a length cutoff would wrongly drop it.
+  if(!/^(GST|ST),\d{10,},/.test(text)) return;
+  S.lastLcdText=text;
+  const fields=lcdFields(text);
+  const body=fields.slice(2).filter(function(f){ return f.length>0; });
+  let h='';
+  if(isMenuText(text)){
+    // Menu: title, underline, then items. The asterisk bar sits directly
+    // under the selected item, so that item renders inverted and the bar
+    // renders as a solid bar. Anything else (Quick Key digits, the
+    // cursor star, the F1/S-/D- rows, confirmation lines) renders as-is.
+    for(let i=0;i<body.length;i++){
+      const line=body[i];
+      if(/^\*+$/.test(line)){
+        h+='<div class="lcd-bar" aria-hidden="true"></div>';
+        continue;
+      }
+      const next=body[i+1];
+      if(next && /^\*+$/.test(next)){
+        h+='<div class="lcd-line lcd-sel">'+esc(line.replace(/\s+$/,''))+'</div>';
+      }else{
+        h+='<div class="lcd-line">'+esc(line.replace(/\s+$/,''))+'</div>';
+      }
+    }
+  }else{
+    // Scanning: fields in radio order. A VOLUME LEVEL or SQUELCH LEVEL
+    // popup field renders inverted, like the overlay on the radio.
+    for(const line of body){
+      const t=line.replace(/\s+$/,'');
+      if(/VOLUME LEVEL|SQUELCH LEVEL/.test(t)){
+        h+='<div class="lcd-line lcd-pop">'+esc(t)+'</div>';
+      }else{
+        h+='<div class="lcd-line">'+esc(t)+'</div>';
+      }
+    }
+  }
+  // Soft-key footer, from the radio's own line updates (the full snapshot
+  // is capped at 474 bytes, so the bottom SYSTEM/DEPT/CHANNEL row arrives
+  // separately). The snapshot tail often ends mid-word (SYSTE), and the
+  // line update starts with the rest (M), so join them when they fit.
+  if(S.lcdSoftKey){
+    const parts=S.lcdSoftKey.split(',');
+    let label=(parts[0]||'').replace(/\s+$/,'');
+    const tail=(body.length?body[body.length-1]:'');
+    if(/SYSTE\s*$/.test(tail) && /^M\s/.test(label)) label='SYSTEM'+label.slice(1);
+    if(label) h+='<div class="lcd-line lcd-foot">'+esc(label)+'</div>';
+  }
+  m.innerHTML=h||'<div class="lcd-line">No screen data yet.</div>';
+}
 function handleDisplayText(text, seq){
   if(text.indexOf('KEY,OK')>=0) return; // radio ack, not screen text
   S.lastDisplayText=text;
@@ -639,6 +753,14 @@ function handleDisplayText(text, seq){
   }
   parseScreenText(text);
   renderScreen();
+  renderLCDMirror(text);
+  // Soft-key labels arrive as a short line update (the full snapshot is
+  // capped, so the bottom SYSTEM/DEPT/CHANNEL row comes separately).
+  // Keep it as the LCD mirror's footer row.
+  if(!/^(GST|ST),/.test(text) && /DEPT\s+CHANNEL/.test(text) && text.length<200){
+    S.lcdSoftKey=text;
+    if(S.lastLcdText) renderLCDMirror(S.lastLcdText);
+  }
   // Raw text and last-update time, so the user can see exactly what the
   // radio sent and that the link is still live. The raw box is a fixed
   // height scrollable panel (see the #rawScreen style), and it only
@@ -1281,9 +1403,12 @@ async function driveLevel(kind, target){
   const isVol = kind==='vol';
   const cur = function(){ return parseInt(isVol?S.screen.vol:S.screen.sql, 10); };
   if(S.demo){
-    // Simulate the radio responding: step the level straight to the target.
+    // Simulate the radio responding: step the level straight to the target
+    // and show the popup the radio would show (ROT for volume, FUNCTION
+    // then ROT for squelch). No popup while a menu is open.
     if(isVol){ S.screen.vol=String(target); setVol(target); }
     else { S.screen.sql=String(target); setSql(target); }
+    if(!S.demoMenu) demoShowPopup(kind, target);
     setStatus('Demo: '+(isVol?'volume':'squelch')+' set to '+target+'.', true);
     return;
   }
@@ -1505,12 +1630,166 @@ $('btnListOff').addEventListener('click', function(){ listMacro(false); });
 /* ---- simulator: replays the real captured data ---- */
 let demoTimer=null, demoStart=0, demoIdx={a:0,d:0,c:0};
 let SIM=null;
+/* Demo menus: real menu screens from David's own radio (Nov 28 capture),
+   used so Demo mode can show menu navigation without a radio. The
+   highlight bar moves and the Trunking Discovery toggle flips exactly as
+   the captured screens show; nothing here is invented. The Quick Key
+   screen is built from the Nov 29 capture format (typed digits plus a
+   cursor that moves right as digits are typed, stopping at position 7).
+   Menu screens are ascii()-filtered exactly as the live path sees them
+   (the radio's control bytes are dropped on receipt). */
+const DEMO_MENUS = {
+  main: 'GST,1111111111,    --- M E N U ---     ,________________________,Set Scan Selection      ,************************,Manage Full Database    ,,Manage Favorites        ,,Set Your Location       ,,Select Service Types    ,,Srch/CloCall Opt        ,,Search for...           ,,Close Call              ,,Analyze                 ,,1,0,4,,,,,,,,0,',
+  scanSel: 'GST,1111111111,Set Scan Selection      ,________________________,Manage Quick Key Status ,************************,Set Nationwide Systems  ,,Select Lists to Monitor ,,Set All Lists Off       ,,Set All Lists On        ,,,,,,,,,,1,0,4,,,,,,,,0,',
+  lists: 'GST,1111111111,Select Lists to Monitor ,________________________,Full Database       :Off,************************,Search with Scan    :Off,,Trunking Discovery  :Off,,Intermountain Inte:Off,,ICAWIN Idaho Full   :Off,,PHOENIX AREA P25    :Off,,Maricopa AZ P25     :Off,,ASU and NAU P25     :Off,,Gila Rvr Indn Comm:Off,,1,0,4,,,,,,,,0,',
+  allOff: 'GST,1111111111,,,,,,,All Lists               ,,Monitor Off             ,,,,,,,,,,,,1,0,4,,,,,,,,0,'
+};
+function demoQuickKey(digits){
+  // Quick Key Navigation screen, built the way the radio builds it: the
+  // typed digits on one line, a cursor star on the next line at the
+  // position right after the last digit (stopping at position 7, as the
+  // Nov 29 capture shows for 8 typed digits).
+  const pad=function(s,n){ s=String(s); while(s.length<n) s+=' '; return s; };
+  const d=pad(digits,24);
+  const cur=pad(' '.repeat(Math.min(digits.length,7))+'*',24);
+  return 'GST,1111111111,Quick Key Navigation    ,________________________,'+d+','+cur+',,,,,F1:----------           ,,S-:----------           ,,D-:----------           ,,,,,,,,1,0,0,,,,,,,,0,';
+}
+function popupField(kind, level){
+  // VOLUME LEVEL / SQUELCH LEVEL popup field, laid out the way the radio
+  // lays it out (level at column 15, BATT at column 20, 30 wide). The
+  // battery value comes from the radio's own report when known.
+  const label=kind==='vol'?'VOLUME LEVEL':'SQUELCH LEVEL';
+  const batt=S.screen.batt||'4.01';
+  let s=label.padEnd(15,' ')+String(level);
+  s=s.padEnd(20,' ')+'BATT '+batt+'V';
+  return s.slice(0,30);
+}
+function demoShowMenu(){
+  const st=S.demoMenu; if(!st) return;
+  // Hold the demo display feed while a menu is open, so the menu stays
+  // put instead of being overwritten by the next scanning frame.
+  S.demoHoldUntil=Infinity;
+  let text;
+  if(st.name==='quick'){ text=demoQuickKey(st.digits||''); }
+  else { text=st.fields.join(','); }
+  handleDisplayText(text, 0);
+}
+function demoShowPopup(kind, level){
+  // Show a VOLUME LEVEL / SQUELCH LEVEL popup over the current demo
+  // screen, the way the radio shows it: the popup field appended after
+  // the last display field. Holds the demo feed briefly so it stays
+  // visible, then the feed resumes. No popup over a menu screen.
+  if(!S.lastLcdText || isMenuText(S.lastLcdText)) return;
+  const fields=lcdFields(S.lastLcdText);
+  fields.push(popupField(kind, level));
+  S.demoHoldUntil=Date.now()+2500;
+  handleDisplayText(fields.join(','), 0);
+}
+function demoMenuMove(dir){
+  const st=S.demoMenu; if(!st || !st.fields) return;
+  const f=st.fields;
+  // The bar is the all-asterisks field, sitting right after the selected
+  // item. Moving it means swapping it with the empty field after the
+  // next (or previous) item, exactly as the captured screens show.
+  let bi=-1;
+  for(let i=0;i<f.length;i++){ if(/^\*+$/.test(f[i])){ bi=i; break; } }
+  if(bi<0) return;
+  if(dir>0){
+    // Next item after the bar, then the empty separator after it; the
+    // bar swaps into that empty slot.
+    let ni=bi+1; while(ni<f.length && f[ni]==='') ni++;
+    if(ni>=f.length) return;
+    const ei=ni+1;
+    if(ei>=f.length || f[ei]!=='') return;
+    f[bi]=''; f[ei]='************************';
+  }else{
+    // Previous item before the bar, then the empty separator before it.
+    let pi=bi-1; while(pi>=0 && f[pi]==='') pi--;
+    if(pi<0) return;
+    const ei=pi-1;
+    if(ei<0 || f[ei]!=='') return;
+    f[bi]=''; f[ei]='************************';
+  }
+  demoShowMenu();
+}
+function demoMenuSelect(){
+  const st=S.demoMenu; if(!st) return;
+  // The All Lists confirmation has no highlight bar; any select backs out.
+  if(st.name==='allOff'){
+    S.demoMenu={name:'scanSel', fields:DEMO_MENUS.scanSel.split(',')}; demoShowMenu(); return;
+  }
+  if(!st.fields) return;
+  const f=st.fields;
+  let bi=-1;
+  for(let i=0;i<f.length;i++){ if(/^\*+$/.test(f[i])){ bi=i; break; } }
+  if(bi<1) return;
+  // The selected item is the nearest non-empty field above the bar.
+  let si=bi-1; while(si>=0 && f[si]==='') si--;
+  if(si<0) return;
+  const item=(f[si]||'').trim();
+  if(st.name==='main' && item==='Set Scan Selection'){
+    S.demoMenu={name:'scanSel', fields:DEMO_MENUS.scanSel.split(',')}; demoShowMenu(); return;
+  }
+  if(st.name==='scanSel' && item==='Select Lists to Monitor'){
+    S.demoMenu={name:'lists', fields:DEMO_MENUS.lists.split(',')}; demoShowMenu(); return;
+  }
+  if(st.name==='scanSel' && item==='Set All Lists Off'){
+    S.demoMenu={name:'allOff', fields:DEMO_MENUS.allOff.split(',')}; demoShowMenu(); return;
+  }
+  if(st.name==='lists' && /^Trunking Discovery/.test(item)){
+    // Toggle :Off/:On, exactly as the captured screen shows.
+    const on=/\:On/.test(item);
+    f[si]=on?'Trunking Discovery  :Off':'Trunking Discovery  :On ';
+    demoShowMenu();
+    setStatus('Demo: Trunking Discovery turned '+(on?'off.':'on.'), true);
+    return;
+  }
+  setStatus('Demo: "'+item+'" has no captured screen in this demo. The real radio would open it.', true);
+}
 function demoKey(key){
-  // Show the press in the status line. The old code overwrote the whole
-  // mirror with "Key X pressed", wiping the demo screen on every press.
   const label={M:'Menu',E:'Yes','<':'Left arrow','>':'Right arrow',
     A:'System',B:'Department',C:'Channel',L:'Avoid',Y:'Replay',Z:'ZIP',F:'Function','^':'Rotary push'}[key]||('Digit '+key);
-  setStatus('Demo: '+label+' pressed. The real radio would move its menus here.', true);
+  const st=S.demoMenu;
+  // FUNC is momentary on the real radio (the F shows, then disappears),
+  // so remember it briefly: a ROT right after it means squelch, not volume.
+  if(key==='F'){ S.demoFuncUntil=Date.now()+1500; setStatus('Demo: Function pressed.', true); return; }
+  if(key==='^'){
+    if(S.demoMenu){ setStatus('Demo: the menu is open; press MENU to back out first.', true); return; }
+    demoShowPopup(Date.now()<S.demoFuncUntil?'sql':'vol',
+      Date.now()<S.demoFuncUntil?+$('sqlSlider').value:+$('volSlider').value);
+    return;
+  }
+  // Entering a menu from the scanning screen.
+  if(!st){
+    if(key==='M'){
+      S.demoMenu={name:'main', fields:DEMO_MENUS.main.split(',')}; demoShowMenu();
+      setStatus('Demo: menu open. Use the arrows to move, E to select, MENU to back out.', true);
+      return;
+    }
+    if(/^\d$/.test(key)){
+      S.demoMenu={name:'quick', digits:key}; demoShowMenu();
+      setStatus('Demo: Quick Key Navigation. Type more digits, MENU to back out.', true);
+      return;
+    }
+    setStatus('Demo: '+label+' pressed. The real radio would move its menus here.', true);
+    return;
+  }
+  // Inside a menu.
+  if(key==='M'){
+    if(st.name==='main' || st.name==='quick'){ S.demoMenu=null; S.demoHoldUntil=0; setStatus('Demo: back to scanning.', true); }
+    else if(st.name==='scanSel'){ S.demoMenu={name:'main', fields:DEMO_MENUS.main.split(',')}; demoShowMenu(); }
+    else if(st.name==='lists'){ S.demoMenu={name:'scanSel', fields:DEMO_MENUS.scanSel.split(',')}; demoShowMenu(); }
+    else if(st.name==='allOff'){ S.demoMenu={name:'scanSel', fields:DEMO_MENUS.scanSel.split(',')}; demoShowMenu(); }
+    return;
+  }
+  if(key==='<'){ demoMenuMove(-1); return; }
+  if(key==='>'){ demoMenuMove(1); return; }
+  if(key==='E'){ demoMenuSelect(); return; }
+  if(/^\d$/.test(key) && st.name==='quick'){
+    if(st.digits.length<8){ st.digits+=key; demoShowMenu(); }
+    return;
+  }
+  setStatus('Demo: '+label+' pressed. The menu is open; press MENU to back out.', true);
 }
 function startDemo(){
   ensureAudio();
@@ -1521,6 +1800,7 @@ function startDemo(){
   }
   SIM=data; demoIdx={a:0,d:0,c:0}; demoStart=performance.now();
   S.volSynced=false;
+  S.demoMenu=null; S.demoHoldUntil=0; S.demoFuncUntil=0;
   // The demo capture was recorded in St. George, UT, so the site map can
   // show it working. A real ZIP lookup later replaces this.
   if(!S.zipLoc) S.zipLoc={city:'St. George', state:'UT', county:'Washington', lat:37.0965, lon:-113.5684, demo:true};
@@ -1530,8 +1810,12 @@ function startDemo(){
   if(SIM.chan && SIM.chan.length) handleChannelInfo(SIM.chan[0].text, 0xa2);
   demoTimer=setInterval(function(){
     const el=(performance.now()-demoStart)/1000;
-    while(demoIdx.d<SIM.display.length && SIM.display[demoIdx.d].t<=el){
-      handleDisplayText(SIM.display[demoIdx.d].text, 0); demoIdx.d++;
+    // While a demo menu or popup is open, hold the display feed so the
+    // menu stays put. Audio and channel info keep flowing.
+    if(Date.now()>=(S.demoHoldUntil||0)){
+      while(demoIdx.d<SIM.display.length && SIM.display[demoIdx.d].t<=el){
+        handleDisplayText(SIM.display[demoIdx.d].text, 0); demoIdx.d++;
+      }
     }
     while(demoIdx.c<SIM.chan.length && SIM.chan[demoIdx.c].t<=el){
       handleChannelInfo(SIM.chan[demoIdx.c].text, 0xa2); demoIdx.c++;
@@ -1548,7 +1832,7 @@ function startDemo(){
     }
   }, 50);
 }
-function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } flushCaptionChunk(); }
+function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } S.demoMenu=null; S.demoHoldUntil=0; S.demoFuncUntil=0; flushCaptionChunk(); }
 
 /* ---- waterfall: live spectrum of the real decoded audio ----
    The template's spectrum is a fake animation (random peaks). This one
