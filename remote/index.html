@@ -1362,9 +1362,16 @@ function startWaterfall(){
     ctx.drawImage(hist,0,wfTop,W,H-wfTop);
     ctx.strokeStyle='rgba(255,255,255,0.08)';
     ctx.beginPath(); ctx.moveTo(0,wfTop-2); ctx.lineTo(W,wfTop-2); ctx.stroke();
-    // labels: audio-frequency axis, honest about what this is
+    // labels: audio-frequency axis, honest about what this is.
+    // letterSpacing is set to zero: the page body uses wide tracking,
+    // and canvas text inherits it, which used to push "8 kHz" off the
+    // right edge. Labels are anchored to the edges so they cannot clip.
+    try{ ctx.letterSpacing='0px'; }catch(e){}
     ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='11px monospace';
-    ctx.fillText('0',4,H-4); ctx.fillText('4 kHz',W/2-14,H-4); ctx.fillText('8 kHz',W-34,H-4);
+    ctx.textAlign='left'; ctx.fillText('0',4,H-4);
+    ctx.textAlign='center'; ctx.fillText('4 kHz',W/2,H-4);
+    ctx.textAlign='right'; ctx.fillText('8 kHz',W-4,H-4);
+    ctx.textAlign='left';
     const st=$('wfState'), fr=$('wfFreq');
     if(st){
       st.textContent=live?'Receiving audio':'Monitoring';
