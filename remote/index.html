@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDS150 Community Remote</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   /* Modern scanner-radio look. Default is the dark "radio" theme, like the
      SDS150 itself: a charcoal device face, a bright LCD screen, chunky
@@ -18,21 +16,6 @@
     --key-bg:#2a2e36; --key-bg2:#1a1d22; --key-fg:#ffffff; --key-border:#565d68;
     --base:19px; --mirror:30px; --caption:26px; --btn:20px; --key:80px;
   }
-  html[data-theme="light"]{
-    --bg:#fdfcf8; --fg:#111111; --muted:#333333; --surface:#ffffff;
-    --surface2:#f2f0ea; --border:#111111; --accent:#0b5fff; --accent-fg:#ffffff;
-    --warn:#8a0000; --ok:#0a6b00; --hl:#fff3a3;
-    --lcd-bg:#04120a; --lcd-fg:#d9ffd9; --lcd-glow:rgba(120,255,140,.16);
-    --key-bg:#ffffff; --key-bg2:#e8e6df; --key-fg:#111111; --key-border:#111111;
-  }
-  html[data-theme="hc"]{
-    --bg:#000000; --fg:#ffffff; --muted:#ffffff; --surface:#000000;
-    --surface2:#000000; --border:#ffff00; --accent:#ffff00; --accent-fg:#000000;
-    --warn:#ff8080; --ok:#00ff00; --hl:#ffff00;
-    --lcd-bg:#000000; --lcd-fg:#ffffff; --lcd-glow:transparent;
-    --key-bg:#000000; --key-bg2:#000000; --key-fg:#ffffff; --key-border:#ffff00;
-  }
-  html[data-huge="true"]{ --base:28px; --mirror:40px; --caption:36px; --btn:28px; --key:96px; }
   *{ box-sizing:border-box; }
   body{
     margin:0; background:var(--bg); color:var(--fg);
@@ -40,47 +23,26 @@
     font-size:var(--base); line-height:1.5; letter-spacing:0.12em; word-spacing:0.16em;
   }
   .wrap{ max-width:760px; margin:0 auto; padding:12px 14px 48px; }
-  /* Desktop: two columns so the whole remote fits on one screen without
-     scrolling. Left is the radio itself (screen + keypad + volume).
-     Right is the listening side (captions, audio, history, programming).
-     Logs scroll inside their own boxes, the page itself does not scroll.
-     SDR-app layout: the caption ticker is the top status bar, the LCD
-     mirror is the big display, the waterfall sits at the top of the
-     listening column, and the controls are grouped panels. The working
-     set (mirror + keypad + typing) fits in one 1080p window: the
-     summary screen is gone, the long notes are one line each, and the
-     keypad runs six across so it is four rows tall instead of eight. */
+  /* Desktop: one column, mirror on top and keypad below. The keypad
+     runs six across so it is four rows tall instead of eight. */
   @media (min-width:1000px){
     .wrap{ max-width:1180px; }
-    .layout{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
     .keypad{ grid-template-columns:repeat(6, 1fr); max-width:none; gap:8px; }
     .keypad button{ min-height:48px; height:48px; }
     .keypad button .k-num{ font-size:calc(var(--btn) + 4px); }
     .keypad button.soft{ height:48px; }
     .keypad button.fn{ height:48px; }
-    .log{ max-height:160px; }
-    .captions{ max-height:120px; overflow-y:auto; }
     h2{ margin:8px 0 4px; }
     h1{ font-size:calc(var(--base) + 4px); margin:4px 0 2px; }
     .row button{ min-height:36px; padding:6px 12px; font-size:17px; }
     .device{ padding:10px 16px 14px; margin-top:6px; }
-    .sub{ display:none; }
-    #connNote{ display:none; }
-    details{ margin:6px 0; }
-    details p{ margin:6px 0; }
     .note{ font-size:calc(var(--base) - 3px); margin:6px 0; }
-    .banner{ padding:6px 14px; margin:6px 0; }
-    .banner .sys{ display:none; }
-    .banner .tg{ display:none; }
     .status{ padding:6px 14px; margin:6px 0; }
     .mirror{ padding:10px 14px; margin:8px 0; font-size:24px; }
     .lcd{ font-size:19px; line-height:1.32; }
     .keypad{ margin:8px 0; }
     .volrow .vbtn{ width:52px; height:52px; font-size:24px; }
     .volrow input[type="range"]{ height:40px; }
-    .te-row{ display:flex; gap:10px; }
-    .te-row .field{ flex:1; min-width:0; }
-    .te-row input, .te-row select{ padding:6px 12px; }
     /* Title + connection status share one header row on desktop (SDR-style
        status bar): saves a full row of height so the working set fits. */
     .title-row{ display:flex; align-items:center; gap:12px; }
@@ -101,7 +63,6 @@
   h1 .brand{ color:var(--accent); }
   h2{ font-size:calc(var(--base) + 4px); margin:26px 0 8px; }
   p{ margin:8px 0; }
-  .sub{ color:var(--muted); }
   .row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   button{
     font-family:inherit; font-size:var(--btn); font-weight:700;
@@ -122,12 +83,6 @@
     border:2px solid var(--border); border-radius:14px; background:var(--surface); margin:10px 0; }
   .status.ok{ color:var(--ok); } .status.bad{ color:var(--warn); }
   .status .step{ color:var(--muted); font-weight:400; display:block; font-size:var(--base); }
-  .banner{ border:2px solid var(--border); border-radius:14px; padding:12px 14px;
-    background:var(--surface); margin:12px 0; }
-  .banner .sys{ font-size:calc(var(--base) + 12px); font-weight:700; line-height:1.25; }
-  .banner .tg{ font-size:calc(var(--base) + 4px); font-weight:700; }
-  .banner .meta{ color:var(--muted); font-size:var(--base); }
-  .rec{ font-weight:700; color:var(--warn); }
   /* LCD screen: dark glass, bright text, soft glow, like the SDS150 display.
      Monospace, because the radio screen is a character grid (30 columns),
      so proportional type makes lines run wide and cut off. pre-wrap lets
@@ -145,10 +100,6 @@
     font-size:var(--mirror); font-weight:700; line-height:1.35;
     text-shadow:0 0 8px var(--lcd-glow);
   }
-  .captions{ border:2px solid var(--border); border-radius:14px; background:var(--surface);
-    padding:12px; margin:12px 0; min-height:120px; }
-  .cap{ font-size:var(--caption); font-weight:700; line-height:1.6; margin:10px 0; }
-  .cap .ct{ color:var(--muted); font-size:var(--base); font-weight:400; display:block; }
   .keypad{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:12px 0; max-width:560px; }
   .keypad button{ height:var(--key); font-size:calc(var(--btn) + 6px); border-radius:16px;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; line-height:1.1; padding:6px 4px; }
@@ -159,11 +110,6 @@
     background:var(--surface2); }
   .keypad button.fn{ height:56px; font-size:calc(var(--btn) - 4px); border-radius:10px; }
   .keypad .wide{ grid-column:span 3; }
-  /* Raw screen text: fixed-height scrollable box. The old version had no
-     height cap, so every screen update (about 5 a second) changed the
-     box height and shoved the keypad up and down, flashing the text
-     over it. A fixed box never moves, and the text scrolls inside it. */
-  #rawScreen{ max-height:220px; overflow-y:auto; }
   /* LCD mirror: a faithful replica of the radio's own screen. Each GST
      text field is one line, in the order the radio sends it, set in the
      same monospace grid as the radio's character display. The selected
@@ -178,68 +124,11 @@
   .lcd .lcd-bar{ height:0.85em; background:var(--lcd-fg); opacity:.85; margin:2px 0; box-shadow:0 0 8px var(--lcd-glow); }
   .lcd .lcd-pop{ background:var(--lcd-fg); color:var(--lcd-bg); text-shadow:none; }
   .lcd .lcd-foot{ opacity:.85; }
-  /* Clickable menu items: the pointer and a faint hover show that a
-     menu line can be clicked to open it. No layout change. */
-  .lcd .lcd-item{ cursor:pointer; }
-  .lcd .lcd-item:hover{ background:rgba(255,255,255,.12); }
-  /* Keyboard typing panel: a plain text field, big enough to type in. */
-  #teText{ width:100%; min-height:52px; }
-  .te-status{ font-weight:700; }
-  /* Waterfall: dark panel in the template's style, orange trace, green
-     history strip. The canvas draws the real decoded audio spectrum. */
-  .wf-panel{ border:2px solid var(--border); border-radius:14px; background:#080b0d; padding:10px; margin:12px 0; }
-  .wf-panel canvas{ display:block; width:100%; height:200px; }
-  .wf-meta{ display:flex; justify-content:space-between; gap:12px; font-size:calc(var(--base) - 3px); color:var(--muted); margin-top:6px; }
-  .wf-meta .live{ color:var(--ok); font-weight:700; }
-  /* Site map: Leaflet map in a bordered panel matching the rest. */
-  #siteMap{ height:280px; border:2px solid var(--border); border-radius:14px; overflow:hidden; margin:12px 0; background:#0a0d10; }
-  #siteMap .leaflet-container{ font-size:14px; }
   .volrow{ display:flex; gap:12px; align-items:center; margin:10px 0; flex-wrap:wrap; }
   .volrow input[type="range"]{ flex:1; min-width:160px; height:48px; accent-color:var(--accent); }
   .volrow .vbtn{ width:64px; height:64px; font-size:28px; }
-  .log{ border:2px solid var(--border); border-radius:14px; background:var(--surface);
-    padding:12px; margin:12px 0; }
-  .logitem{ border-bottom:2px solid var(--border); padding:10px 0; }
-  .logitem:last-child{ border-bottom:none; }
-  .logitem .lt{ font-weight:700; }
-  .logitem .lc{ font-size:var(--caption); font-weight:700; line-height:1.6; }
-  .logitem .lm{ color:var(--muted); }
-  input[type="text"], input[type="search"], select{
-    font-family:inherit; font-size:var(--base); color:var(--fg); background:var(--surface);
-    border:2px solid var(--border); border-radius:10px; padding:12px; min-height:48px; width:100%;
-  }
-  .field{ margin:10px 0; }
-  label{ font-weight:700; display:block; margin-bottom:4px; }
   .note{ font-size:calc(var(--base) - 1px); color:var(--muted); }
   .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  .tabs{ display:flex; gap:10px; flex-wrap:wrap; margin:14px 0; }
-  .tabs button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-fg); border-color:var(--accent); }
-  details{ border:2px solid var(--border); border-radius:14px; background:var(--surface); padding:12px 14px; margin:12px 0; }
-  summary{ font-weight:700; cursor:pointer; font-size:calc(var(--base) + 2px); }
-  details p{ margin:10px 0; }
-  /* Signal meter: five bars that light up with the RSSI. */
-  .meter{ display:inline-flex; gap:3px; align-items:flex-end; height:22px; vertical-align:middle; margin-left:8px; }
-  .meter i{ display:block; width:7px; background:var(--border); border-radius:2px; }
-  .meter i:nth-child(1){ height:6px; } .meter i:nth-child(2){ height:10px; }
-  .meter i:nth-child(3){ height:14px; } .meter i:nth-child(4){ height:18px; }
-  .meter i:nth-child(5){ height:22px; }
-  .meter i.on{ background:var(--accent); }
-  /* Caption ticker: a slim scrolling banner at the top of the page, like
-     the status bar across the top of an SDR app. It shows the latest
-     caption as it comes in, scrolling when the text is longer than the
-     bar. Short text sits still. The animation stops entirely under
-     prefers-reduced-motion (see the rule below). */
-  .ticker{ display:flex; align-items:center; gap:10px; border:2px solid var(--border);
-    border-radius:12px; background:var(--surface); margin:4px 0; padding:4px 12px; min-height:40px; }
-  .ticker-label{ font-size:calc(var(--base) - 4px); font-weight:700; letter-spacing:.08em;
-    color:var(--accent); white-space:nowrap; }
-  .ticker-view{ overflow:hidden; flex:1; min-width:0; }
-  .ticker-text{ display:inline-block; white-space:nowrap; font-size:calc(var(--base) + 2px);
-    font-weight:700; line-height:1.3; padding-left:100%;
-    animation:ticker-scroll var(--tick-dur, 24s) linear infinite; will-change:transform; }
-  .ticker-text.static{ padding-left:0; animation:none; }
-  @keyframes ticker-scroll{ from{ transform:translateX(0); } to{ transform:translateX(-100%); } }
-  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -249,16 +138,6 @@
   <h1>SDS150 <span class="brand">Community Remote</span></h1>
   <div class="status bad" id="status" role="status">Not connected.</div>
   </div>
-  <p class="sub">A free remote for the Uniden SDS150. Large text, live captions, and programming through ScanPilot. Works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth.</p>
-
-  <div class="row" role="group" aria-label="Display settings">
-    <button id="btnContrast" type="button" aria-pressed="false">High contrast</button>
-    <button id="btnHuge" type="button" aria-pressed="false">Huge text</button>
-    <button id="btnSmaller" type="button" aria-label="Smaller text">A-</button>
-    <button id="btnBigger" type="button" aria-label="Bigger text">A+</button>
-    <button id="btnLight" type="button" aria-pressed="false">Light mode</button>
-  </div>
-
   <div class="row">
     <button id="btnConnect" type="button" class="primary">Connect to SDS150</button>
     <button id="btnReconnect" type="button">Reconnect</button>
@@ -266,25 +145,12 @@
     <button id="btnDisconnect" type="button">Disconnect</button>
   </div>
 
-  <p class="note" id="connNote">Bluetooth range is short. Keep the phone or computer within a few feet of the radio. If the link drops, the app reconnects on its own. If it cannot, tap Reconnect.</p>
-
-  <div class="ticker" id="capTicker" role="status" aria-label="Latest caption">
-    <span class="ticker-label">CAPTIONS</span>
-    <span class="ticker-view"><span class="ticker-text static" id="capTickerText">Listening for speech on the radio.</span></span>
-  </div>
-
-  <h2 class="sr-desk">Now on the radio</h2>
-  <div class="banner sr-desk" aria-live="polite">
-    <div class="sys" id="chanSystem">No channel yet</div>
-    <div class="tg" id="chanDetail">Connect or start Demo mode to see the channel.</div>
-    <div class="meta"><span id="chanRssi">RSSI: --</span><span class="meter" id="sigMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> &nbsp; <span id="chanVol">VOL: -- SQL: --</span> &nbsp; <span class="rec" id="recBadge" hidden>&#9679; REC</span></div>
-  </div>
-
-  <div class="layout">
-  <div class="main">
   <h2 class="sr-desk">Radio screen</h2>
   <div class="mirror lcd" id="lcdMirror" aria-label="Radio display, live mirror" tabindex="0">Radio screen will appear here.</div>
-  <p class="note"><span>Live mirror of the radio screen. In a menu, click an item to open it, or scroll on the mirror to move. On a list that shows On and Off, a click turns that item on or off.</span> <span id="menuNavStatus"></span> <span id="lastUpdate">No screen data yet.</span></p>
+  <div class="row">
+    <button id="btnRec" type="button" class="primary" aria-pressed="false">Record</button>
+    <span class="note" id="recStatus" aria-live="polite"></span>
+  </div>
 
   <h2 class="sr-desk">Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
@@ -315,39 +181,6 @@
   </div>
   <p class="note">Every key goes to the radio. Backlight is not mapped yet.</p>
 
-  <h2 class="sr-desk">Type with your keyboard</h2>
-  <div class="te-row">
-  <div class="field">
-    <label for="teText" class="sr-desk">Text to type into the radio</label>
-    <input type="text" id="teText" placeholder="System name or frequency, e.g. St George FD or 155.670" autocomplete="off">
-  </div>
-  <div class="field">
-    <label for="teMode" class="sr-desk">What is this?</label>
-    <select id="teMode">
-      <option value="auto">Auto: name or number</option>
-      <option value="name">Name: letters and symbols</option>
-      <option value="num">Frequency or number: digits only</option>
-    </select>
-  </div>
-  </div>
-  <div class="row">
-    <button id="btnType" type="button" class="primary">Type it on the radio</button>
-    <button id="btnTypeStop" type="button" disabled>Stop</button>
-    <button id="btnTypeSave" type="button">Save (E)</button>
-    <button id="btnTypeBack" type="button">Delete one character (.)</button>
-  </div>
-  <p class="note te-status" id="teStatus" aria-live="polite">Not typing. Put the radio on Edit Name first, then type here.</p>
-  <details>
-    <summary>How typing works</summary>
-    <p class="note">The radio has no letter keys. To name something, it turns its knob to pick each character, and 6 moves to the next one. This panel does that turning for you. Type the name here and it sends the knob turns and the 6 presses over Bluetooth, so you watch it appear on the radio screen. Frequencies and numbers go in with the digit keys directly, the same way the ZIP screen takes digits. For a name, the panel clears the field first, then types the new text. Check the radio screen after typing, then press Save (E) to keep it, or MENU on the keypad to cancel.</p>
-    <p class="note">One thing to know: the order the knob steps through characters is the manual's order, A to Z, then a to z, then 0 to 9, then symbols, then space. Letters and digits are confirmed from the manual and from the radio app's own code. The symbols order is the manual's listing and has not been live tested yet. If a symbol comes out wrong, tell me which one and I will fix the order.</p>
-  </details>
-  <details id="rawDetails">
-    <summary>Show raw screen text</summary>
-    <p class="note">The exact text the radio sent, before the app tidies it into the screen above. Useful to check what the radio really says when something looks wrong.</p>
-    <pre id="rawScreen" style="white-space:pre-wrap; word-break:break-word; font-size:calc(var(--base) - 3px); margin:8px 0 0;">No screen data yet.</pre>
-  </details>
-
   <h2>Playback volume and squelch</h2>
   <div class="volrow">
     <button class="vbtn" type="button" id="volDown" aria-label="Volume down">-</button>
@@ -362,80 +195,6 @@
     <input type="range" id="sqlSlider" min="0" max="15" step="1" value="2" aria-label="Squelch level">
     <button class="vbtn" type="button" id="sqlUp" aria-label="Squelch up">+</button>
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
-  </div>
-  <p class="note">The volume buttons and slider change the radio's volume through its ROT key: the app opens the volume popup and turns the wheel until the radio reports the new level. The slider also sets how loud the scanner audio plays on this device, so the audio follows at once. The squelch buttons and slider change the radio's squelch the same way, through FUNCTION then ROT. The radio's own knobs still work too.</p>
-  </div>
-  <div class="side">
-  <h2>Signal waterfall</h2>
-  <div class="wf-panel">
-    <canvas id="wfCanvas" width="640" height="200" aria-label="Live audio spectrum and waterfall"></canvas>
-    <div class="wf-meta"><span id="wfState">Monitoring</span><span id="wfFreq"></span></div>
-  </div>
-  <p class="note">A live picture of the audio coming from the radio, drawn from the sound itself. The top trace is the audio spectrum right now, and the scrolling strip below is its history. When the radio is quiet, the picture goes quiet too. This is the voice audio only, not a radio-frequency scan.</p>
-  <h2>What is being said</h2>
-  <div class="row" role="group" aria-label="Caption settings">
-    <button id="btnCap" type="button" aria-pressed="true">Captions: on</button>
-    <button id="btnSpeakCap" type="button" aria-pressed="false">Read captions aloud</button>
-    <button id="btnSpeakChan" type="button" aria-pressed="false">Speak channel changes</button>
-  </div>
-  <p class="note">Captions are made on this device from the radio audio. They lag a few seconds behind the sound, and they are a best-effort reading aid. Callsigns, unit numbers, and 10-codes are often misheard. The first time you turn captions on, the app downloads a small speech model (about 39 MB) once, then it works offline.</p>
-  <div class="captions" id="captions" aria-live="polite" aria-label="Live captions"></div>
-
-  <h2>Audio and recording</h2>
-  <div class="row">
-    <button id="btnMute" type="button" aria-pressed="false">Mute</button>
-    <button id="btnRec" type="button" aria-pressed="false">Record</button>
-  </div>
-  <p class="note">Recording is done by this app on your device, from the audio the radio already sends. It is stored only on this device. Nothing is uploaded.</p>
-
-  <h2>History: what you heard</h2>
-  <div class="field">
-    <label for="logSearch">Search history</label>
-    <input type="search" id="logSearch" placeholder="Search by channel, talkgroup, or words">
-  </div>
-  <div class="log" id="history" aria-live="polite"></div>
-  <p class="note">Every transmission is logged with its time, channel, and caption. Tap a recording in the log to play it back.</p>
-
-  <h2>Program the radio (ScanPilot)</h2>
-  <p>This remote cannot write programming to the radio over Bluetooth. The radio programs over USB. What this section does is build your programming with ScanPilot and guide you through the USB write, and it lets you turn lists on and off from the remote once they are programmed.</p>
-  <div class="field">
-    <label for="zipInput">Your ZIP code</label>
-    <input type="text" id="zipInput" inputmode="numeric" autocomplete="postal-code" placeholder="e.g. 84770">
-  </div>
-  <div class="row">
-    <button id="btnZip" type="button" class="primary">Find systems for my ZIP</button>
-    <button id="btnScanPilot" type="button">Open ScanPilot</button>
-    <button id="btnPMC" type="button">Program My County ($24.95)</button>
-  </div>
-  <div id="zipResults" aria-live="polite"></div>
-  <div class="field">
-    <label for="listName">Turn a list on or off (key helper)</label>
-    <input type="text" id="listName" placeholder="e.g. Trunking Discovery">
-  </div>
-  <div class="row">
-    <button id="btnListOn" type="button">Turn list on</button>
-    <button id="btnListOff" type="button">Turn list off</button>
-  </div>
-  <p class="note" id="listNote">The helper sends the same key presses you would press by hand (Menu, Select Lists to Monitor, toggle, back out), one step at a time, and shows each step on screen.</p>
-
-  <h2>Where the signal is coming from</h2>
-  <div id="siteMap" aria-label="Map of the transmitting site"></div>
-  <p class="note" id="mapNote">Enter your ZIP code above to place the map on your area. When a transmission comes in, the app looks up the site in the FCC records and marks it here.</p>
-
-  <details>
-    <summary>Connection help: if it will not connect</summary>
-    <p>First, make sure the radio is powered on and its Bluetooth is on, and keep it within a few feet of this computer. The radio only takes one Bluetooth connection at a time, so close U/AWARE on your phone completely before you connect from here.</p>
-    <p>If the radio does not appear in the Bluetooth picker at all, it is not advertising. Power the radio off and back on, then tap Connect again.</p>
-    <p>If you picked the radio and it still fails, the message above the buttons now names the exact step that failed. Tell Fooby that step and the error words after it.</p>
-    <p>If the radio was already paired to this computer, unpair it in Windows Bluetooth settings, then tap Connect and pair it fresh from the picker.</p>
-  </details>
-
-  <details>
-  <summary>About this remote</summary>
-  <p>Free community remote. No account, no paywall, captions are free. It works in Chrome or Edge on Windows, Mac, and Android. It does not work on iPhone, because Apple does not allow Web Bluetooth. Firmware updates are not done over Bluetooth; the app can check for a newer firmware version and point you to the USB update. The SDS100 has no Bluetooth, so it cannot be controlled live; it can only be programmed. The SDS200 is a separate network path and is not in this version.</p>
-  <p class="note">Built from a live Bluetooth capture of the SDS150. The protocol was reverse-engineered from the radio's own traffic. No Uniden code is used.</p>
-  </details>
-  </div>
   </div>
   </div>
 </div>
@@ -452,23 +211,16 @@ const CHAR_UUID    = 'ab8c17d4-c1c5-4c91-8c56-7d01954c471e';
 const FRAME_HDR = [0x09, 0x50, 0x54];
 
 /* ---- state ---- */
+
 const S = {
   device:null, server:null, char:null, connected:false, demo:false,
   userDisconnect:false,
   appSeq:0, hSeq:0, rSeq:0, lastPeriodicSeq:0xffff,
   heartbeatTimer:null, reconnectTimer:null, reconnectDelay:1000,
-  audioCtx:null, opusDecoder:null, nextPlayTime:0, muted:false,
-  recording:false, recChunks:[], recStart:0,
-  captionsOn:true, speakCap:false, speakChan:false,
-  volSynced:false,
-  vadBuffer:[], vadSpeech:false, vadSilenceMs:0, lastAudioMs:0,
-  analyser:null, wfRunning:false, lastPcmMs:0, lastRawMs:0,
+  audioCtx:null, opusDecoder:null, playGain:null, nextPlayTime:0,
+  recording:false, recChunks:[], recStart:0, recTimer:null,
   lcdSoftKey:'', lastLcdText:'', demoMenu:null, demoHoldUntil:0, demoFuncUntil:0,
-  menuState:{items:[], selected:-1},
-  zipLoc:null, fccCache:{}, mappedSiteKey:'', siteMap:null, siteMarkers:[],
-  whisperWorker:null, whisperReady:false, whisperBusy:false,
   currentSystem:'', currentTG:'', currentFreq:'',
-  history:[], fontScale:1,
 };
 const $ = id => document.getElementById(id);
 
@@ -530,16 +282,6 @@ function setStatusStep(main, ok, step){
   }
   el.classList.toggle('ok', !!ok); el.classList.toggle('bad', !ok);
 }
-function speak(text){
-  if(!S.speakChan && !S.speakCap) return;
-  try{ if('speechSynthesis' in window){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.rate=1.0; speechSynthesis.speak(u); } }catch(e){}
-}
-function speakChannel(){
-  if(!S.speakChan) return;
-  const t=(S.currentSystem||'') + (S.currentTG ? ', talkgroup '+S.currentTG : '');
-  if(t.trim()) speak(t);
-}
-
 /* ---- incoming message handling ---- */
 function onNotification(data){
   if(data.length<3) return;
@@ -693,47 +435,56 @@ function renderLCDMirror(text){
   const fields=lcdFields(text);
   const body=fields.slice(2).filter(function(f){ return f.length>0; });
   let h='';
-  // Clickable menu state: rebuilt on every render from the radio's own
-  // text. items holds the rendered div index and text of each selectable
-  // menu item; selected is the index into items of the highlighted one.
-  // Only menu screens with a highlight bar have selectable items: Quick
-  // Key Navigation and the All Lists confirmation have no bar, so their
-  // lines are never clickable. Reset on every render so a stale menu can
-  // never be clicked after the radio leaves it.
-  S.menuState={items:[], selected:-1};
+  // Soft-key footer label, worked out before the lines render so the
+  // scanning branch can drop the cut-off fragment of it (see below).
+  let footLabel='';
+  if(S.lcdSoftKey){
+    const parts=S.lcdSoftKey.split(',');
+    // The soft-key row is the field holding DEPT and CHANNEL, not
+    // necessarily the first field: the continuation frame can start
+    // with the RSSI line, so find the row instead of taking parts[0].
+    let label='';
+    for(const p of parts){ if(/DEPT/.test(p) && /CHANNEL/.test(p)){ label=p; break; } }
+    if(!label) label=parts[0]||'';
+    footLabel=label.replace(/\s+$/,'');
+    const tail=(body.length?body[body.length-1]:'');
+    if(/SYSTE\s*$/.test(tail) && /^M\s/.test(footLabel)) footLabel='SYSTEM'+footLabel.slice(1);
+  }
   if(isMenuText(text)){
     // Menu: title, underline, then items. The asterisk bar sits directly
     // under the selected item, so that item renders inverted and the bar
     // renders as a solid bar. Anything else (Quick Key digits, the
     // cursor star, the F1/S-/D- rows, confirmation lines) renders as-is.
-    const hasBar=body.some(function(l){ return /^\*+$/.test(l); });
-    let divIdx=0;
     for(let i=0;i<body.length;i++){
       const line=body[i];
       if(/^\*+$/.test(line)){
         h+='<div class="lcd-bar" aria-hidden="true"></div>';
-        divIdx++;
         continue;
       }
       const next=body[i+1];
       const isSel=!!(next && /^\*+$/.test(next));
-      const isTitle=(i===0);
-      const isUnderline=(i===1 && /^_+$/.test(line));
-      const clickable=hasBar && !isTitle && !isUnderline;
-      if(clickable){
-        if(isSel) S.menuState.selected=S.menuState.items.length;
-        S.menuState.items.push({div:divIdx, text:line.replace(/\s+$/,'')});
-      }
-      const cls='lcd-line'+(isSel?' lcd-sel':'')+(clickable?' lcd-item':'');
-      const tip=clickable?' title="Click to open"':'';
-      h+='<div class="'+cls+'"'+tip+'>'+esc(line.replace(/\s+$/,''))+'</div>';
-      divIdx++;
+      const cls='lcd-line'+(isSel?' lcd-sel':'');
+      h+='<div class="'+cls+'">'+esc(line.replace(/\s+$/,''))+'</div>';
     }
   }else{
     // Scanning: fields in radio order. A VOLUME LEVEL or SQUELCH LEVEL
     // popup field renders inverted, like the overlay on the radio.
-    for(const line of body){
+    for(let li=0;li<body.length;li++){
+      const line=body[li];
       const t=line.replace(/\s+$/,'');
+      // The capped snapshot's last field is often the head of the
+      // soft-key row cut mid-word (SYSTE). It is not a real screen
+      // line: the full row arrives separately as the footer, so drop
+      // the fragment or the mirror shows it twice, once cut and once
+      // whole. Only a mid-word cut is dropped: a complete word is a
+      // real line and stays.
+      if(li===body.length-1 && t){
+        const frag=t.replace(/^\s+/,'');
+        const foot=(footLabel||'').replace(/^\s+/,'');
+        if(frag && foot && frag===foot) continue; // whole row already in the snapshot
+        if(frag && foot && foot.indexOf(frag)===0 && frag.length<foot.length && /[A-Za-z0-9]/.test(foot[frag.length]||'')) continue; // cut mid-word
+        if(!foot && frag.length>0 && frag.length<6 && 'SYSTEM'.indexOf(frag)===0) continue; // cut, footer not here yet
+      }
       if(/VOLUME LEVEL|SQUELCH LEVEL/.test(t)){
         h+='<div class="lcd-line lcd-pop">'+esc(t)+'</div>';
       }else{
@@ -745,25 +496,11 @@ function renderLCDMirror(text){
   // is capped at 474 bytes, so the bottom SYSTEM/DEPT/CHANNEL row arrives
   // separately). The snapshot tail often ends mid-word (SYSTE), and the
   // line update starts with the rest (M), so join them when they fit.
-  if(S.lcdSoftKey){
-    const parts=S.lcdSoftKey.split(',');
-    let label=(parts[0]||'').replace(/\s+$/,'');
-    const tail=(body.length?body[body.length-1]:'');
-    if(/SYSTE\s*$/.test(tail) && /^M\s/.test(label)) label='SYSTEM'+label.slice(1);
-    if(label) h+='<div class="lcd-line lcd-foot">'+esc(label)+'</div>';
-  }
+  if(footLabel) h+='<div class="lcd-line lcd-foot">'+esc(footLabel)+'</div>';
   m.innerHTML=h||'<div class="lcd-line">No screen data yet.</div>';
 }
 function handleDisplayText(text, seq){
   if(text.indexOf('KEY,OK')>=0) return; // radio ack, not screen text
-  S.lastDisplayText=text;
-  // Hint when the radio looks like it is in text entry: the typing
-  // panel above the keypad is where the name goes.
-  if(/edit name/i.test(text) && !TE.running){
-    const t=$('teStatus');
-    if(t && (t.textContent.indexOf('Not typing')===0 || t.textContent.indexOf('The radio is on Edit Name')===0))
-      t.textContent='The radio is on Edit Name. Type the name above and press Type it on the radio.';
-  }
   parseScreenText(text);
   renderLCDMirror(text);
   // Soft-key labels arrive as a short line update (the full snapshot is
@@ -773,45 +510,20 @@ function handleDisplayText(text, seq){
     S.lcdSoftKey=text;
     if(S.lastLcdText) renderLCDMirror(S.lastLcdText);
   }
-  // Raw text and last-update time, so the user can see exactly what the
-  // radio sent and that the link is still live. The raw box is a fixed
-  // height scrollable panel (see the #rawScreen style), and it only
-  // updates while the panel is open and at most once a second. The old
-  // code rewrote the text on every screen frame, about 5 times a
-  // second, with no height cap, so the box kept changing height and
-  // shoved the keypad up and down, flashing the text over it.
-  const rd=$('rawDetails'), raw=$('rawScreen');
-  if(raw && rd && rd.open && Date.now()-(S.lastRawMs||0)>=1000){ raw.textContent=text; S.lastRawMs=Date.now(); }
-  const lu=$('lastUpdate');
-  if(lu) lu.textContent='Last screen update: '+new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'});
-  // pull VOL/SQL and RSSI out of the text for the banner
+  // Keep the sliders showing what the radio actually reports, but
+  // only while no ROT adjustment is running and the user is not
+  // dragging a slider. Syncing on every frame used to snap the slider
+  // back within a fifth of a second of any button press, so the
+  // volume buttons appeared to do nothing; syncing only once left
+  // the slider and the radio drifting apart. This guarded sync keeps
+  // them aligned, including when the volume or squelch is changed on
+  // the radio's own knobs.
   const vm=text.match(/VOL:\s*(\d+)\s+SQL:\s*(\d+)/);
   if(vm){
-    $('chanVol').textContent='VOL: '+vm[1]+' SQL: '+vm[2];
-    // Keep the sliders showing what the radio actually reports, but
-    // only while no ROT adjustment is running and the user is not
-    // dragging a slider. Syncing on every frame used to snap the slider
-    // back within a fifth of a second of any button press, so the
-    // volume buttons appeared to do nothing; syncing only once left
-    // the slider and the radio drifting apart (the radio stayed on 8
-    // while the slider jumped 7 to 9). This guarded sync keeps them
-    // aligned, including when the volume or squelch is changed on the
-    // radio's own knobs.
     const rv=parseInt(vm[1],10), rs=parseInt(vm[2],10);
     const levelIdle=!levelBusy && levelQueue.length===0 && Date.now()>(S.sliderActiveUntil||0);
     if(!isNaN(rv) && levelIdle && rv!==+$('volSlider').value) setVol(rv);
     if(!isNaN(rs) && levelIdle && rs!==+$('sqlSlider').value) setSql(rs);
-  }
-  const rm=text.match(/RSSI:\s*(-?\d+)dBm/);
-  if(rm){
-    const rssi=parseInt(rm[1],10);
-    $('chanRssi').textContent='RSSI: '+rssi+' dBm';
-    const bars = rssi>=-50?5 : rssi>=-60?4 : rssi>=-70?3 : rssi>=-80?2 : rssi>=-90?1 : 0;
-    const meter=$('sigMeter');
-    if(meter){
-      const cells=meter.querySelectorAll('i');
-      cells.forEach(function(c,i){ c.classList.toggle('on', i<bars); });
-    }
   }
 }
 function handleChannelInfo(text, type){
@@ -830,10 +542,6 @@ function handleChannelInfo(text, type){
   if(system) S.currentSystem=system;
   if(tg) S.currentTG=tg;
   if(freq) S.currentFreq=freq;
-  $('chanSystem').textContent=S.currentSystem||'No channel yet';
-  $('chanDetail').textContent=(S.currentTG?('Talkgroup '+S.currentTG):'') + (S.currentFreq?('  •  '+S.currentFreq):'');
-  if(system) speakChannel();
-  updateSiteMap(); // a new transmission may mean a new site to plot
 }
 
 /* ---- audio: Opus decode, playback, VAD, recording ---- */
@@ -846,19 +554,6 @@ function ensureAudio(){
       S.playGain.gain.value=playVolToGain(+$('volSlider').value);
       S.playGain.connect(S.audioCtx.destination);
     }catch(e){ S.playGain=null; }
-  }
-  // Waterfall tap: an analyser between the gain node and the speakers,
-  // so the spectrum draws from the real audio the radio is sending.
-  // Everything played through the gain (live audio and log playback)
-  // passes through it. Muted means no audio is sent, so it stays quiet.
-  if(S.audioCtx && !S.analyser){
-    try{
-      S.analyser=S.audioCtx.createAnalyser();
-      S.analyser.fftSize=2048;
-      S.analyser.smoothingTimeConstant=0.5;
-      if(S.playGain){ try{ S.playGain.disconnect(); }catch(e){} S.playGain.connect(S.analyser); }
-      S.analyser.connect(S.audioCtx.destination);
-    }catch(e){ S.analyser=null; }
   }
   if(!S.opusDecoder && ('AudioDecoder' in window)){
     try{
@@ -907,13 +602,11 @@ function audioDataToFloat32(ad){
 function onDecodedAudio(ad){
   const pcm=audioDataToFloat32(ad);
   ad.close();
-  S.lastPcmMs=performance.now(); // any decoded audio counts as incoming
-  const now=performance.now();
   // record (app-local) if recording
   if(S.recording){ S.recChunks.push(pcm.slice(0)); }
   // playback (through the volume gain node, so the volume slider controls
   // how loud the scanner audio plays on this device)
-  if(!S.muted && S.audioCtx){
+  if(S.audioCtx){
     try{
       const buf=S.audioCtx.createBuffer(1, pcm.length, 48000);
       buf.getChannelData(0).set(pcm);
@@ -929,170 +622,7 @@ function onDecodedAudio(ad){
       S.nextPlayTime=t + pcm.length/48000;
     }catch(e){}
   }
-  // voice activity: energy threshold, accumulate speech, flush on silence
-  let energy=0; for(let i=0;i<pcm.length;i+=4){ energy+=pcm[i]*pcm[i]; }
-  const rms=Math.sqrt(energy/Math.max(1,pcm.length/4));
-  const speech=rms>0.02;
-  if(speech){ S.vadBuffer.push(pcm.slice(0)); S.vadSilenceMs=0; S.lastAudioMs=now; }
-  else{
-    if(S.vadBuffer.length){
-      S.vadSilenceMs += 20;
-      if(S.vadSilenceMs>=800){ flushCaptionChunk(); }
-    }
-  }
-  // long transmission: flush every ~4 s
-  if(S.vadBuffer.length){
-    let total=0; for(const c of S.vadBuffer) total+=c.length;
-    if(total>=48000*4) flushCaptionChunk();
-  }
 }
-function flushCaptionChunk(){
-  if(!S.vadBuffer.length) return;
-  let total=0; for(const c of S.vadBuffer) total+=c.length;
-  const merged=new Float32Array(total);
-  let off=0; for(const c of S.vadBuffer){ merged.set(c,off); off+=c.length; }
-  S.vadBuffer=[]; S.vadSilenceMs=0;
-  if(S.captionsOn) transcribeChunk(merged, 48000);
-}
-
-/* ---- captions: in-browser Whisper via Transformers.js (WASM) ---- */
-function ensureWhisper(){
-  if(S.whisperWorker || !S.captionsOn) return;
-  try{
-    const workerSrc=[
-      "importScripts('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js');",
-      "let pipe=null;",
-      "self.onmessage=async function(e){",
-      "  const d=e.data;",
-      "  if(d.cmd==='load'){",
-      "    try{",
-      "      const { pipeline, env } = self.Transformers;",
-      "      env.allowLocalModels=false;",
-      "      pipe=await pipeline('automatic-speech-recognition', d.model, { quantized:true });",
-      "      self.postMessage({type:'ready'});",
-      "    }catch(err){ self.postMessage({type:'error', msg:String(err&&err.message||err)}); }",
-      "  }",
-      "  if(d.cmd==='transcribe' && pipe){",
-      "    try{",
-      "      const out=await pipe(d.audio, { chunk_length_s:30, stride_length_s:5 });",
-      "      self.postMessage({type:'result', id:d.id, text:(out&&out.text)||''});",
-      "    }catch(err){ self.postMessage({type:'error', id:d.id, msg:String(err&&err.message||err)}); }",
-      "  }",
-      "};"
-    ].join('\n');
-    const blob=new Blob([workerSrc], {type:'text/javascript'});
-    S.whisperWorker=new Worker(URL.createObjectURL(blob));
-    S.whisperWorker.onmessage=function(e){
-      const d=e.data||{};
-      if(d.type==='ready'){ S.whisperReady=true; }
-      if(d.type==='result'){
-        // Always release the busy flag, even for an empty result. The old
-        // code only cleared it when text came back, so one empty result
-        // blocked every caption after it, forever.
-        S.whisperBusy=false;
-        if(d.text && d.text.trim()) addCaption(d.text.trim(), S.currentSystem, S.currentTG, S.currentFreq);
-      }else if(d.type==='error'){ S.whisperBusy=false; }
-    };
-    const model = (window.innerWidth<700) ? 'Xenova/whisper-tiny.en' : 'Xenova/whisper-base.en';
-    S.whisperWorker.postMessage({cmd:'load', model:model});
-  }catch(e){ S.whisperWorker=null; }
-}
-let capId=0;
-function transcribeChunk(float32, sampleRate){
-  // Whisper wants 16 kHz mono float32. Downsample 48k -> 16k.
-  const ratio=sampleRate/16000;
-  const n=Math.floor(float32.length/ratio);
-  const down=new Float32Array(n);
-  for(let i=0;i<n;i++){ down[i]=float32[Math.floor(i*ratio)]; }
-  if(!S.whisperWorker) ensureWhisper();
-  if(!S.whisperWorker || !S.whisperReady || S.whisperBusy) return;
-  S.whisperBusy=true;
-  S.whisperWorker.postMessage({cmd:'transcribe', id:++capId, audio:down}, [down.buffer]);
-}
-/* ---- caption ticker: the latest caption across the top of the page ----
-   Fed by addCaption, so it shows exactly what the Whisper pipeline
-   heard, in real time. Short text sits still; longer text scrolls.
-   Nothing is invented: if no caption has arrived yet, it says it is
-   listening. */
-function updateTicker(text, label){
-  const t=$('capTickerText'); if(!t) return;
-  t.textContent=(label?label+'  —  ':'')+text;
-  // Short text fits: sit still. Longer text scrolls, slower for longer.
-  if(t.textContent.length<=55){
-    t.classList.add('static');
-  }else{
-    t.classList.remove('static');
-    const dur=Math.max(14, Math.min(60, t.textContent.length*0.45));
-    t.style.setProperty('--tick-dur', dur+'s');
-    // restart the scroll from the right edge
-    t.style.animation='none'; void t.offsetWidth; t.style.animation='';
-  }
-}
-function addCaption(text, system, tg, freq){
-  const now=new Date();
-  const time=now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'});
-  const label=[system||'', tg?('TG '+tg):'', freq||''].filter(Boolean).join('  •  ');
-  updateTicker(text, label);
-  const box=$('captions');
-  const div=document.createElement('div');
-  div.className='cap';
-  const tag=document.createElement('span'); tag.className='ct';
-  tag.textContent=(label?label+'  —  ':'')+time;
-  div.appendChild(tag);
-  div.appendChild(document.createTextNode(text));
-  box.appendChild(div);
-  while(box.children.length>30) box.removeChild(box.firstChild);
-  box.scrollTop=box.scrollHeight;
-  if(S.speakCap) speak(text);
-  // history log
-  S.history.unshift({time:time, label:label, text:text, rec:null});
-  renderHistory();
-}
-
-/* ---- history log ---- */
-function renderHistory(){
-  const q=($('logSearch').value||'').toLowerCase();
-  const box=$('history'); box.innerHTML='';
-  const items=S.history.filter(function(h){
-    if(!q) return true;
-    return (h.label+' '+h.text).toLowerCase().indexOf(q)>=0;
-  }).slice(0,50);
-  if(!items.length){ box.textContent='No transmissions yet.'; return; }
-  for(const h of items){
-    const div=document.createElement('div'); div.className='logitem';
-    const lt=document.createElement('div'); lt.className='lt';
-    lt.textContent=h.time+(h.label?('  —  '+h.label):'');
-    const lc=document.createElement('div'); lc.className='lc'; lc.textContent=h.text;
-    div.appendChild(lt); div.appendChild(lc);
-    if(h.rec){
-      const b=document.createElement('button'); b.type='button'; b.textContent='Play recording';
-      b.setAttribute('data-rec','1');
-      b.addEventListener('click', function(){ playRecording(h.rec); });
-      div.appendChild(b);
-    }
-    box.appendChild(div);
-  }
-}
-function playRecording(pcmChunks){
-  ensureAudio();
-  if(!S.audioCtx || !pcmChunks || !pcmChunks.length) return;
-  if(S.muted) return; // a replayed recording obeys Mute, like live audio
-  let total=0; for(const c of pcmChunks) total+=c.length;
-  const merged=new Float32Array(total); let off=0;
-  for(const c of pcmChunks){ merged.set(c,off); off+=c.length; }
-  const buf=S.audioCtx.createBuffer(1, merged.length, 48000);
-  buf.getChannelData(0).set(merged);
-  const src=S.audioCtx.createBufferSource(); src.buffer=buf;
-  // Play through the volume gain node, like live audio, so the volume
-  // slider controls replay loudness too.
-  if(S.playGain) src.connect(S.playGain);
-  else src.connect(S.audioCtx.destination);
-  src.start();
-}
-
-/* ---- BLE: connect, heartbeat, keys, reconnect ----
-   Each step is named in plain words. A failure shows the exact step plus
-   the browser's real error, so the user can say what stopped it. */
 let watchdogTimer=null, streamSeen=false;
 function errText(e){
   if(!e) return 'Unknown error.';
@@ -1225,7 +755,7 @@ async function attachDevice(device){
       const data=parseFrame(ev.target.value);
       if(data) onNotification(data);
     });
-    S.connected=true; S.reconnectDelay=1000; S.volSynced=false;
+    S.connected=true; S.reconnectDelay=1000;
     setStatusStep('Connected to '+(device.name||'SDS150')+'.', true, '');
     armWatchdog();
     startHeartbeat();
@@ -1283,7 +813,6 @@ async function sendKey(key){
     if(S.demo){ demoKey(radioKey); return; }
     await writeFrame(buildKEY(radioKey,'H'));
     setTimeout(function(){ writeFrame(buildKEY(radioKey,'R')); }, 120);
-    if(S.speakChan) speak(label);
     return;
   }
   if(key==='LIGHT'){
@@ -1298,267 +827,13 @@ async function sendKey(key){
     await writeFrame(buildKEY(key,'H'));
     setTimeout(function(){ writeFrame(buildKEY(key,'R')); }, 120);
   }
-  if(S.speakChan) speak(label);
 }
-
-/* ---- keyboard text entry: type names and frequencies from the PC ----
-   How the radio enters text (Easier to Read SDS100/200 manual, "To Enter
-   a Character", plus the SDS150 DMR-key threads): the radio has NO letter
-   keys. Turn the scroll control (the wheel, '<' and '>' over Bluetooth,
-   release-only, proven in the Nov 29 capture) to pick a character, press
-   6 to move the cursor right, 4 to move it left, '.' to delete the
-   current character ('.' twice deletes all), E to save, MENU to cancel.
-   Name-tag character set (manual): A-Z, a-z, 0-9, then symbols, then
-   space. The A-Z/a-z/0-9 order is confirmed twice: the manual's listing
-   AND the U/AWARE app's own string "ABC...XYZabc...xyz012...789" found
-   in libapp.so. The symbol order follows the manual's listing
-   ([\]^_`{|}~!"#$%&'()*+,-./:;<=>?@) and is NOT live-tested yet.
-   Frequencies and numbers are different: digits and '.' go in directly
-   with the number keys (same as the ZIP screen), no knob turning. */
-const TE_ORDER='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789[\\]^_`{|}~!"#$%&\'()*+,-./:;<=>?@ ';
-const TE_STEP_MS=110;
-const TE={running:false, stop:false, cur:'A', typed:''};
-function teSetStatus(msg){ const el=$('teStatus'); if(el) el.textContent=msg; }
-function teSteps(from, to){
-  const n=TE_ORDER.length, a=TE_ORDER.indexOf(from), b=TE_ORDER.indexOf(to);
-  if(a<0 || b<0) return null;
-  const fwd=(b-a+n)%n, back=(a-b+n)%n;
-  return fwd<=back ? {dir:'>', n:fwd} : {dir:'<', n:back};
-}
-async function teSendWheel(dir, n){
-  for(let i=0;i<n;i++){
-    if(TE.stop) return false;
-    await sendKey(dir);
-    await sleep(TE_STEP_MS);
-  }
-  return true;
-}
-async function teTypeName(text){
-  // Clear the field first ('.' twice deletes all, per the manual), so
-  // the cursor starts at position 1 showing 'A'.
-  await sendKey('.'); await sleep(200);
-  await sendKey('.'); await sleep(200);
-  TE.cur='A'; TE.typed='';
-  for(let i=0;i<text.length;i++){
-    if(TE.stop) return false;
-    const ch=text[i];
-    const st=teSteps(TE.cur, ch);
-    if(!st){ teSetStatus('Cannot type "'+ch+'": it is not in the radio character set. Stopped.'); return false; }
-    teSetStatus('Typing '+TE.typed+ch+' ('+(i+1)+' of '+text.length+')...');
-    if(st.n>0 && !(await teSendWheel(st.dir, st.n))) return false;
-    TE.cur=ch; TE.typed+=ch;
-    if(i<text.length-1){ await sendKey('6'); await sleep(200); TE.cur='A'; }
-  }
-  return true;
-}
-async function teTypeNum(text){
-  // Digits and '.' go straight in with the number keys.
-  TE.typed='';
-  for(let i=0;i<text.length;i++){
-    if(TE.stop) return false;
-    const ch=text[i];
-    teSetStatus('Typing '+TE.typed+ch+' ('+(i+1)+' of '+text.length+')...');
-    await sendKey(ch); await sleep(200);
-    TE.typed+=ch;
-  }
-  return true;
-}
-async function teRun(){
-  if(TE.running) return;
-  const text=$('teText').value;
-  if(!text){ teSetStatus('Type the name or frequency first.'); return; }
-  if(!S.connected && !S.demo){ teSetStatus('Connect to the radio first, or use Demo mode.'); return; }
-  const mode=$('teMode').value;
-  const isNum=/^[0-9.]+$/.test(text);
-  const useNum = mode==='num' || (mode==='auto' && isNum);
-  TE.running=true; TE.stop=false;
-  $('btnType').disabled=true; $('btnTypeStop').disabled=false;
-  try{
-    const ok = useNum ? await teTypeNum(text) : await teTypeName(text);
-    if(TE.stop) teSetStatus('Stopped. The radio shows what was typed so far.');
-    else if(ok) teSetStatus('Done typing "'+text+'". Check the radio screen, then press Save (E) to keep it, or MENU on the keypad to cancel.');
-  }finally{
-    TE.running=false;
-    $('btnType').disabled=false; $('btnTypeStop').disabled=true;
-  }
-}
-$('btnType').addEventListener('click', teRun);
-$('teText').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); teRun(); } });
-$('btnTypeStop').addEventListener('click', function(){ TE.stop=true; });
-$('btnTypeSave').addEventListener('click', function(){ sendKey('E'); });
-$('btnTypeBack').addEventListener('click', function(){ sendKey('.'); TE.cur='A'; });
 
 /* ---- keypad + volume/squelch ---- */
 document.querySelectorAll('.keypad button').forEach(function(b){
   b.addEventListener('click', function(){ sendKey(b.getAttribute('data-key')); });
 });
 
-/* ---- clickable mirror: navigate menus by clicking the screen ----
-   The radio has no touchscreen, so a click on the mirror is translated
-   into the key presses the radio understands: turn the wheel ('<' up,
-   '>' down, release-only, the same keys the keypad arrows send) to walk
-   the highlight to the clicked item, then press E to open it (or to
-   turn the item on or off on a list that shows On and Off, such as
-   Select Service Types). The mouse wheel over the mirror sends one
-   arrow per notch. Only menu screens with a highlight bar are
-   clickable; the scanning screen, the volume/squelch popups, Quick Key
-   Navigation, and confirmations do nothing. The same sendKey path runs
-   in demo mode, so demo menus navigate the same way. Steps go out
-   ~240 ms apart, matching the 5 Hz GST heartbeat, so the highlight
-   keeps up with the keys. After E, a short guard blocks another click
-   until the mirror has had time to show the new screen, so a
-   double-click cannot select the first item of the submenu that just
-   opened. A click that lands while a walk (or a wheel drain) is still
-   in flight is QUEUED, never silently dropped: it runs when the
-   current walk finishes, but only if the menu is still the same screen
-   (a toggle keeps the same screen; opening a submenu does not, so a
-   stale click is dropped instead of misfiring). The walk re-reads the
-   highlight position fresh after waiting for the wheel, and checks the
-   mirror shows the highlight on the clicked item before pressing E, so
-   E never opens or toggles the wrong item. */
-const MENU_STEP_MS=240;
-const MENU_GUARD_MS=600;
-let menuNavBusy=false;
-let menuClickPending=null;
-let wheelQueue=[], wheelBusy=false;
-function menuItemAtDiv(divIdx){
-  const ms=S.menuState; if(!ms) return -1;
-  for(let i=0;i<ms.items.length;i++){ if(ms.items[i].div===divIdx) return i; }
-  return -1;
-}
-// Screen fingerprint for a pending click: the item names only, without
-// the trailing :On / :--- state, so toggling an item does not change it.
-function menuKey(ms){
-  return ms.items.map(function(it){ return it.text.replace(/:[^:]*$/, ''); }).join('|');
-}
-function menuNavStatus(msg){
-  const el=$('menuNavStatus'); if(el) el.textContent=msg||'';
-}
-function waitForSelected(targetIdx, timeoutMs){
-  const t0=Date.now();
-  return (async function poll(){
-    while(Date.now()-t0<timeoutMs){
-      const ms=S.menuState;
-      if(ms && ms.selected===targetIdx) return true;
-      await sleep(50);
-    }
-    return false;
-  })();
-}
-async function menuNavigateTo(targetIdx){
-  const ms=S.menuState;
-  if(!ms || ms.selected<0 || targetIdx<0 || targetIdx>=ms.items.length) return;
-  if(menuNavBusy){
-    // A walk is still in flight. Queue this click instead of dropping
-    // it: it runs when the current walk finishes, but only if the menu
-    // is still the same screen.
-    menuClickPending={targetIdx:targetIdx, key:menuKey(ms)};
-    menuNavStatus('Queued: finishing the current move first...');
-    return;
-  }
-  runMenuNav(targetIdx);
-}
-async function runMenuNav(targetIdx){
-  menuNavBusy=true;
-  try{
-    // Wait for any queued wheel steps to finish first, so the two
-    // never interleave their arrows.
-    while(wheelBusy){ await sleep(50); }
-    // Re-read the menu fresh: the wheel may have moved the highlight
-    // while we waited, so the selected index from click time can be stale.
-    let ms=S.menuState;
-    if(!ms || ms.selected<0 || targetIdx<0 || targetIdx>=ms.items.length) return;
-    const startSel=ms.selected;
-    const label=ms.items[targetIdx].text.replace(/:.*$/, '').trim();
-    menuNavStatus('Moving to '+label+'...');
-    // Walk the highlight to the clicked item.
-    const steps=targetIdx-ms.selected;
-    if(steps!==0){
-      const dir=steps>0?'>':'<';
-      for(let i=0;i<Math.abs(steps);i++){
-        await sendKey(dir);
-        await sleep(MENU_STEP_MS);
-      }
-    }
-    // Let the mirror catch up (one GST heartbeat), then check the
-    // highlight really landed on the clicked item.
-    await waitForSelected(targetIdx, 500);
-    ms=S.menuState;
-    if(ms && ms.selected!==targetIdx && ms.selected!==startSel){
-      // It moved but landed short or long: one correction walk from
-      // the position the mirror actually shows.
-      const corr=targetIdx-ms.selected;
-      const cdir=corr>0?'>':'<';
-      for(let i=0;i<Math.abs(corr);i++){
-        await sendKey(cdir);
-        await sleep(MENU_STEP_MS);
-      }
-      await waitForSelected(targetIdx, 500);
-      ms=S.menuState;
-    }
-    if(!ms || ms.selected!==targetIdx){
-      // The highlight never reached the clicked item (or never moved
-      // at all). Do not press E: it would open or toggle the wrong item.
-      menuNavStatus('Highlight did not reach '+label+'. Try the keypad arrows, then click again.');
-      return;
-    }
-    // On the clicked item: E opens it, or toggles it on an On/Off list.
-    menuNavStatus('Opening '+label+'...');
-    await sendKey('E');
-    await sleep(MENU_GUARD_MS);
-  }finally{
-    menuNavBusy=false;
-    menuNavStatus('');
-    const pend=menuClickPending; menuClickPending=null;
-    if(pend){
-      const cur=S.menuState;
-      if(cur && cur.items.length && menuKey(cur)===pend.key) runMenuNav(pend.targetIdx);
-    }
-  }
-}
-function menuWheelStep(dir){
-  if(wheelQueue.length>=24) return;
-  wheelQueue.push(dir);
-  pumpWheelQueue();
-}
-async function pumpWheelQueue(){
-  if(wheelBusy) return;
-  wheelBusy=true;
-  try{
-    while(wheelQueue.length){
-      const dir=wheelQueue.shift();
-      const ms=S.menuState;
-      if(!ms || !ms.items.length || ms.selected<0){ wheelQueue.length=0; break; }
-      await sendKey(dir);
-      await sleep(MENU_STEP_MS);
-    }
-  }finally{
-    wheelBusy=false;
-  }
-}
-$('lcdMirror').addEventListener('click', function(e){
-  const ms=S.menuState;
-  if(!ms || !ms.items.length || ms.selected<0) return;
-  // No busy check here: menuNavigateTo queues a click that lands
-  // while a walk is in flight, instead of dropping it.
-  const m=$('lcdMirror');
-  const el=e.target.closest('.lcd-line, .lcd-bar');
-  if(!el || !m.contains(el)) return;
-  // Clicking the bar under the highlighted item opens it.
-  if(el.classList.contains('lcd-bar')){ menuNavigateTo(ms.selected); return; }
-  const divIdx=Array.prototype.indexOf.call(m.children, el);
-  const itemIdx=menuItemAtDiv(divIdx);
-  if(itemIdx<0) return;
-  menuNavigateTo(itemIdx);
-});
-$('lcdMirror').addEventListener('wheel', function(e){
-  const ms=S.menuState;
-  // Off a menu, the wheel scrolls the page as normal.
-  if(!ms || !ms.items.length || ms.selected<0) return;
-  e.preventDefault();
-  if(menuNavBusy) return;
-  menuWheelStep(e.deltaY>0?'>':'<');
-}, {passive:false});
 /* Volume and squelch, via the ROT key (verified in the Nov 29
    PacketLogger capture). ROT (rotary push) = '^'. Press ROT to open the
    volume popup, then turn the wheel ('>' raises, '<' lowers,
@@ -1677,24 +952,65 @@ $('sqlSlider').addEventListener('input', function(){
   requestLevel('sql', target);
 });
 
-/* ---- mute + record ---- */
-$('btnMute').addEventListener('click', function(){
-  S.muted=!S.muted;
-  $('btnMute').setAttribute('aria-pressed', String(S.muted));
-  $('btnMute').textContent=S.muted?'Unmute':'Mute';
-});
-$('btnRec').addEventListener('click', function(){
-  S.recording=!S.recording;
-  $('btnRec').setAttribute('aria-pressed', String(S.recording));
-  $('btnRec').textContent=S.recording?'Stop recording':'Record';
-  $('recBadge').hidden=!S.recording;
-  if(S.recording){ S.recChunks=[]; S.recStart=Date.now(); }
-  else if(S.recChunks.length){
-    const now=new Date();
-    S.history.unshift({time:now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit', second:'2-digit'}),
-      label:(S.currentSystem||'')+(S.currentTG?(' TG '+S.currentTG):''), text:'Recording, '+Math.round((Date.now()-S.recStart)/1000)+' seconds', rec:S.recChunks.slice(0)});
-    S.recChunks=[]; renderHistory();
+/* ---- record: one button, saves a WAV to this computer ----
+   While recording, the decoded radio audio is kept on this device.
+   Stop builds a standard WAV file (48 kHz mono, the decoded radio
+   audio) and downloads it, so it lands in the user's Downloads folder
+   on the machine they are on. Nothing is uploaded anywhere. If the
+   radio was quiet the whole time there is nothing to save, so no
+   empty file is downloaded. */
+function setRecStatus(msg){ const el=$('recStatus'); if(el) el.textContent=msg||''; }
+function pcmToWav(chunks, sampleRate){
+  let total=0; for(const c of chunks) total+=c.length;
+  const data=new Int16Array(total);
+  let off=0;
+  for(const c of chunks){
+    for(let i=0;i<c.length;i++){
+      let v=c[i]; if(v>1) v=1; if(v<-1) v=-1;
+      data[off++]=(v<0 ? v*32768 : v*32767)|0;
+    }
   }
+  const buf=new ArrayBuffer(44+data.length*2);
+  const v=new DataView(buf);
+  function str(o, txt){ for(let i=0;i<txt.length;i++) v.setUint8(o+i, txt.charCodeAt(i)); }
+  str(0,'RIFF'); v.setUint32(4, 36+data.length*2, true); str(8,'WAVE');
+  str(12,'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate*2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36,'data'); v.setUint32(40, data.length*2, true);
+  new Uint8Array(buf).set(new Uint8Array(data.buffer), 44);
+  return new Blob([buf], {type:'audio/wav'});
+}
+$('btnRec').addEventListener('click', function(){
+  if(!S.recording){
+    S.recording=true; S.recChunks=[]; S.recStart=Date.now();
+    $('btnRec').setAttribute('aria-pressed','true');
+    $('btnRec').textContent='Stop and save';
+    setRecStatus('Recording...');
+    S.recTimer=setInterval(function(){
+      setRecStatus('Recording... '+Math.floor((Date.now()-S.recStart)/1000)+' seconds');
+    }, 1000);
+    return;
+  }
+  S.recording=false;
+  if(S.recTimer){ clearInterval(S.recTimer); S.recTimer=null; }
+  $('btnRec').setAttribute('aria-pressed','false');
+  $('btnRec').textContent='Record';
+  const chunks=S.recChunks.slice(0); S.recChunks=[];
+  let samples=0; for(const c of chunks) samples+=c.length;
+  if(!samples){
+    setRecStatus('Nothing was recorded. The radio was quiet the whole time.');
+    return;
+  }
+  const blob=pcmToWav(chunks, 48000);
+  const now=new Date();
+  const pad=function(n){ return String(n).padStart(2,'0'); };
+  const name='sds150-recording-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+'.wav';
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+  setRecStatus('Saved '+name+' to your Downloads.');
 });
 
 /* ---- connection buttons ---- */
@@ -1710,122 +1026,6 @@ $('btnDemo').addEventListener('click', function(){
   if(S.demo){ startDemo(); setStatus('Demo mode: replaying a real 15-second capture from the SDS150.', true); }
   else{ stopDemo(); setStatus('Demo mode off.', false); }
 });
-
-/* ---- accessibility ---- */
-function applyTheme(){
-  const root=document.documentElement;
-  const hc=$('btnContrast').getAttribute('aria-pressed')==='true';
-  const light=$('btnLight').getAttribute('aria-pressed')==='true';
-  root.setAttribute('data-theme', hc?'hc':(light?'light':''));
-  root.setAttribute('data-huge', $('btnHuge').getAttribute('aria-pressed'));
-  root.style.fontSize=(19*S.fontScale)+'px';
-}
-$('btnContrast').addEventListener('click', function(){
-  const v=this.getAttribute('aria-pressed')!=='true';
-  this.setAttribute('aria-pressed', String(v)); applyTheme();
-});
-$('btnLight').addEventListener('click', function(){
-  const v=this.getAttribute('aria-pressed')!=='true';
-  this.setAttribute('aria-pressed', String(v)); applyTheme();
-});
-$('btnHuge').addEventListener('click', function(){
-  const v=this.getAttribute('aria-pressed')!=='true';
-  this.setAttribute('aria-pressed', String(v)); applyTheme();
-});
-$('btnBigger').addEventListener('click', function(){ S.fontScale=Math.min(2, S.fontScale+0.1); applyTheme(); });
-$('btnSmaller').addEventListener('click', function(){ S.fontScale=Math.max(0.8, S.fontScale-0.1); applyTheme(); });
-if(window.matchMedia && window.matchMedia('(prefers-contrast: more)').matches){
-  $('btnContrast').setAttribute('aria-pressed','true');
-}
-applyTheme();
-
-/* ---- caption toggles ---- */
-$('btnCap').addEventListener('click', function(){
-  S.captionsOn=!S.captionsOn;
-  this.setAttribute('aria-pressed', String(S.captionsOn));
-  this.textContent=S.captionsOn?'Captions: on':'Captions: off';
-  if(S.captionsOn) ensureWhisper();
-  else{ const t=$('capTickerText'); if(t){ t.classList.add('static'); t.textContent='Captions are off.'; } }
-});
-$('btnSpeakCap').addEventListener('click', function(){
-  S.speakCap=!S.speakCap;
-  this.setAttribute('aria-pressed', String(S.speakCap));
-});
-$('btnSpeakChan').addEventListener('click', function(){
-  S.speakChan=!S.speakChan;
-  this.setAttribute('aria-pressed', String(S.speakChan));
-});
-$('logSearch').addEventListener('input', renderHistory);
-
-/* ---- ScanPilot tie-in ---- */
-$('btnScanPilot').addEventListener('click', function(){
-  window.open('https://uniden-scanner-programming-software.vercel.app', '_blank');
-});
-$('btnPMC').addEventListener('click', function(){
-  window.open('https://www.boyandascanner.com/program-my-county.html', '_blank');
-});
-$('btnZip').addEventListener('click', async function(){
-  const zip=($('zipInput').value||'').trim();
-  const box=$('zipResults');
-  if(!/^\d{5}$/.test(zip)){ box.innerHTML='<p>Enter a 5-digit ZIP code.</p>'; return; }
-  box.innerHTML='<p>Looking up systems for '+zip+'...</p>';
-  try{
-    // Step 1: the zip action returns the location (city, state, county).
-    const res1=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({action:'zip', zip:zip})
-    });
-    const data1=await res1.json();
-    const loc=data1.result||data1;
-    const state=loc.state, county=loc.county;
-    if(!state || !county){ box.innerHTML='<p>Could not find that ZIP code. Check the number and try again.</p>'; return; }
-    // Keep the location for the site map: it centers the map here and
-    // supplies the state and county for the FCC site lookup.
-    S.zipLoc={city:loc.city||'', state:state, county:county,
-      lat:parseFloat(loc.lat)||null, lon:parseFloat(loc.lon)||null};
-    updateSiteMap();
-    box.innerHTML='<p>Found '+esc(loc.city||'')+', '+esc(county)+' County, '+esc(state)+'. Loading frequencies...</p>';
-    // Step 2: the search action returns the raw frequency rows for the county.
-    const res2=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({action:'search', state:state, county:county})
-    });
-    const data2=await res2.json();
-    const r=data2.result||data2;
-    const conv=r.conventional||[], trunk=r.trunked||[];
-    const total=conv.length+trunk.length;
-    if(!total){ box.innerHTML='<p>No frequencies found for '+esc(county)+' County, '+esc(state)+'. Try ScanPilot for the full search.</p>'; return; }
-    let html='<p><strong>'+total+' frequencies near '+zip+'.</strong> '+esc(county)+' County, '+esc(state)+': '+conv.length+' conventional and '+trunk.length+' trunked. Open ScanPilot to build the programming file, then write it to the radio over USB.</p><ul>';
-    const samples=conv.slice(0,4).map(function(c){ return (c.entity||'Unknown')+' '+ (c.freq||'')+' MHz'; })
-      .concat(trunk.slice(0,4).map(function(t){ return (t.entity||'Unknown')+' '+ (t.freq||'')+' MHz'; }));
-    samples.slice(0,8).forEach(function(s){ html+='<li>'+esc(s)+'</li>'; });
-    html+='</ul><p><button type="button" id="btnZipOpen">Open ScanPilot to program these</button></p>';
-    box.innerHTML=html;
-    const b=$('btnZipOpen'); if(b) b.addEventListener('click', function(){ window.open('https://uniden-scanner-programming-software.vercel.app','_blank'); });
-  }catch(e){
-    box.innerHTML='<p>Could not reach ScanPilot. Check your connection, or open ScanPilot directly.</p>';
-  }
-});
-/* Key-macro helper: turn a list on/off with the radio's own menu keys. */
-function listMacro(on){
-  const name=($('listName').value||'').trim();
-  if(!name){
-    $('listNote').textContent='Enter a list name first, then tap Turn list on or off.';
-    return;
-  }
-  // The helper only opens the menu. It does NOT guess the arrow presses
-  // to reach the list, because the number of presses depends on where the
-  // list sits in the menu and a wrong guess lands on the wrong item. The
-  // old version pressed MENU then E and stopped, which selected whatever
-  // the first menu item happened to be and left the radio stuck in a menu.
-  // First this opens the menu. Next use the arrow keys on the keypad to
-  // find Select Lists to Monitor and press E. Then find your list, press E
-  // to turn it on or off, then press MENU to go back to scanning.
-  $('listNote').textContent='Opening the menu for "'+name+'". Next use the arrow keys on the keypad to find Select Lists to Monitor and press E. Then find "'+name+'", press E to turn it '+(on?'on':'off')+', then press MENU to go back to scanning.';
-  sendKey('M');
-}
-$('btnListOn').addEventListener('click', function(){ listMacro(true); });
-$('btnListOff').addEventListener('click', function(){ listMacro(false); });
 
 /* ---- simulator: replays the real captured data ---- */
 let demoTimer=null, demoStart=0, demoIdx={a:0,d:0,c:0};
@@ -1999,12 +1199,7 @@ function startDemo(){
     return;
   }
   SIM=data; demoIdx={a:0,d:0,c:0}; demoStart=performance.now();
-  S.volSynced=false;
   S.demoMenu=null; S.demoHoldUntil=0; S.demoFuncUntil=0;
-  // The demo capture was recorded in St. George, UT, so the site map can
-  // show it working. A real ZIP lookup later replaces this.
-  if(!S.zipLoc) S.zipLoc={city:'St. George', state:'UT', county:'Washington', lat:37.0965, lon:-113.5684, demo:true};
-  updateSiteMap();
   // show the first display frame right away
   if(SIM.display && SIM.display.length) handleDisplayText(SIM.display[0].text, 0);
   if(SIM.chan && SIM.chan.length) handleChannelInfo(SIM.chan[0].text, 0xa2);
@@ -2032,208 +1227,10 @@ function startDemo(){
     }
   }, 50);
 }
-function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } S.demoMenu=null; S.demoHoldUntil=0; S.demoFuncUntil=0; flushCaptionChunk(); }
-
-/* ---- waterfall: live spectrum of the real decoded audio ----
-   The template's spectrum is a fake animation (random peaks). This one
-   reads the analyser tapped into the playback chain, so it shows the
-   voice audio the radio is actually sending. No audio means a flat,
-   quiet picture. The top is the spectrum right now; the strip below
-   is its scrolling history. The x axis is audio frequency (0-8 kHz),
-   not radio frequency. */
-const WF_BINS=116;
-function startWaterfall(){
-  if(S.wfRunning) return;
-  const cv=$('wfCanvas'); if(!cv || !cv.getContext) return;
-  S.wfRunning=true;
-  const ctx=cv.getContext('2d');
-  const hist=document.createElement('canvas');
-  const hctx=hist.getContext('2d');
-  let W=640, H=200, specH=116, wfTop=124;
-  function size(){
-    const r=cv.getBoundingClientRect();
-    const dpr=Math.min(2, window.devicePixelRatio||1);
-    W=Math.max(200, Math.round(r.width)||640); H=200;
-    specH=Math.round(H*0.58); wfTop=specH+8;
-    cv.width=W*dpr; cv.height=H*dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    hist.width=W; hist.height=Math.max(12, H-wfTop);
-    hctx.clearRect(0,0,hist.width,hist.height);
-  }
-  size();
-  let lastDraw=0;
-  function draw(ts){
-    requestAnimationFrame(draw);
-    if(ts-lastDraw<55) return;
-    lastDraw=ts;
-    const rw=Math.round(cv.getBoundingClientRect().width)||640;
-    if(rw!==W) size();
-    const live=performance.now()-S.lastPcmMs<1200;
-    // sample the analyser across the voice band (0-8 kHz, bins 0-341
-    // at 48 kHz sample rate, 2048 fft). No analyser or no recent
-    // audio means all zeros, a flat quiet line.
-    const vals=new Array(WF_BINS).fill(0);
-    if(S.analyser && live){
-      try{
-        const arr=new Uint8Array(S.analyser.frequencyBinCount);
-        S.analyser.getByteFrequencyData(arr);
-        for(let i=0;i<WF_BINS;i++){
-          const bin=Math.round(i/(WF_BINS-1)*341);
-          vals[i]=arr[bin]/255;
-        }
-      }catch(e){}
-    }
-    ctx.clearRect(0,0,W,H);
-    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
-    for(let i=1;i<5;i++){ const y=specH/5*i; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-    for(let i=1;i<8;i++){ const x=W/8*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,specH); ctx.stroke(); }
-    const pts=vals.map(function(v,i){ return {x:i/(WF_BINS-1)*W, y:specH-Math.max(0.02,v)*(specH-10)}; });
-    const fill=ctx.createLinearGradient(0,0,0,specH);
-    fill.addColorStop(0,'rgba(255,145,60,0.38)'); fill.addColorStop(0.6,'rgba(255,111,45,0.1)'); fill.addColorStop(1,'rgba(255,111,45,0)');
-    ctx.beginPath(); ctx.moveTo(0,specH);
-    pts.forEach(function(p){ ctx.lineTo(p.x,p.y); });
-    ctx.lineTo(W,specH); ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
-    ctx.beginPath();
-    pts.forEach(function(p,i){ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
-    ctx.strokeStyle='rgba(255,176,107,0.95)'; ctx.lineWidth=1.4;
-    ctx.shadowColor='rgba(255,111,45,0.6)'; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
-    // tuned marker: current channel frequency as a label, not an axis
-    const mx=W/2;
-    ctx.setLineDash([3,3]); ctx.strokeStyle='rgba(150,242,204,0.5)';
-    ctx.beginPath(); ctx.moveTo(mx,4); ctx.lineTo(mx,specH); ctx.stroke(); ctx.setLineDash([]);
-    // waterfall: shift history down, draw the new row
-    const rowH=2, wh=hist.height;
-    hctx.globalCompositeOperation='copy';
-    hctx.drawImage(hist,0,0,W,Math.max(1,wh-rowH),0,rowH,W,Math.max(1,wh-rowH));
-    hctx.globalCompositeOperation='source-over';
-    hctx.clearRect(0,0,W,rowH);
-    vals.forEach(function(v,i){
-      const x=i/(WF_BINS-1)*W;
-      const s=Math.max(0,v-0.14);
-      const hue=22+Math.min(120,s*140);
-      const a=Math.min(0.95,0.12+s*1.3);
-      hctx.fillStyle='hsla('+hue+',92%,'+(28+s*40)+'%,'+a+')';
-      hctx.fillRect(x,0,W/WF_BINS+1,rowH);
-    });
-    ctx.drawImage(hist,0,wfTop,W,H-wfTop);
-    ctx.fillStyle='rgba(0,0,0,0.28)';
-    ctx.fillRect(0,wfTop,W,H-wfTop);
-    ctx.drawImage(hist,0,wfTop,W,H-wfTop);
-    ctx.strokeStyle='rgba(255,255,255,0.08)';
-    ctx.beginPath(); ctx.moveTo(0,wfTop-2); ctx.lineTo(W,wfTop-2); ctx.stroke();
-    // labels: audio-frequency axis, honest about what this is
-    ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='11px monospace';
-    ctx.fillText('0',4,H-4); ctx.fillText('4 kHz',W/2-14,H-4); ctx.fillText('8 kHz',W-34,H-4);
-    const st=$('wfState'), fr=$('wfFreq');
-    if(st){
-      st.textContent=live?'Receiving audio':'Monitoring';
-      st.className=live?'live':'';
-    }
-    if(fr) fr.textContent=S.currentFreq?('Tuned '+S.currentFreq):'';
-  }
-  requestAnimationFrame(draw);
-}
-
-/* ---- site map: real FCC tower locations, never invented ----
-   The template's map is fake (hardcoded pixel sites, fake GPS lock,
-   fake Denver coordinates). This one plots only what the FCC records
-   say. It needs the user's ZIP (state, county, and your position).
-   When a transmission arrives it looks up the county's FCC sites and
-   matches the current frequency first, then the site name. No match
-   or no coordinates means the note says so plainly. */
-function haversineMi(lat1,lon1,lat2,lon2){
-  const r=3958.8, dLa=(lat2-lat1)*Math.PI/180, dLo=(lon2-lon1)*Math.PI/180;
-  const a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);
-  return 2*r*Math.asin(Math.sqrt(a));
-}
-function initSiteMap(){
-  if(typeof L==='undefined') return false;
-  try{
-    S.siteMap=L.map('siteMap').setView([39.5,-98.35],4);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,
-      attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(S.siteMap);
-    return true;
-  }catch(e){ S.siteMap=null; return false; }
-}
-function updateSiteMap(){
-  const note=$('mapNote'); if(!note) return;
-  if(typeof L==='undefined'){ note.textContent='Map did not load. Check your connection and reload the page.'; return; }
-  if(!S.siteMap && !initSiteMap()){ note.textContent='Map did not load. Check your connection and reload the page.'; return; }
-  const zl=S.zipLoc;
-  if(!zl || zl.lat==null || zl.lon==null){
-    S.siteMap.setView([39.5,-98.35],4);
-    note.textContent='Enter your ZIP code in the ScanPilot section below to place the map on your area. When a transmission comes in, the app looks up the site in the FCC records and marks it here.';
-    return;
-  }
-  S.siteMarkers.forEach(function(m){ S.siteMap.removeLayer(m); });
-  S.siteMarkers=[];
-  const you=L.marker([zl.lat,zl.lon]).addTo(S.siteMap)
-    .bindPopup(esc('You: '+(zl.city||'')+' '+(zl.state||'')));
-  S.siteMarkers.push(you);
-  const site=(S.screen&&S.screen.site)||'';
-  const freq=(S.currentFreq||'').replace(/\s*MHz/i,'');
-  const demoTag=zl.demo?' (Demo location: St. George, UT, where this capture was recorded.)':'';
-  if(!site && !freq){
-    S.siteMap.setView([zl.lat,zl.lon],10);
-    note.textContent='Map centered on '+(zl.city||'your area')+'. Waiting for a transmission to place the site.'+demoTag;
-    return;
-  }
-  const key=site+'|'+freq+'|'+(S.currentSystem||'');
-  if(key!==S.mappedSiteKey){
-    S.mappedSiteKey=key;
-    lookupSite(zl, site, freq);
-  }
-}
-async function lookupSite(zl, site, freq){
-  const note=$('mapNote');
-  const ck=zl.state+'|'+zl.county;
-  let data=S.fccCache[ck];
-  if(!data){
-    try{
-      const res=await fetch('https://uniden-scanner-programming-software.vercel.app/api/web',{
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action:'fcc', state:zl.state, county:zl.county})});
-      const d=await res.json();
-      data=(d.result||d);
-      S.fccCache[ck]=data;
-    }catch(e){ data=null; }
-  }
-  if(!data || !data.available || !Array.isArray(data.sites)){
-    note.textContent='Site location unknown for '+(site||'this site')+'. No FCC site records for '+zl.county+' County, '+zl.state+'.';
-    return;
-  }
-  const fnum=parseFloat(freq);
-  let match=null;
-  if(!isNaN(fnum)){
-    match=data.sites.find(function(s){
-      return Array.isArray(s.freqs) && s.freqs.some(function(f){ return Math.abs(parseFloat(f)-fnum)<0.001; });
-    });
-  }
-  if(!match && site){
-    const sn=site.toLowerCase();
-    match=data.sites.find(function(s){
-      const hay=((s.entity||'')+' '+(s.city||'')).toLowerCase();
-      return hay.indexOf(sn)>=0 || (s.city && sn.indexOf(s.city.toLowerCase())>=0);
-    });
-  }
-  if(!match || match.lat==null || match.lon==null){
-    note.textContent='Site location unknown for '+(site||'this site')+'. The FCC records for '+zl.county+' County have no coordinates for it.';
-    return;
-  }
-  const m=L.marker([match.lat,match.lon]).addTo(S.siteMap)
-    .bindPopup(esc((match.entity||site)+' — '+(match.city||'')));
-  S.siteMarkers.push(m);
-  const line=L.polyline([[zl.lat,zl.lon],[match.lat,match.lon]],{color:'#ffb000',weight:2,dashArray:'4 4'}).addTo(S.siteMap);
-  S.siteMarkers.push(line);
-  try{ S.siteMap.fitBounds([[zl.lat,zl.lon],[match.lat,match.lon]],{padding:[30,30]}); }catch(e){}
-  const dist=haversineMi(zl.lat,zl.lon,match.lat,match.lon);
-  note.textContent='Site: '+(match.entity||site)+' near '+(match.city||'')+' — about '+dist.toFixed(1)+' miles from you. Coordinates from FCC license records.';
-}
+function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } S.demoMenu=null; S.demoHoldUntil=0; S.demoFuncUntil=0; }
 
 /* init */
-renderHistory();
-startWaterfall();
-updateSiteMap();
+
 
 
 
