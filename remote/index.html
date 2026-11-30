@@ -125,9 +125,25 @@
   .lcd .lcd-pop{ background:var(--lcd-fg); color:var(--lcd-bg); text-shadow:none; }
   .lcd .lcd-foot{ opacity:.85; }
   .volrow{ display:flex; gap:12px; align-items:center; margin:10px 0; flex-wrap:wrap; }
-  .volrow span{ min-width:190px; }
+  .volrow span{ flex:0 0 240px; }
   .volrow input[type="range"]{ flex:1; min-width:160px; height:48px; accent-color:var(--accent); }
   .volrow .vbtn{ width:64px; height:64px; font-size:28px; }
+  /* Waterfall: dark panel in the template's style, orange trace, green
+     history strip. The canvas draws the real decoded audio spectrum. */
+  .wf-panel{ border:2px solid var(--border); border-radius:14px; background:#080b0d; padding:10px; margin:12px 0; }
+  .wf-panel canvas{ display:block; width:100%; height:200px; }
+  .wf-meta{ display:flex; justify-content:space-between; gap:12px; font-size:calc(var(--base) - 3px); color:var(--muted); margin-top:6px; }
+  .wf-meta .live{ color:var(--ok); font-weight:700; }
+  /* Keypad + waterfall side by side whenever there is room for both,
+     stacked on narrow screens. The waterfall column stretches to the
+     keypad's height, so it fills the blank space beside the keypad. */
+  .main-grid{ display:grid; grid-template-columns:1fr; }
+  @media (min-width:760px){
+    .main-grid{ grid-template-columns:minmax(0,560px) minmax(240px,1fr); gap:0 16px; align-items:stretch; }
+    .main-grid .wf-col{ display:flex; flex-direction:column; min-width:0; }
+    .main-grid .wf-col .wf-panel{ flex:1; display:flex; flex-direction:column; }
+    .main-grid .wf-col .wf-panel canvas{ flex:1; height:auto; min-height:200px; }
+  }
   .note{ font-size:calc(var(--base) - 1px); color:var(--muted); }
   .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 </style>
@@ -153,6 +169,8 @@
     <span class="note" id="recStatus" aria-live="polite"></span>
   </div>
 
+  <div class="main-grid">
+  <div>
   <h2 class="sr-desk">Keypad</h2>
   <div class="keypad" role="group" aria-label="Radio keypad">
     <button type="button" data-key="SYS" class="soft" aria-label="System">SYSTEM</button>
@@ -181,6 +199,16 @@
     <button type="button" data-key="ROT" class="fn" aria-label="Rotary push, volume and squelch">ROT</button>
   </div>
   <p class="note">Every key goes to the radio. Backlight is not mapped yet.</p>
+  </div>
+  <div class="wf-col">
+  <h2>Signal waterfall</h2>
+  <div class="wf-panel">
+    <canvas id="wfCanvas" width="640" height="200" aria-label="Live audio spectrum and waterfall"></canvas>
+    <div class="wf-meta"><span id="wfState">Monitoring</span><span id="wfFreq"></span></div>
+  </div>
+  <p class="note">A live picture of the audio coming from the radio, drawn from the sound itself. The top trace is the audio spectrum right now, and the scrolling strip below is its history. When the radio is quiet, the picture goes quiet too. This is the voice audio only, not a radio-frequency scan.</p>
+  </div>
+  </div>
 
   <h2>Playback volume and squelch</h2>
   <div class="volrow">
@@ -218,7 +246,7 @@ const S = {
   userDisconnect:false,
   appSeq:0, hSeq:0, rSeq:0, lastPeriodicSeq:0xffff,
   heartbeatTimer:null, reconnectTimer:null, reconnectDelay:1000,
-  audioCtx:null, opusDecoder:null, playGain:null, nextPlayTime:0,
+  audioCtx:null, opusDecoder:null, playGain:null, analyser:null, wfRunning:false, wfRaf:0, lastPcmMs:0, nextPlayTime:0,
   recording:false, recChunks:[], recStart:0, recTimer:null,
   lcdSoftKey:'', lastLcdText:'', demoMenu:null, demoHoldUntil:0, demoFuncUntil:0,
   currentSystem:'', currentTG:'', currentFreq:'',
@@ -556,6 +584,19 @@ function ensureAudio(){
       S.playGain.connect(S.audioCtx.destination);
     }catch(e){ S.playGain=null; }
   }
+  // Waterfall tap: an analyser between the gain node and the speakers,
+  // so the spectrum draws from the real audio the radio is sending.
+  // Everything played through the gain (live audio and log playback)
+  // passes through it. Muted means no audio is sent, so it stays quiet.
+  if(S.audioCtx && !S.analyser){
+    try{
+      S.analyser=S.audioCtx.createAnalyser();
+      S.analyser.fftSize=2048;
+      S.analyser.smoothingTimeConstant=0.5;
+      if(S.playGain){ try{ S.playGain.disconnect(); }catch(e){} S.playGain.connect(S.analyser); }
+      S.analyser.connect(S.audioCtx.destination);
+    }catch(e){ S.analyser=null; }
+  }
   if(!S.opusDecoder && ('AudioDecoder' in window)){
     try{
       S.opusDecoder=new AudioDecoder({
@@ -601,6 +642,7 @@ function audioDataToFloat32(ad){
   return out;
 }
 function onDecodedAudio(ad){
+  S.lastPcmMs=performance.now();
   const pcm=audioDataToFloat32(ad);
   ad.close();
   // record (app-local) if recording
@@ -1230,7 +1272,115 @@ function startDemo(){
 }
 function stopDemo(){ if(demoTimer){ clearInterval(demoTimer); demoTimer=null; } S.demoMenu=null; S.demoHoldUntil=0; S.demoFuncUntil=0; }
 
+/* ---- waterfall: live spectrum of the real decoded audio ----
+   The template's spectrum is a fake animation (random peaks). This one
+   reads the analyser tapped into the playback chain, so it shows the
+   voice audio the radio is actually sending. No audio means a flat,
+   quiet picture. The top is the spectrum right now; the strip below
+   is its scrolling history. The x axis is audio frequency (0-8 kHz),
+   not radio frequency. The canvas stretches to fill the column beside
+   the keypad, so its height comes from the layout, not a fixed number. */
+const WF_BINS=116;
+function startWaterfall(){
+  if(S.wfRunning) return;
+  const cv=$('wfCanvas'); if(!cv || !cv.getContext) return;
+  S.wfRunning=true;
+  const ctx=cv.getContext('2d');
+  const hist=document.createElement('canvas');
+  const hctx=hist.getContext('2d');
+  let W=640, H=200, specH=116, wfTop=124;
+  function size(){
+    const r=cv.getBoundingClientRect();
+    const dpr=Math.min(2, window.devicePixelRatio||1);
+    W=Math.max(200, Math.round(r.width)||640); H=Math.max(120, Math.round(r.height)||200);
+    specH=Math.round(H*0.58); wfTop=specH+8;
+    cv.width=W*dpr; cv.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    hist.width=W; hist.height=Math.max(12, H-wfTop);
+    hctx.clearRect(0,0,hist.width,hist.height);
+  }
+  size();
+  let lastDraw=0;
+  function draw(ts){
+    if(!S.wfRunning) return;
+    S.wfRaf=requestAnimationFrame(draw);
+    if(ts-lastDraw<55) return;
+    lastDraw=ts;
+    const rw=Math.round(cv.getBoundingClientRect().width)||640;
+    const rh=Math.round(cv.getBoundingClientRect().height)||200;
+    if(rw!==W || rh!==H) size();
+    const live=S.lastPcmMs>0 && performance.now()-S.lastPcmMs<1200;
+    // sample the analyser across the voice band (0-8 kHz, bins 0-341
+    // at 48 kHz sample rate, 2048 fft). No analyser or no recent
+    // audio means all zeros, a flat quiet line.
+    const vals=new Array(WF_BINS).fill(0);
+    if(S.analyser && live){
+      try{
+        const arr=new Uint8Array(S.analyser.frequencyBinCount);
+        S.analyser.getByteFrequencyData(arr);
+        for(let i=0;i<WF_BINS;i++){
+          const bin=Math.round(i/(WF_BINS-1)*341);
+          vals[i]=arr[bin]/255;
+        }
+      }catch(e){}
+    }
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+    for(let i=1;i<5;i++){ const y=specH/5*i; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    for(let i=1;i<8;i++){ const x=W/8*i; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,specH); ctx.stroke(); }
+    const pts=vals.map(function(v,i){ return {x:i/(WF_BINS-1)*W, y:specH-Math.max(0.02,v)*(specH-10)}; });
+    const fill=ctx.createLinearGradient(0,0,0,specH);
+    fill.addColorStop(0,'rgba(255,145,60,0.38)'); fill.addColorStop(0.6,'rgba(255,111,45,0.1)'); fill.addColorStop(1,'rgba(255,111,45,0)');
+    ctx.beginPath(); ctx.moveTo(0,specH);
+    pts.forEach(function(p){ ctx.lineTo(p.x,p.y); });
+    ctx.lineTo(W,specH); ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+    ctx.beginPath();
+    pts.forEach(function(p,i){ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+    ctx.strokeStyle='rgba(255,176,107,0.95)'; ctx.lineWidth=1.4;
+    ctx.shadowColor='rgba(255,111,45,0.6)'; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+    // tuned marker: current channel frequency as a label, not an axis
+    const mx=W/2;
+    ctx.setLineDash([3,3]); ctx.strokeStyle='rgba(150,242,204,0.5)';
+    ctx.beginPath(); ctx.moveTo(mx,4); ctx.lineTo(mx,specH); ctx.stroke(); ctx.setLineDash([]);
+    // waterfall: shift history down, draw the new row
+    const rowH=2, wh=hist.height;
+    hctx.globalCompositeOperation='copy';
+    hctx.drawImage(hist,0,0,W,Math.max(1,wh-rowH),0,rowH,W,Math.max(1,wh-rowH));
+    hctx.globalCompositeOperation='source-over';
+    hctx.clearRect(0,0,W,rowH);
+    vals.forEach(function(v,i){
+      const x=i/(WF_BINS-1)*W;
+      const s=Math.max(0,v-0.14);
+      const hue=22+Math.min(120,s*140);
+      const a=Math.min(0.95,0.12+s*1.3);
+      hctx.fillStyle='hsla('+hue+',92%,'+(28+s*40)+'%,'+a+')';
+      hctx.fillRect(x,0,W/WF_BINS+1,rowH);
+    });
+    ctx.drawImage(hist,0,wfTop,W,H-wfTop);
+    ctx.fillStyle='rgba(0,0,0,0.28)';
+    ctx.fillRect(0,wfTop,W,H-wfTop);
+    ctx.drawImage(hist,0,wfTop,W,H-wfTop);
+    ctx.strokeStyle='rgba(255,255,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(0,wfTop-2); ctx.lineTo(W,wfTop-2); ctx.stroke();
+    // labels: audio-frequency axis, honest about what this is
+    ctx.fillStyle='rgba(255,255,255,0.45)'; ctx.font='11px monospace';
+    ctx.fillText('0',4,H-4); ctx.fillText('4 kHz',W/2-14,H-4); ctx.fillText('8 kHz',W-34,H-4);
+    const st=$('wfState'), fr=$('wfFreq');
+    if(st){
+      st.textContent=live?'Receiving audio':'Monitoring';
+      st.className=live?'live':'';
+    }
+    if(fr) fr.textContent=S.currentFreq?('Tuned '+S.currentFreq):'';
+  }
+  S.wfRaf=requestAnimationFrame(draw);
+}
+function stopWaterfall(){
+  S.wfRunning=false;
+  if(S.wfRaf){ try{ cancelAnimationFrame(S.wfRaf); }catch(e){} S.wfRaf=0; }
+}
+
 /* init */
+startWaterfall();
 
 
 
