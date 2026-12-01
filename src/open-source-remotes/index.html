@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Source Scanner Remotes: Control Your SDS100, SDS150, or SDS200 From Your Browser</title>
+  <meta name="description" content="Three free, open source remotes for Uniden scanners. Control your SDS150 over Bluetooth, your SDS100 or SDS200 over a USB cable, or your SDS200 over your home network with live audio. No app to install, code on GitHub." />
+  <link rel="canonical" href="https://www.boyandascanner.com/open-source-remotes/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta property="og:title" content="Open Source Scanner Remotes: SDS100, SDS150, SDS200" />
+  <meta property="og:description" content="Three free, open source remotes for Uniden scanners. Bluetooth, USB, or network, all in your browser. No app to install, code on GitHub." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.boyandascanner.com/open-source-remotes/" />
+  <meta property="og:site_name" content="Boy and a Scanner" />
+  <style>
+    :root{ --bg:#0b0e14; --surface:#141821; --border:#454b56; --fg:#e8e6e1; --muted:#9aa0ab; --accent:#ffb000; }
+    *{ box-sizing:border-box; }
+    body{ margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:17px; line-height:1.6; }
+    .wrap{ max-width:720px; margin:0 auto; padding:32px 20px 48px; }
+    h1{ font-size:30px; line-height:1.25; margin:0 0 8px; }
+    h1 .brand{ color:var(--accent); }
+    h2{ font-size:21px; margin:32px 0 8px; }
+    p{ margin:10px 0; }
+    a{ color:var(--accent); }
+    .lede{ color:var(--muted); font-size:19px; }
+    .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin:20px 0; }
+    .card h2{ margin-top:0; }
+    .btn{ display:inline-block; background:var(--accent); color:#181200; font-weight:700; text-decoration:none; border-radius:10px; padding:12px 20px; margin:8px 8px 8px 0; }
+    .btn.ghost{ background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    .muted{ color:var(--muted); }
+    table{ width:100%; border-collapse:collapse; margin:16px 0; font-size:16px; }
+    th, td{ border:1px solid var(--border); padding:10px 12px; text-align:left; }
+    th{ background:#1e293b; }
+    .page-footer{ margin-top:36px; padding-top:16px; border-top:1px solid var(--border); text-align:center; font-size:15px; color:var(--muted); }
+    .page-footer a{ color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="https://www.boyandascanner.com/">Boy and a Scanner</a></p>
+    <h1>Open source scanner remotes <span class="brand">for the SDS100, SDS150, and SDS200</span></h1>
+    <p class="lede">Three free remotes that put your Uniden scanner in your browser. No app to install, no account, no paywall. The code is on GitHub for anyone to use, fork, and make better.</p>
+    <p>I built the first one because I wanted a remote that just works in a browser, and the code is all mine to share, so now it is yours too. Each remote below is a separate open source project.</p>
+
+    <div class="card">
+      <h2>SDS150 Community Remote</h2>
+      <p>Controls your SDS150 over Bluetooth. Live display mirror, the full keypad, volume and squelch sliders, a waterfall, and recording, all in one page.</p>
+      <p>Works in Chrome or Edge on Windows, Mac, or Android. It does not work on iPhone, because Apple blocks Web Bluetooth.</p>
+      <p><a class="btn" href="https://www.boyandascanner.com/remote/">Open the SDS150 remote</a><a class="btn ghost" href="https://github.com/tfs2006/sds150-community-remote">Code on GitHub</a></p>
+    </div>
+
+    <div class="card">
+      <h2>SDS100 and SDS200 USB Remote</h2>
+      <p>Controls your SDS100 or SDS200 over a USB cable. Live display mirror, the full keypad, and volume and squelch sliders, in one page.</p>
+      <p>Plug the radio into your computer, set the radio to Serial Port mode, and open the page in Chrome or Edge. There is no audio over the cable, so the sound still comes out of the radio. It does not work on iPhone.</p>
+      <p><a class="btn" href="https://www.boyandascanner.com/remote-sds100-sds200/">Open the USB remote</a><a class="btn ghost" href="https://github.com/tfs2006/sds100-sds200-remote">Code on GitHub</a></p>
+    </div>
+
+    <div class="card">
+      <h2>SDS200 Network Remote</h2>
+      <p>Controls your SDS200 over your home network, with live audio in the page. Live display mirror, the full keypad, volume and squelch sliders, a Listen button for live audio, and a Record button that saves what you hear as a WAV file.</p>
+      <p>This one is not a plain page you just open. A browser page cannot talk to the radio over the network by itself, so a small bridge program runs on your computer and does the talking. Setup takes about five minutes.</p>
+      <p><a class="btn" href="https://www.boyandascanner.com/sds200-network-remote/">Setup and details</a><a class="btn ghost" href="https://github.com/tfs2006/sds200-network-remote">Code on GitHub</a></p>
+    </div>
+
+    <h2>Which remote is yours</h2>
+    <table>
+      <tr><th>Radio</th><th>How it connects</th><th>Audio in the page</th><th>Where it runs</th></tr>
+      <tr><td>SDS150</td><td>Bluetooth</td><td>Yes</td><td>Chrome or Edge on Windows, Mac, or Android</td></tr>
+      <tr><td>SDS100</td><td>USB cable</td><td>No, sound from the radio</td><td>Chrome or Edge on a computer</td></tr>
+      <tr><td>SDS200</td><td>USB cable, or network cable</td><td>Yes, on the network version only</td><td>Chrome or Edge on a computer</td></tr>
+    </table>
+
+    <h2>What open source means here</h2>
+    <p>All three projects are free to use, and the full code is published on GitHub under the AGPLv3 license. Take it, fork it, make it better. If you fix something or add a feature, a pull request is welcome.</p>
+    <p>Nothing is sold and nothing is tracked. The Bluetooth and USB remotes run entirely in your browser. The network remote's bridge runs on your own computer. There is no account to make and no license key.</p>
+    <p>The SDS150 remote is built on the real Bluetooth protocol, worked out from a capture of the official app talking to my own SDS150. The USB and network remotes use Uniden's own published serial and network commands.</p>
+
+    <h2>Honest limits</h2>
+    <p>The USB remote has no audio. The cable carries control and the display only, so the sound still comes out of the radio.</p>
+    <p>The network remote is SDS200 only. The SDS100 has no Ethernet port and no network audio. The radio streams 8 kHz mono audio, telephone quality. That is what the radio sends, so voices will sound like a phone call, not like a podcast.</p>
+    <p>None of the three work on iPhone. Apple blocks Web Bluetooth, and the USB and network versions need a computer.</p>
+    <p>The SDS150 remote has been tested live on my own SDS150. The USB and network remotes are brand new and have not been tested on a real radio yet. If you try one, please let me know whether the display fills in, the keys work, and the audio plays.</p>
+
+    <h2>If your radio has nothing to scan yet</h2>
+    <p>A remote is only useful once the radio is programmed. <a href="https://uniden-scanner-programming-software.vercel.app/">ScanPilot</a> programs your county for free, right in your browser. Or I will program it for you with <a href="https://www.boyandascanner.com/program-my-county.html">Program My County</a>.</p>
+
+    <footer class="page-footer">
+      <a href="https://www.boyandascanner.com/remote/">SDS150 remote</a>
+      <span aria-hidden="true"> | </span>
+      <a href="https://www.boyandascanner.com/remote-sds100-sds200/">USB remote</a>
+      <span aria-hidden="true"> | </span>
+      <a href="https://www.boyandascanner.com/sds200-network-remote/">Network remote</a>
+      <span aria-hidden="true"> | </span>
+      <a href="https://buymeacoffee.com/boyandascanner">Buy me a coffee</a>
+    </footer>
+  </div>
+</body>
+</html>
