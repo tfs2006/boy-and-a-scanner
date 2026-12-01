@@ -145,6 +145,8 @@
     .main-grid .wf-col .wf-panel canvas{ flex:1; height:auto; min-height:200px; }
   }
   .note{ font-size:calc(var(--base) - 1px); color:var(--muted); }
+  .page-footer{ margin-top:28px; padding-top:16px; border-top:1px solid var(--border); text-align:center; font-size:calc(var(--base) - 1px); color:var(--muted); }
+  .page-footer a{ color:var(--accent); }
   .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 </style>
 </head>
@@ -225,6 +227,11 @@
     <button class="vbtn" type="button" id="sqlUp" aria-label="Squelch up">+</button>
     <span id="sqlVal" aria-live="polite">Squelch 2</span>
   </div>
+  <footer class="page-footer">
+    <a href="https://www.boyandascanner.com/remote-sds100-sds200/">SDS100 and SDS200 remote</a>
+    <span aria-hidden="true"> | </span>
+    <a href="https://buymeacoffee.com/boyandascanner">Buy me a coffee</a>
+  </footer>
   </div>
 </div>
 <script>
