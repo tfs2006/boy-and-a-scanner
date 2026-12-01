@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SDS200 Network Remote: Control Your SDS200 From Your Browser, With Live Audio</title>
+  <meta name="description" content="Control your Uniden SDS200 scanner from your browser over your home network, with live audio in the page. Free and open source from Boy and a Scanner. SDS200 only." />
+  <link rel="canonical" href="https://www.boyandascanner.com/sds200-network-remote/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta property="og:title" content="SDS200 Network Remote: Control Your SDS200 From Your Browser, With Live Audio" />
+  <meta property="og:description" content="Control your Uniden SDS200 scanner from your browser over your home network, with live audio in the page. Free and open source from Boy and a Scanner." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.boyandascanner.com/sds200-network-remote/" />
+  <meta property="og:site_name" content="Boy and a Scanner" />
+  <style>
+    :root{ --bg:#0b0e14; --surface:#141821; --border:#454b56; --fg:#e8e6e1; --muted:#9aa0ab; --accent:#ffb000; }
+    *{ box-sizing:border-box; }
+    body{ margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; font-size:17px; line-height:1.6; }
+    .wrap{ max-width:720px; margin:0 auto; padding:32px 20px 48px; }
+    h1{ font-size:30px; line-height:1.25; margin:0 0 8px; }
+    h1 .brand{ color:var(--accent); }
+    h2{ font-size:21px; margin:32px 0 8px; }
+    p{ margin:10px 0; }
+    a{ color:var(--accent); }
+    .lede{ color:var(--muted); font-size:19px; }
+    .card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; margin:20px 0; }
+    .card h2{ margin-top:0; }
+    ol{ margin:10px 0; padding-left:22px; }
+    ol li{ margin:10px 0; }
+    code{ background:#23272f; border:1px solid var(--border); border-radius:6px; padding:2px 7px; font-size:15px; word-break:break-all; }
+    .btn{ display:inline-block; background:var(--accent); color:#181200; font-weight:700; text-decoration:none; border-radius:10px; padding:12px 20px; margin:8px 0; }
+    .muted{ color:var(--muted); }
+    .page-footer{ margin-top:36px; padding-top:16px; border-top:1px solid var(--border); text-align:center; font-size:15px; color:var(--muted); }
+    .page-footer a{ color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="https://www.boyandascanner.com/">Boy and a Scanner</a></p>
+    <h1>SDS200 Network Remote <span class="brand">with live audio</span></h1>
+    <p class="lede">Control your Uniden SDS200 from your browser over your home network, and hear it in the page. Free and open source. SDS200 only.</p>
+    <p>The page shows the radio's display, has the full keypad, volume and squelch sliders, a Listen button for live audio, and a Record button that saves what you hear as a WAV file.</p>
+    <p><a class="btn" href="https://github.com/tfs2006/sds200-network-remote">Get the code on GitHub</a></p>
+
+    <div class="card">
+      <h2>What you need</h2>
+      <p>An SDS200 with its Ethernet cable plugged into your home network. A computer on the same network. Python 3.11 or newer on that computer.</p>
+      <p>This is not a plain web page you just open. A browser page cannot talk to the radio over the network by itself, so a small bridge program runs on your computer and does the talking. The setup below takes about five minutes.</p>
+    </div>
+
+    <h2>Setup</h2>
+    <ol>
+      <li>Download the code from <a href="https://github.com/tfs2006/sds200-network-remote">GitHub</a> (green Code button, then Download ZIP) and unzip it.</li>
+      <li>Open a terminal in that folder. Make a virtual environment and install the dependencies. On Mac or Linux: <code>python3 -m venv .venv</code> then <code>.venv/bin/pip install -r requirements.txt</code>. On Windows: <code>py -m venv .venv</code> then <code>.venv\Scripts\pip install -r requirements.txt</code>.</li>
+      <li>Run the bridge. On Mac or Linux: <code>.venv/bin/python bridge.py</code>. On Windows: <code>.venv\Scripts\python bridge.py</code>.</li>
+      <li>Open <code>http://localhost:8765</code> in Chrome, Edge, or Opera on that same computer.</li>
+      <li>Type the radio's IP address and click Connect to radio. If you do not know the address, click Find my scanner and the bridge will look for it on your network. Click Listen to hear the radio through the page.</li>
+    </ol>
+
+    <h2>Honest limits</h2>
+    <p>SDS200 only. The SDS100 has no Ethernet port and no network audio, so this remote cannot work with it. For the SDS100, and for the SDS200 over a USB cable, use the <a href="https://www.boyandascanner.com/remote-sds100-sds200/">USB remote</a> instead. The SDS150 has its own <a href="https://www.boyandascanner.com/remote/">Bluetooth remote</a>.</p>
+    <p>The radio streams 8 kHz mono audio, telephone quality. That is what the radio sends, so voices will sound like a phone call, not like a podcast.</p>
+    <p>Keep it on a trusted home network. The radio's network protocol has no password on it, so anyone on your network who knows the radio's IP can control it. Never expose it to the internet.</p>
+    <p>This is brand new and has not been tested on a real radio yet. If you try it, please let me know whether the display fills in, the keys work, and the audio plays.</p>
+
+    <footer class="page-footer">
+      <a href="https://github.com/tfs2006/sds200-network-remote">Code on GitHub</a>
+      <span aria-hidden="true"> | </span>
+      <a href="https://www.boyandascanner.com/remote-sds100-sds200/">USB remote</a>
+      <span aria-hidden="true"> | </span>
+      <a href="https://www.boyandascanner.com/remote/">SDS150 remote</a>
+      <span aria-hidden="true"> | </span>
+      <a href="https://buymeacoffee.com/boyandascanner">Buy me a coffee</a>
+    </footer>
+  </div>
+</body>
+</html>
