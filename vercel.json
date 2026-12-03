@@ -6,6 +6,51 @@
 			"source": "/frequencies/",
 			"destination": "/frequencies",
 			"permanent": true
+		},
+		{
+			"source": "/baas-v1",
+			"destination": "/baas-v1/",
+			"permanent": true
+		},
+		{
+			"source": "/blog",
+			"destination": "/blog/",
+			"permanent": true
+		},
+		{
+			"source": "/blog/ai-radio-scanning",
+			"destination": "/blog/ai-radio-scanning/",
+			"permanent": true
+		},
+		{
+			"source": "/blog/police-scanner-encryption",
+			"destination": "/blog/police-scanner-encryption/",
+			"permanent": true
+		},
+		{
+			"source": "/open-source-remotes",
+			"destination": "/open-source-remotes/",
+			"permanent": true
+		},
+		{
+			"source": "/remote",
+			"destination": "/remote/",
+			"permanent": true
+		},
+		{
+			"source": "/remote-sds100-sds200",
+			"destination": "/remote-sds100-sds200/",
+			"permanent": true
+		},
+		{
+			"source": "/sds200-network-remote",
+			"destination": "/sds200-network-remote/",
+			"permanent": true
+		},
+		{
+			"source": "/uniden-sds100-programming-alerts-and-tones-baas-tutorial",
+			"destination": "/uniden-sds100-programming-alerts-and-tones-baas-tutorial/",
+			"permanent": true
 		}
 	],
 	"rewrites": [
