@@ -2,6 +2,7 @@ module.exports = function (eleventyConfig) {
     // Pass through copy for static assets
     eleventyConfig.addPassthroughCopy("src/**/*.svg");
     eleventyConfig.addPassthroughCopy("src/**/*.png");
+    eleventyConfig.addPassthroughCopy("src/**/*.pdf");
     eleventyConfig.addPassthroughCopy("src/**/*.jpg");
     eleventyConfig.addPassthroughCopy("src/**/*.jpeg");
     eleventyConfig.addPassthroughCopy("src/robots.txt");
