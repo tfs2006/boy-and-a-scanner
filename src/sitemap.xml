@@ -223,6 +223,12 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.boyandascanner.com/oregon-database.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.boyandascanner.com/pennsylvania-database.html</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
@@ -230,6 +236,18 @@
   </url>
   <url>
     <loc>https://www.boyandascanner.com/texas-database.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.boyandascanner.com/virginia-database.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://www.boyandascanner.com/washington-database.html</loc>
     <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>

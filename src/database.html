@@ -119,7 +119,7 @@
         <a class="navlink" data-match="/" href="/">Home</a>
         <a class="navlink" data-match="/sds100-complete-manual.html" href="/sds100-complete-manual.html">Start Here</a>
         <a class="navlink" data-match="/sds100-sentinel-programming.html,/sds100-p25-programming.html,/sds100-dmr-programming.html,/sds100-nxdn-programming.html,/sds100-provoice-programming.html" href="/sds100-sentinel-programming.html">Programming</a>
-        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-database.html,/arizona-aps-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/michigan-database.html,/montana-database.html,/nevada-database.html,/north-carolina-database.html,/ohio-database.html,/pennsylvania-database.html,/texas-database.html" href="/database.html">State Database</a>
+        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-aps-database.html,/arizona-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/michigan-database.html,/montana-database.html,/nevada-database.html,/north-carolina-database.html,/ohio-database.html,/oregon-database.html,/pennsylvania-database.html,/texas-database.html,/virginia-database.html,/washington-database.html" href="/database.html">State Database</a>
         <a class="navlink" data-match="/antenna-guide.html,/sds100-700-800-mhz-stubby-antenna.html,/sds100-stock-wideband-antenna.html,/sds100-triband-antenna.html,/sds100-uhf-whip-antenna.html,/sds100-vhf-high-telescoping-whip-antenna.html,/sds100-battery.html,/sds100-gps-receiver.html,/sds100-earpiece-headphones.html,/sds100-microsd-card.html" href="/antenna-guide.html">Accessories</a>
         <a class="navlink" data-match="/sds100-vs-sds200.html,/uniden-sds150.html" href="/sds100-vs-sds200.html">Compare</a>
         <a class="navlink" data-match="/blog/" href="/blog/">Blog</a>
@@ -164,7 +164,7 @@
   </section>
 
   <div class="callout" style="margin-bottom:24px">
-    <strong>Currently available:</strong> Arizona (AZ WINS · P25 Phase II, APS Corporation · P25 Phase II), Idaho (ICAWIN · P25 Phase I), Nevada (NSRS · P25 Phase II), Florida (SLERS · P25 Phase II), Illinois (STARCOM21 · P25 Phase II), Montana (PSCN · P25 Phase II), Colorado (DTRS · P25 Phase I), Alaska (ALMR · P25 Phase II), California (CRIS · P25 Phase II), Michigan (MPSCS · P25 Phase II), Ohio (MARCS-IP · P25 Phase I), Texas (TxWARN · P25 Phase II), Pennsylvania (PA-STARNet · P25 Phase II), and North Carolina (VIPER · P25 Phase II). More states added regularly — check back soon.
+    <strong>Currently available:</strong> Arizona (AZ WINS · P25 Phase II, APS Corporation · P25 Phase II), Idaho (ICAWIN · P25 Phase I), Nevada (NSRS · P25 Phase II), Florida (SLERS · P25 Phase II), Illinois (STARCOM21 · P25 Phase II), Montana (PSCN · P25 Phase II), Colorado (DTRS · P25 Phase I), Alaska (ALMR · P25 Phase II), California (CRIS · P25 Phase II), Michigan (MPSCS · P25 Phase II), Ohio (MARCS-IP · P25 Phase I), Texas (TxWARN · P25 Phase II), Pennsylvania (PA-STARNet · P25 Phase II), North Carolina (VIPER · P25 Phase II), Oregon (OSRP · P25 Phase II), Virginia (STARS · P25 Phase II), and Washington (WSDOT · P25 Phase II). More states added regularly. Check back soon.
   </div>
 
   <div class="map-container" style="max-width: 959px; margin: 0 auto 32px; text-align: center;">
@@ -640,6 +640,21 @@ Place this code in the empty space below. */
         <div class="dsc-system">VIPER · Sysid: 1FC · WACN: BEE00</div>
         <div class="dsc-meta">Project 25 Phase II &nbsp;·&nbsp; Statewide NC &nbsp;·&nbsp; 245 Sites</div>
       </a>
+      <a class="db-state-card" href="/oregon-database.html">
+        <div class="dsc-state">Oregon</div>
+        <div class="dsc-system">OSRP · Sysid: 00A · WACN: 9254A</div>
+        <div class="dsc-meta">Project 25 Phase II &nbsp;·&nbsp; Statewide OR &nbsp;·&nbsp; 48 Sites</div>
+      </a>
+      <a class="db-state-card" href="/virginia-database.html">
+        <div class="dsc-state">Virginia</div>
+        <div class="dsc-system">STARS · Sysid: 19E · WACN: BEE00</div>
+        <div class="dsc-meta">Project 25 Phase II &nbsp;·&nbsp; Statewide VA &nbsp;·&nbsp; 63 Sites</div>
+      </a>
+      <a class="db-state-card" href="/washington-database.html">
+        <div class="dsc-state">Washington</div>
+        <div class="dsc-system">WSDOT · Sysid: 03D-042 · WACN: C7D5A</div>
+        <div class="dsc-meta">Project 25 Phase II &nbsp;·&nbsp; Statewide WA &nbsp;·&nbsp; 124 Sites</div>
+      </a>
     </div>
   </div>
 </div>
@@ -660,7 +675,10 @@ document.addEventListener('DOMContentLoaded', () => {
     oh: '/ohio-database.html',
     tx: '/texas-database.html',
     pa: '/pennsylvania-database.html',
-    nc: '/north-carolina-database.html'
+    nc: '/north-carolina-database.html',
+    va: '/virginia-database.html',
+    or: '/oregon-database.html',
+    wa: '/washington-database.html'
   };
 
   const wrapper = document.getElementById('usa-map-wrapper');
