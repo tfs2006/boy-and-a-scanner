@@ -1,0 +1,2237 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5730788559971348"
+     crossorigin="anonymous"></script>
+<meta charset="UTF-8">
+<link rel="canonical" href="https://www.boyandascanner.com/pennsylvania-database.html" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PA-STARNet · Pennsylvania P25 Phase II · Boy and a Scanner</title>
+<link rel="stylesheet" href="/css/style.css" />
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Page ── */
+html, body {
+  min-height: 100%;
+  background: #06090f;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+body { padding: 28px 16px 56px; gap: 0; }
+
+.page-hdr {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.page-hdr h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #00b8ff;
+  letter-spacing: .05em;
+}
+.page-hdr p {
+  font-size: .75rem;
+  color: #4a6888;
+  margin-top: 3px;
+}
+
+.wrapper {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.stage {
+  width: 100%;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 50px rgba(0,184,255,.15), 0 6px 32px rgba(0,0,0,.7);
+  background: #0d1120;
+  aspect-ratio: 9 / 16;
+}
+
+.track-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  height: 100%;
+  transition: transform .4s cubic-bezier(.77,0,.175,1);
+  will-change: transform;
+}
+
+.slide {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #0d1120;
+  overflow: hidden;
+}
+
+.bar { flex: 0 0 5px; width: 100%; }
+.top-bar { background: linear-gradient(90deg,#00b8ff,#0055cc); }
+.bot-bar { background: linear-gradient(90deg,#0055cc,#00b8ff); }
+
+/* Title slide */
+.title-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 20px 20px;
+  background: linear-gradient(160deg,#111c38 0%,#0d1120 100%);
+  text-align: center;
+  overflow: hidden;
+}
+.t-name { font-size: .88rem; font-weight: 700; color: #d0e8ff; line-height: 1.35; }
+.t-abbr { font-size: 2.6rem; font-weight: 800; color: #00b8ff; letter-spacing: .1em; text-shadow: 0 0 28px rgba(0,184,255,.4); line-height: 1; }
+.t-state { font-size: .8rem; color: #00b8ff; font-weight: 500; }
+.t-brand { font-size: .72rem; color: #44cc6a; }
+.t-pills { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.pill { background: #1a2a50; color: #80aade; font-size: .62rem; padding: 3px 9px; border-radius: 20px; border: 1px solid #243868; font-family: 'Courier New', monospace; }
+.pill.dim { color: #3a5070; border-color: #182438; background: #0e1828; }
+.t-hint { font-size: .6rem; color: #283a58; margin-top: 6px; }
+
+/* County slide */
+.chead { flex: 0 0 auto; background: #101c3c; padding: 9px 14px 7px; border-bottom: 1px solid #1c3060; }
+.c-county { font-size: 1.1rem; font-weight: 800; color: #00b8ff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-sub { font-size: .58rem; color: #44cc6a; margin-top: 1px; }
+
+.cbody { flex: 1 1 0; overflow-y: auto; overflow-x: hidden; padding: 8px 10px; min-height: 0; scrollbar-width: thin; scrollbar-color: #1e3060 transparent; }
+.cbody::-webkit-scrollbar { width: 3px; }
+.cbody::-webkit-scrollbar-thumb { background: #1e3060; border-radius: 2px; }
+
+.sblock { border: 1px solid #182e54; border-radius: 7px; margin-bottom: 8px; overflow: hidden; }
+.sblock:last-child { margin-bottom: 0; }
+
+.shead { background: #112040; padding: 5px 9px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #182e54; }
+.sid { font-family: 'Courier New', monospace; font-size: .55rem; background: #091828; color: #3a6898; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+.sname { font-size: .68rem; font-weight: 600; color: #b8d0ee; line-height: 1.2; }
+
+.sfreqs { padding: 0; }
+.flabel { font-size: .55rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 4px 8px 2px; margin: 0; }
+.clabel { color: #ffc020; background: rgba(255,160,0,.07); }
+.rlabel { color: #82beed; background: rgba(80,160,255,.04); }
+
+.fgrid { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px 7px 7px; }
+.fc, .fr { font-family: 'Courier New', monospace; font-size: .62rem; padding: 2px 6px; border-radius: 4px; white-space: nowrap; line-height: 1.4; }
+.fc { color: #ffc020; background: #281800; border: 1px solid #402800; }
+.fc sup { color: #ff8c00; font-weight: 800; font-size: .65em; }
+.fr { color: #82beed; background: #071628; border: 1px solid #152440; }
+
+.cfoot { flex: 0 0 auto; background: #0b1428; border-top: 1px solid #182848; padding: 4px 12px; display: flex; justify-content: space-between; align-items: center; }
+.cfoot span { font-family: 'Courier New', monospace; font-size: .5rem; color: #2e4868; }
+
+/* Controls */
+.counter { font-family: 'Courier New', monospace; font-size: .72rem; color: #2e4870; margin-top: 12px; text-align: center; height: 16px; }
+.controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; width: 100%; }
+.btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid #1a3060; background: #101c38; color: #00b8ff; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, box-shadow .2s; flex-shrink: 0; user-select: none; }
+.btn:hover { background: #182e58; box-shadow: 0 0 10px rgba(0,184,255,.25); }
+.btn:active { transform: scale(.93); }
+.btn:disabled { opacity: .2; cursor: default; }
+.jump { flex: 1; background: #0c1428; border: 1px solid #182848; color: #5888b8; font-size: .68rem; font-family: 'Segoe UI', system-ui, sans-serif; padding: 8px 10px; border-radius: 8px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23385880'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+.dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 12px; max-width: 390px; padding: 0 4px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #1a2e50; cursor: pointer; transition: all .2s; flex-shrink: 0; }
+.dot.active { background: #00b8ff; width: 18px; border-radius: 4px; box-shadow: 0 0 5px rgba(0,184,255,.5); }
+.dot:hover { background: #264880; }
+
+.slide-lbl { font-size: .62rem; color: #243850; font-family: 'Courier New', monospace; text-align: center; margin-top: 5px; height: 14px; }
+
+.back-link { font-size: .65rem; color: #3a6898; text-decoration: none; margin-bottom: 14px; display: inline-block; }
+.back-link:hover { color: #00b8ff; }
+
+/* Site header nav (canonical) */
+header { width: 100%; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/brand-mark.svg" width="24" height="24" alt="Boy and a Scanner" decoding="async" loading="eager" />
+        <span class="brand-text">Boy and a Scanner</span>
+      </a>
+      <button id="navToggle" aria-expanded="false" aria-controls="topnav" aria-label="Toggle navigation">
+        <span class="hamburger"><span></span><span></span><span></span></span>
+      </button>
+      <nav id="topnav" aria-label="Main navigation">
+        <a class="navlink" data-match="/" href="/">Home</a>
+        <a class="navlink" data-match="/sds100-complete-manual.html" href="/sds100-complete-manual.html">Start Here</a>
+        <a class="navlink" data-match="/sds100-sentinel-programming.html,/sds100-p25-programming.html,/sds100-dmr-programming.html,/sds100-nxdn-programming.html,/sds100-provoice-programming.html" href="/sds100-sentinel-programming.html">Programming</a>
+        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-database.html,/arizona-aps-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/michigan-database.html,/montana-database.html,/nevada-database.html,/north-carolina-database.html,/ohio-database.html,/pennsylvania-database.html,/texas-database.html" href="/database.html">State Database</a>
+        <a class="navlink" data-match="/antenna-guide.html,/sds100-700-800-mhz-stubby-antenna.html,/sds100-stock-wideband-antenna.html,/sds100-triband-antenna.html,/sds100-uhf-whip-antenna.html,/sds100-vhf-high-telescoping-whip-antenna.html,/sds100-battery.html,/sds100-gps-receiver.html,/sds100-earpiece-headphones.html,/sds100-microsd-card.html" href="/antenna-guide.html">Accessories</a>
+        <a class="navlink" data-match="/sds100-vs-sds200.html,/uniden-sds150.html" href="/sds100-vs-sds200.html">Compare</a>
+        <a class="navlink" data-match="/blog/" href="/blog/">Blog</a>
+        <a class="navlink" data-match="/what-i-heard-this-week.html" href="/what-i-heard-this-week.html">Weekly Briefing</a>
+        <a class="cta nav-cta" href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder</a>
+        <a class="navlink navlink-secondary" href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=button&utm_campaign=sds100_site&utm_content=nav_store" target="_blank" rel="noopener">Store</a>
+      </nav>
+    </div>
+  </header>
+  <div class="nav-overlay"></div>
+
+<a class="back-link" href="/database.html">&#8592; Back to Database Map</a>
+
+<div class="page-hdr">
+  <h1>PA-STARNet - Pennsylvania P25 Phase II</h1>
+  <p>Statewide, Pennsylvania &nbsp;·&nbsp; by Boy and a Scanner</p>
+</div>
+
+<div class="wrapper">
+  <div class="stage">
+    <div class="track-wrap">
+      <div class="track" id="track">
+
+
+<!-- s0: Title -->
+<div class="slide" id="s0">
+  <div class="bar top-bar"></div>
+  <div class="title-body">
+    <div class="t-name">Pennsylvania Statewide<br>Radio Network</div>
+    <div class="t-abbr">PA-STARNet</div>
+    <div class="t-state">Statewide, Pennsylvania</div>
+    <div class="t-brand">by Boy and a Scanner</div>
+    <div class="t-pills">
+      <span class="pill">Project 25 Phase II</span>
+      <span class="pill">Sysid: 942</span>
+      <span class="pill">WACN: BEE00</span>
+    </div>
+    <div class="t-pills">
+      <span class="pill dim">APCO-25 CAI Exclusive</span>
+      <span class="pill dim">162 Sites</span>
+      <span class="pill dim">62 Counties</span>
+    </div>
+    <div style="font-size:.62rem;color:#c8a080;max-width:300px;line-height:1.45">Note: Pennsylvania State Police talkgroups are encrypted and cannot be monitored.</div>
+    <div class="t-hint">Use arrows or swipe to navigate &#8594;</div>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s1: Adams County -->
+<div class="slide" id="s1">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Adams County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S059</span><span class="sname">Big Flat 800 (CUMB04)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.1625&thinsp;<sup>c</sup></span><span class="fc">856.3375&thinsp;<sup>c</sup></span><span class="fc">858.5625&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S095</span><span class="sname">Big Flat (CUMB04)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">168.825&thinsp;<sup>c</sup></span><span class="fc">171.6875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">170.2625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s2: Allegheny County -->
+<div class="slide" id="s2">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Allegheny County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S026</span><span class="sname">Wexford (ALLE28)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.5625&thinsp;<sup>c</sup></span><span class="fc">855.9875&thinsp;<sup>c</sup></span><span class="fc">857.0625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.2375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S027</span><span class="sname">Tarentum (ALLE41)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.3625&thinsp;<sup>c</sup></span><span class="fc">854.6625&thinsp;<sup>c</sup></span><span class="fc">858.0875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.0625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S029</span><span class="sname">Oakdale (ALLE601)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.5125&thinsp;<sup>c</sup></span><span class="fc">856.5375&thinsp;<sup>c</sup></span><span class="fc">857.1125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.2125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S030</span><span class="sname">West Mifflin (ALLE25)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.0625&thinsp;<sup>c</sup></span><span class="fc">857.0875&thinsp;<sup>c</sup></span><span class="fc">858.0375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.5875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S031</span><span class="sname">Penn Hills (ALLE21)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.3375&thinsp;<sup>c</sup></span><span class="fc">856.0375&thinsp;<sup>c</sup></span><span class="fc">857.7375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.0375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S032</span><span class="sname">Pittsburgh (ALLE59)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.4625&thinsp;<sup>c</sup></span><span class="fc">856.0875&thinsp;<sup>c</sup></span><span class="fc">856.7375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.1125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S061</span><span class="sname">Allegheny Region Simulcast</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.800&thinsp;<sup>c</sup></span><span class="fc">161.850&thinsp;<sup>c</sup></span><span class="fc">161.900&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.950</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S006</span><span class="sname">Sewickley Heights (ALLE67)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.4875&thinsp;<sup>c</sup></span><span class="fc">856.1125&thinsp;<sup>c</sup></span><span class="fc">856.9625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.1625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>8 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s3: Armstrong County -->
+<div class="slide" id="s3">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Armstrong County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S022</span><span class="sname">Blanket Hill (ARMS32)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.925&thinsp;<sup>c</sup></span><span class="fc">162.000&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">159.1875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S007</span><span class="sname">Templeton (ARMS01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.2425&thinsp;<sup>c</sup></span><span class="fc">154.3325&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.4375</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s4: Beaver County -->
+<div class="slide" id="s4">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Beaver County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S021</span><span class="sname">Darlington (BEAV01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">155.3025&thinsp;<sup>c</sup></span><span class="fc">155.5425&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.1975</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s5: Bedford County -->
+<div class="slide" id="s5">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Bedford County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S041</span><span class="sname">Martin Hill (BEDF02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.4825&thinsp;<sup>c</sup></span><span class="fc">154.1375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.085</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S077</span><span class="sname">Blue Knob (BEDF13)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.800&thinsp;<sup>c</sup></span><span class="fc">161.8625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.9375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S107</span><span class="sname">Hyndman (BEDF30)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.850&thinsp;<sup>c</sup></span><span class="fc">161.900&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.950</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s6: Berks County -->
+<div class="slide" id="s6">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Berks County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S074</span><span class="sname">Port Clinton (BERK04)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.0725&thinsp;<sup>c</sup></span><span class="fc">153.440&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.670</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S135</span><span class="sname">Geigertown (BERK02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.025&thinsp;<sup>c</sup></span><span class="fc">854.700&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">857.025</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s7: Blair County -->
+<div class="slide" id="s7">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Blair County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S042</span><span class="sname">Tyrone (CENT04)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">159.105&thinsp;<sup>c</sup></span><span class="fc">159.240&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">158.8125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S142</span><span class="sname">Martinsburg 700 AG (BLAI02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">769.15625&thinsp;<sup>c</sup></span><span class="fc">769.70625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">770.44375</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s8: Bradford County -->
+<div class="slide" id="s8">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Bradford County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S113</span><span class="sname">Mt Pisgah (BRAD31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.5825&thinsp;<sup>c</sup></span><span class="fc">153.725&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.9425</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S114</span><span class="sname">Robwood Mtn (BRAD41)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.4975&thinsp;<sup>c</sup></span><span class="fc">154.935&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.775</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s9: Bucks County -->
+<div class="slide" id="s9">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Bucks County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S087</span><span class="sname">Nockamixon (BUCK40)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">851.9375&thinsp;<sup>c</sup></span><span class="fc">853.175&thinsp;<sup>c</sup></span><span class="fc">853.4875&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S088</span><span class="sname">Buckingham 800 (BUCK33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">852.625&thinsp;<sup>c</sup></span><span class="fc">852.8875&thinsp;<sup>c</sup></span><span class="fc">857.5125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">852.2875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S089</span><span class="sname">Buckingham (BUCK33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.1675&thinsp;<sup>c</sup></span><span class="fc">151.3925&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.445</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s10: Butler County -->
+<div class="slide" id="s10">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Butler County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S005</span><span class="sname">Hilliards (BUTL01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2725&thinsp;<sup>c</sup></span><span class="fc">151.400&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.445</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S020</span><span class="sname">Woodbine (BUTL03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.0325&thinsp;<sup>c</sup></span><span class="fc">161.825&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.405</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s11: Cambria County -->
+<div class="slide" id="s11">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Cambria County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S035</span><span class="sname">Lower Yoder (CAMB02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.1525&thinsp;<sup>c</sup></span><span class="fc">151.3475&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.295</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s12: Cameron County -->
+<div class="slide" id="s12">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Cameron County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S119</span><span class="sname">Truman (CAME05)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.9375&thinsp;<sup>c</sup></span><span class="fc">153.2975&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S120</span><span class="sname">Driftwood (CAME33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.010&thinsp;<sup>c</sup></span><span class="fc">151.310&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s13: Carbon County -->
+<div class="slide" id="s13">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Carbon County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S110</span><span class="sname">Albrightville (CARB01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.1325&thinsp;<sup>c</sup></span><span class="fc">153.6875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">153.5825</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S130</span><span class="sname">PSP Lehighton</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.125&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s14: Centre County -->
+<div class="slide" id="s14">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Centre County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S043</span><span class="sname">Rattlesnake Pike (CENT16)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.680&thinsp;<sup>c</sup></span><span class="fc">155.670&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.695</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S044</span><span class="sname">Little Flat (CENT08)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.8125&thinsp;<sup>c</sup></span><span class="fc">161.850&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.8875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S143</span><span class="sname">Little Flat 700 AG (CENT08)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">769.41875&thinsp;<sup>c</sup></span><span class="fc">770.20625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">773.33125</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s15: Chester County -->
+<div class="slide" id="s15">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Chester County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S068</span><span class="sname">Pocopson (CHES31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.0125&thinsp;<sup>c</sup></span><span class="fc">856.6375&thinsp;<sup>c</sup></span><span class="fc">858.6375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.5125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S069</span><span class="sname">Oxford (CHES96)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.1375&thinsp;<sup>c</sup></span><span class="fc">856.5375&thinsp;<sup>c</sup></span><span class="fc">858.6125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.1625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S070</span><span class="sname">Devault (CHES02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">168.875&thinsp;<sup>c</sup></span><span class="fc">169.600&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">170.6625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S075</span><span class="sname">Devault 800 (CHES02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.1125&thinsp;<sup>c</sup></span><span class="fc">856.5125&thinsp;<sup>c</sup></span><span class="fc">858.0375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.8125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S076</span><span class="sname">Morgantown (CHES01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">857.5875&thinsp;<sup>c</sup></span><span class="fc">858.0625&thinsp;<sup>c</sup></span><span class="fc">859.6375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">856.5875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S079</span><span class="sname">Hibernia Park (CHES33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">168.9875&thinsp;<sup>c</sup></span><span class="fc">169.6125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">170.8375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S013</span><span class="sname">PSP Avondale</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.0525&thinsp;<sup>c</sup></span><span class="fc">152.0675&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.7575</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>7 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s16: Clarion County -->
+<div class="slide" id="s16">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Clarion County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S023</span><span class="sname">Limestone (CLAR05)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.130&thinsp;<sup>c</sup></span><span class="fc">151.280&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.4825</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s17: Clearfield County -->
+<div class="slide" id="s17">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Clearfield County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S127</span><span class="sname">SB Elliott (CLEA15)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.9425&thinsp;<sup>c</sup></span><span class="fc">156.1125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">156.225</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S140</span><span class="sname">Penfield (CLEA03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2575&thinsp;<sup>c</sup></span><span class="fc">154.1975&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.1225</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s18: Clinton County -->
+<div class="slide" id="s18">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Clinton County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S045</span><span class="sname">Riansares Mtn (CLIN41)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.385&thinsp;<sup>c</sup></span><span class="fc">154.905&thinsp;<sup>c</sup></span><span class="fc">155.580&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S118</span><span class="sname">Tamarack (CLIN02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.0625&thinsp;<sup>c</sup></span><span class="fc">151.325&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.4975</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s19: Columbia County -->
+<div class="slide" id="s19">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Columbia County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S048</span><span class="sname">ECEN Simulcast</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.825&thinsp;<sup>c</sup></span><span class="fc">161.8625&thinsp;<sup>c</sup></span><span class="fc">161.900&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.9375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S112</span><span class="sname">Millville (COLU02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.1925&thinsp;<sup>c</sup></span><span class="fc">153.305&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.665</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s20: Crawford County -->
+<div class="slide" id="s20">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Crawford County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S006</span><span class="sname">Townville (CRAW01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">159.090&thinsp;<sup>c</sup></span><span class="fc">159.210&thinsp;<sup>c</sup></span><span class="fc">159.3375&thinsp;<sup>c</sup></span><span class="fc">159.3825&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S007</span><span class="sname">Cussewago (CRAW37)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.3025&thinsp;<sup>c</sup></span><span class="fc">151.3175&thinsp;<sup>c</sup></span><span class="fc">151.3475&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S067</span><span class="sname">Mercer (CRAW33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2125&thinsp;<sup>c</sup></span><span class="fc">151.2575&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.070</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s21: Dauphin County -->
+<div class="slide" id="s21">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Dauphin County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S004</span><span class="sname">Ellendale (DAUP01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">158.760&thinsp;<sup>c</sup></span><span class="fc">159.1125&thinsp;<sup>c</sup></span><span class="fc">159.390&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.3475</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S018</span><span class="sname">Wiconisco (DAUP37)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">857.4875&thinsp;<sup>c</sup></span><span class="fc">858.2125&thinsp;<sup>c</sup></span><span class="fc">858.4875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">856.0625</span><span class="fr">857.0625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S052</span><span class="sname">Harrisburg RCSOB (DAUP73)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.1625&thinsp;<sup>c</sup></span><span class="fc">856.8875&thinsp;<sup>c</sup></span><span class="fc">859.1375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.6625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S053</span><span class="sname">Ellendale 800 (DAUP01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.4375&thinsp;<sup>c</sup></span><span class="fc">856.0125&thinsp;<sup>c</sup></span><span class="fc">857.3375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.3375</span><span class="fr">855.0625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S090</span><span class="sname">Harrisburg Tech Park (DAUP17)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">851.625&thinsp;<sup>c</sup></span><span class="fc">852.275&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">852.550</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S094</span><span class="sname">Grantville (DAUP31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.6875&thinsp;<sup>c</sup></span><span class="fc">858.5375&thinsp;<sup>c</sup></span><span class="fc">859.5375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.4625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S150</span><span class="sname">Hershey (DAUP80)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.5375&thinsp;<sup>c</sup></span><span class="fc">856.9125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">855.0125</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>7 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s22: Delaware County -->
+<div class="slide" id="s22">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Delaware County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S078</span><span class="sname">Lima (DELA30)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.7625&thinsp;<sup>c</sup></span><span class="fc">857.8375&thinsp;<sup>c</sup></span><span class="fc">858.1125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.5875</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s23: Elk County -->
+<div class="slide" id="s23">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Elk County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S141</span><span class="sname">Johnsonburg (ELK09)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.065&thinsp;<sup>c</sup></span><span class="fc">152.545&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s24: Erie County -->
+<div class="slide" id="s24">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Erie County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S011</span><span class="sname">Erie (ERIE80)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.415&thinsp;<sup>c</sup></span><span class="fc">159.3675&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">159.120</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S012</span><span class="sname">Erie 800 (ERIE80)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">851.7125&thinsp;<sup>c</sup></span><span class="fc">851.9875&thinsp;<sup>c</sup></span><span class="fc">852.6375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">851.425</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S013</span><span class="sname">Five Points 800 (ERIE82)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">852.3375&thinsp;<sup>c</sup></span><span class="fc">852.9875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">852.550</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S014</span><span class="sname">Edinboro (ERIE92)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">852.1375&thinsp;<sup>c</sup></span><span class="fc">852.7625&thinsp;<sup>c</sup></span><span class="fc">852.975&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S015</span><span class="sname">North East 800 (ERIE93)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">852.250&thinsp;<sup>c</sup></span><span class="fc">852.4875&thinsp;<sup>c</sup></span><span class="fc">852.8875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">851.8625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S016</span><span class="sname">Presque Isle (ERIE40)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2725&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.070</span><span class="fr">151.2125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S017</span><span class="sname">Lawrence Park (ERIE84)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">460.375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">453.975</span><span class="fr">460.3625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S092</span><span class="sname">Five Points (ERIE82)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2575&thinsp;<sup>c</sup></span><span class="fc">151.2725&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.2125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S103</span><span class="sname">North East UHF (ERIE93)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">460.1125&thinsp;<sup>c</sup></span><span class="fc">460.300&thinsp;<sup>c</sup></span><span class="fc">460.625&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S014</span><span class="sname">Albion (ERIE91)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">851.325&thinsp;<sup>c</sup></span><span class="fc">859.7625&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>10 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s25: Fayette County -->
+<div class="slide" id="s25">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Fayette County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S024</span><span class="sname">Fairchance (FAYE01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.825&thinsp;<sup>c</sup></span><span class="fc">161.8625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.9375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S066</span><span class="sname">Connellsville (FAYE60)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">168.8875&thinsp;<sup>c</sup></span><span class="fc">168.9875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">170.725</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S109</span><span class="sname">Georges Township (FAYE62)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.5375&thinsp;<sup>c</sup></span><span class="fc">854.8875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.0875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S009</span><span class="sname">Tharp Knob (FAYE09)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.350&thinsp;<sup>c</sup></span><span class="fc">854.600&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.050</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>4 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s26: Forest County -->
+<div class="slide" id="s26">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Forest County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S008</span><span class="sname">Guitonville (FORE07)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.250&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.010</span><span class="fr">151.145</span><span class="fr">151.460</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s27: Franklin County -->
+<div class="slide" id="s27">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Franklin County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S049</span><span class="sname">Upper Strasburg (FRAN01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.1825&thinsp;<sup>c</sup></span><span class="fc">151.385&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.2425</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S050</span><span class="sname">South Mtn (FRAN02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">158.8425&thinsp;<sup>c</sup></span><span class="fc">159.090&thinsp;<sup>c</sup></span><span class="fc">159.1875&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s28: Fulton County -->
+<div class="slide" id="s28">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Fulton County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S003</span><span class="sname">Fulton Simulcast</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2275&thinsp;<sup>c</sup></span><span class="fc">156.210&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.520</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s29: Greene County -->
+<div class="slide" id="s29">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Greene County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S025</span><span class="sname">Nettle Hill (GREE08)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.115&thinsp;<sup>c</sup></span><span class="fc">151.415&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.220</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S003</span><span class="sname">Waynesburg (GREE32)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.5375&thinsp;<sup>c</sup></span><span class="fc">854.9625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">855.7125</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s30: Huntingdon County -->
+<div class="slide" id="s30">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Huntingdon County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S047</span><span class="sname">Butler Knob (HUNT04)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.130&thinsp;<sup>c</sup></span><span class="fc">154.4225&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.9725</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S062</span><span class="sname">Loop Lookout (HUNT01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.905&thinsp;<sup>c</sup></span><span class="fc">155.460&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.1675</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s31: Indiana County -->
+<div class="slide" id="s31">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Indiana County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S037</span><span class="sname">Clymer (INDI01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">159.1275&thinsp;<sup>c</sup></span><span class="fc">159.375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">158.730</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S038</span><span class="sname">Rossiter (INDI07)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.4675&thinsp;<sup>c</sup></span><span class="fc">159.3225&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.235</span><span class="fr">151.475</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s32: Jefferson County -->
+<div class="slide" id="s32">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Jefferson County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S129</span><span class="sname">Hays Lookout (JEFF02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.2125&thinsp;<sup>c</sup></span><span class="fc">153.695&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S146</span><span class="sname">Reynoldsville (JEFF53)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.950&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.8875</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s33: Lackawanna County -->
+<div class="slide" id="s33">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Lackawanna County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S100</span><span class="sname">Archbald (LACK53)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.2925&thinsp;<sup>c</sup></span><span class="fc">161.8375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S010</span><span class="sname">Scranton (LACK33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.275&thinsp;<sup>c</sup></span><span class="fc">854.6875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.0375</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s34: Lancaster County -->
+<div class="slide" id="s34">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Lancaster County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S064</span><span class="sname">Cornwall (LANC01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.080&thinsp;<sup>c</sup></span><span class="fc">153.5225&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">153.455</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S065</span><span class="sname">Truce (LANC33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.4475&thinsp;<sup>c</sup></span><span class="fc">153.6125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.4075</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s35: Lawrence County -->
+<div class="slide" id="s35">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Lawrence County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S019</span><span class="sname">Grindstone (LAWR06)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.175&thinsp;<sup>c</sup></span><span class="fc">151.385&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.295</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S149</span><span class="sname">New Castle (LAWR31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.4625&thinsp;<sup>c</sup></span><span class="fc">855.7125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.9625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s36: Lebanon County -->
+<div class="slide" id="s36">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Lebanon County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S073</span><span class="sname">Ft Indiantown Gap North (LEBA74)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.4875&thinsp;<sup>c</sup></span><span class="fc">858.0875&thinsp;<sup>c</sup></span><span class="fc">859.4875&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S132</span><span class="sname">Ft Indiantown Gap South (LEBA71)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.8875&thinsp;<sup>c</sup></span><span class="fc">856.7125&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s37: Lehigh County -->
+<div class="slide" id="s37">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Lehigh County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S084</span><span class="sname">Emmaus (LEHI01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">855.6125&thinsp;<sup>c</sup></span><span class="fc">859.4125&thinsp;<sup>c</sup></span><span class="fc">859.6625&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S085</span><span class="sname">Center Valley (LEHI05)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">168.925&thinsp;<sup>c</sup></span><span class="fc">170.150&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">170.8125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S086</span><span class="sname">Bowmanstown (LEHI06)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.320&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">153.185</span><span class="fr">154.755</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S136</span><span class="sname">Fountain Hill (LEHI35)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">858.7625&thinsp;<sup>c</sup></span><span class="fc">859.7625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">857.7625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>4 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s38: Luzerne County -->
+<div class="slide" id="s38">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Luzerne County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S101</span><span class="sname">Shickshinny (LUZE04)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.2675&thinsp;<sup>c</sup></span><span class="fc">155.505&thinsp;<sup>c</sup></span><span class="fc">155.670&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S133</span><span class="sname">Hazleton (LUZE60)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">453.2625&thinsp;<sup>c</sup></span><span class="fc">453.3375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">453.400</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S134</span><span class="sname">Wilkes-Barre (LUZE01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">769.45625&thinsp;<sup>c</sup></span><span class="fc">856.0375&thinsp;<sup>c</sup></span><span class="fc">857.0125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">770.16875</span><span class="fr">770.94375</span><span class="fr">857.2625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s39: Lycoming County -->
+<div class="slide" id="s39">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Lycoming County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S116</span><span class="sname">Bodine Mtn (LYCO15)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">159.1125&thinsp;<sup>c</sup></span><span class="fc">159.1275&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S117</span><span class="sname">Waterville (LYCO02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.590&thinsp;<sup>c</sup></span><span class="fc">154.755&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.340</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S137</span><span class="sname">Williamsport 800 (LYCO01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.0625&thinsp;<sup>c</sup></span><span class="fc">854.3125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.6375</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s40: McKean County -->
+<div class="slide" id="s40">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">McKean County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S104</span><span class="sname">McKean Simulcast</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.265&thinsp;<sup>c</sup></span><span class="fc">154.680&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.2125</span><span class="fr">154.755</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S128</span><span class="sname">Kane (MCKE90)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.3475&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">159.120</span><span class="fr">159.390</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s41: Mercer County -->
+<div class="slide" id="s41">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Mercer County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S010</span><span class="sname">Findley Twp (MERC31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.010&thinsp;<sup>c</sup></span><span class="fc">159.1275&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.0625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S147</span><span class="sname">Hermitage (MERC33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.8125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">161.8875</span><span class="fr">162.005</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s42: Mifflin County -->
+<div class="slide" id="s42">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Mifflin County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S063</span><span class="sname">Lewistown (MIFF35)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.665&thinsp;<sup>c</sup></span><span class="fc">154.755&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.920</span><span class="fr">155.445</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s43: Monroe County -->
+<div class="slide" id="s43">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Monroe County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S097</span><span class="sname">Mount Pocono (MONR03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.5425&thinsp;<sup>c</sup></span><span class="fc">154.755&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.175</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S111</span><span class="sname">Mount Pocono 800 (MONR03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.5375&thinsp;<sup>c</sup></span><span class="fc">856.7625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.1875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S012</span><span class="sname">Wind Gap (NORH60)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">857.275&thinsp;<sup>c</sup></span><span class="fc">858.050&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.050</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s44: Montgomery County -->
+<div class="slide" id="s44">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Montgomery County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S080</span><span class="sname">Graterford (MONY50)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">857.4125&thinsp;<sup>c</sup></span><span class="fc">858.5375&thinsp;<sup>c</sup></span><span class="fc">859.5625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">856.9125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S081</span><span class="sname">Willow Grove 800 (MONY02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.7875&thinsp;<sup>c</sup></span><span class="fc">857.6375&thinsp;<sup>c</sup></span><span class="fc">859.5375&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S082</span><span class="sname">Willow Grove (MONY02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.0625&thinsp;<sup>c</sup></span><span class="fc">154.9425&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.0775</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S148</span><span class="sname">Gulph Mills (MONY81)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">853.2375&thinsp;<sup>c</sup></span><span class="fc">853.6375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">852.1625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>4 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s45: Northampton County -->
+<div class="slide" id="s45">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Northampton County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S096</span><span class="sname">Stroudsburg (MONR09)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">155.0775&thinsp;<sup>c</sup></span><span class="fc">155.670&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.580</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s46: Perry County -->
+<div class="slide" id="s46">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Perry County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S051</span><span class="sname">Blain (PERR01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">158.7975&thinsp;<sup>c</sup></span><span class="fc">159.2175&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">159.2325</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S072</span><span class="sname">Newport UHF (PERR86)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">453.625&thinsp;<sup>c</sup></span><span class="fc">453.8375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">453.150</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s47: Philadelphia County -->
+<div class="slide" id="s47">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Philadelphia County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S083</span><span class="sname">Philadelphia 800 (PHIL02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.6875&thinsp;<sup>c</sup></span><span class="fc">855.5875&thinsp;<sup>c</sup></span><span class="fc">857.6125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.0375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S091</span><span class="sname">Philadelphia (PHIL02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">155.505&thinsp;<sup>c</sup></span><span class="fc">155.670&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.755</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S093</span><span class="sname">Philadelphia 700 AG (PHIL02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">774.08125&thinsp;<sup>c</sup></span><span class="fc">774.79375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">773.04375</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s48: Pike County -->
+<div class="slide" id="s48">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Pike County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S105</span><span class="sname">Dingmans Ferry (PIKE31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.2875&thinsp;<sup>c</sup></span><span class="fc">152.055&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.745</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S008</span><span class="sname">Milford (PIKE33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.0325&thinsp;<sup>c</sup></span><span class="fc">154.115&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">151.385</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s49: Potter County -->
+<div class="slide" id="s49">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Potter County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S121</span><span class="sname">Hebron (POTT10)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.3175&thinsp;<sup>c</sup></span><span class="fc">154.935&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.740</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S122</span><span class="sname">Denton Hill (POTT12)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.725&thinsp;<sup>c</sup></span><span class="fc">155.445&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S123</span><span class="sname">Austin (POTT41)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">155.190&thinsp;<sup>c</sup></span><span class="fc">155.685&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.460</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S144</span><span class="sname">Denton Hill 700 AG (POTT12)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">769.21875&thinsp;<sup>c</sup></span><span class="fc">769.94375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">770.65625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S002</span><span class="sname">NE Potter Co</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.800&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>5 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s50: Schuylkill County -->
+<div class="slide" id="s50">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Schuylkill County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S071</span><span class="sname">Keffers (SCHU03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.385&thinsp;<sup>c</sup></span><span class="fc">153.1025&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">153.3875</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S139</span><span class="sname">Mahanoy City (SCHU36)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.0525&thinsp;<sup>c</sup></span><span class="fc">152.0675&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s51: Snyder County -->
+<div class="slide" id="s51">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Snyder County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S046</span><span class="sname">Shade Mtn (SNYD02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.9425&thinsp;<sup>c</sup></span><span class="fc">155.505&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.4675</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s52: Somerset County -->
+<div class="slide" id="s52">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Somerset County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S039</span><span class="sname">Bald Knob (SOME02)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.8375&thinsp;<sup>c</sup></span><span class="fc">161.8875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">156.410</span><span class="fr">159.210</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S040</span><span class="sname">Mt Davis (SOME06)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">161.8125&thinsp;<sup>c</sup></span><span class="fc">161.9125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">162.000</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s53: Sullivan County -->
+<div class="slide" id="s53">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Sullivan County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S102</span><span class="sname">North Mtn (SULL01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.4525&thinsp;<sup>c</sup></span><span class="fc">152.695&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.745</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s54: Susquehanna County -->
+<div class="slide" id="s54">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Susquehanna County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S106</span><span class="sname">Montrose (SUSQ86)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">168.9125&thinsp;<sup>c</sup></span><span class="fc">170.625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">171.4375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S108</span><span class="sname">New Milford (SUSQ06)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.4125&thinsp;<sup>c</sup></span><span class="fc">153.3725&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">155.580</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s55: Tioga County -->
+<div class="slide" id="s55">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Tioga County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S124</span><span class="sname">Westfield (TIOG03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.8925&thinsp;<sup>c</sup></span><span class="fc">155.580&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S125</span><span class="sname">Mansfield (TIOG06)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.680&thinsp;<sup>c</sup></span><span class="fc">155.5275&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S126</span><span class="sname">Wellsboro (TIOG42)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.125&thinsp;<sup>c</sup></span><span class="fc">155.8725&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S011</span><span class="sname">Bloss Mtn (TIOG01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.065&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.785</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>4 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s56: Venango County -->
+<div class="slide" id="s56">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Venango County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S009</span><span class="sname">Seneca (VENA12)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.325&thinsp;<sup>c</sup></span><span class="fc">154.935&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.205</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S145</span><span class="sname">Rocky Grove (VENA08)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">854.0125&thinsp;<sup>c</sup></span><span class="fc">854.2875&thinsp;<sup>c</sup></span><span class="fc">854.5375&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s57: Warren County -->
+<div class="slide" id="s57">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Warren County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S001</span><span class="sname">Garland (WARR17)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.2575&thinsp;<sup>c</sup></span><span class="fc">154.8525&thinsp;<sup>c</sup></span><span class="fc">155.1375&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S002</span><span class="sname">Kinzua Dam (WARR34)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">159.1275&thinsp;<sup>c</sup></span><span class="fc">159.315&thinsp;<sup>c</sup></span><span class="fc">159.465&thinsp;<sup>c</sup></span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S060</span><span class="sname">Warren Simulcast</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.205&thinsp;<sup>c</sup></span><span class="fc">151.340&thinsp;<sup>c</sup></span><span class="fc">151.4675&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s58: Washington County -->
+<div class="slide" id="s58">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Washington County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S033</span><span class="sname">Claysville (WASH03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">151.4675&thinsp;<sup>c</sup></span><span class="fc">155.5275&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">156.1275</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S034</span><span class="sname">Scenery Hill (WASH49)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">155.730&thinsp;<sup>c</sup></span><span class="fc">159.3325&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">159.1425</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S131</span><span class="sname">Washington County Simulcast</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.3875&thinsp;<sup>c</sup></span><span class="fc">858.8625&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">855.3125</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s59: Wayne County -->
+<div class="slide" id="s59">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Wayne County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S098</span><span class="sname">Indian Orchard (WAYN31)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.7925&thinsp;<sup>c</sup></span><span class="fc">154.920&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.9425</span><span class="fr">156.1725</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S099</span><span class="sname">Orson (WAYN33)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">153.3575&thinsp;<sup>c</sup></span><span class="fc">155.460&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">153.1775</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S001</span><span class="sname">Equinunk (WAYN11)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.1125&thinsp;<sup>c</sup></span><span class="fc">152.1275&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">152.0825</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>3 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s60: Westmoreland County -->
+<div class="slide" id="s60">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Westmoreland County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S036</span><span class="sname">Derry (WEST30)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">154.920&thinsp;<sup>c</sup></span><span class="fc">161.875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">154.935</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R3·S005</span><span class="sname">Harrison City 700 AG (WEST03)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">770.95625&thinsp;<sup>c</sup></span><span class="fc">773.06875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">773.83475</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>2 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s61: Wyoming County -->
+<div class="slide" id="s61">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">Wyoming County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S115</span><span class="sname">Mehoopany (WYOM30)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">152.115&thinsp;<sup>c</sup></span><span class="fc">153.4325&thinsp;<sup>c</sup></span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>1 site</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+<!-- s62: York County -->
+<div class="slide" id="s62">
+  <div class="bar top-bar"></div>
+  <div class="chead">
+    <div class="c-county">York County</div>
+    <div class="c-sub">PA-STARNet &nbsp;·&nbsp; by Boy and a Scanner</div>
+  </div>
+  <div class="cbody">
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S054</span><span class="sname">Reesers Summit (YORK01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">851.075&thinsp;<sup>c</sup></span><span class="fc">851.4875&thinsp;<sup>c</sup></span><span class="fc">851.9375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">852.3125</span><span class="fr">854.8625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S055</span><span class="sname">Hanover (YORK35)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">858.3375&thinsp;<sup>c</sup></span><span class="fc">859.0625&thinsp;<sup>c</sup></span><span class="fc">859.6875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.6125</span><span class="fr">856.5625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S056</span><span class="sname">Red Lion (YORK34)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">857.1375&thinsp;<sup>c</sup></span><span class="fc">857.9125&thinsp;<sup>c</sup></span><span class="fc">859.0875&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">855.9625</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S057</span><span class="sname">Gatchellville (YORK89)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">856.8375&thinsp;<sup>c</sup></span><span class="fc">857.9375&thinsp;<sup>c</sup></span><span class="fc">858.8375&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">854.6375</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S058</span><span class="sname">Andersontown (YORK16)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">155.445&thinsp;<sup>c</sup></span><span class="fc">155.550&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">156.1125</span></div></div>
+    </div>
+    <div class="sblock">
+      <div class="shead"><span class="sid">R1·S138</span><span class="sname">Reesers Summit 700 AG (YORK01)</span></div>
+      <div class="sfreqs"><p class="flabel clabel">Control Frequencies</p><div class="fgrid"><span class="fc">773.03125&thinsp;<sup>c</sup></span><span class="fc">773.78125&thinsp;<sup>c</sup></span></div><p class="flabel rlabel">Frequencies</p><div class="fgrid"><span class="fr">774.55625</span></div></div>
+    </div>
+  </div>
+  <div class="cfoot">
+    <span>Project 25 Phase II</span>
+    <span>Sysid: 942 · WACN: BEE00</span>
+    <span>6 sites</span>
+  </div>
+  <div class="bar bot-bar"></div>
+</div>
+
+
+      </div><!-- /track -->
+    </div><!-- /track-wrap -->
+  </div><!-- /stage -->
+
+  <div class="counter" id="counter">1 / 63</div>
+
+  <div class="controls">
+    <button class="btn" id="bprev" onclick="move(-1)" disabled>&#8592;</button>
+    <select class="jump" id="jsel" onchange="goTo(+this.value)">
+      <option value="0">&#9654; Title / Overview</option>
+      <option value="1">Adams County</option>
+      <option value="2">Allegheny County</option>
+      <option value="3">Armstrong County</option>
+      <option value="4">Beaver County</option>
+      <option value="5">Bedford County</option>
+      <option value="6">Berks County</option>
+      <option value="7">Blair County</option>
+      <option value="8">Bradford County</option>
+      <option value="9">Bucks County</option>
+      <option value="10">Butler County</option>
+      <option value="11">Cambria County</option>
+      <option value="12">Cameron County</option>
+      <option value="13">Carbon County</option>
+      <option value="14">Centre County</option>
+      <option value="15">Chester County</option>
+      <option value="16">Clarion County</option>
+      <option value="17">Clearfield County</option>
+      <option value="18">Clinton County</option>
+      <option value="19">Columbia County</option>
+      <option value="20">Crawford County</option>
+      <option value="21">Dauphin County</option>
+      <option value="22">Delaware County</option>
+      <option value="23">Elk County</option>
+      <option value="24">Erie County</option>
+      <option value="25">Fayette County</option>
+      <option value="26">Forest County</option>
+      <option value="27">Franklin County</option>
+      <option value="28">Fulton County</option>
+      <option value="29">Greene County</option>
+      <option value="30">Huntingdon County</option>
+      <option value="31">Indiana County</option>
+      <option value="32">Jefferson County</option>
+      <option value="33">Lackawanna County</option>
+      <option value="34">Lancaster County</option>
+      <option value="35">Lawrence County</option>
+      <option value="36">Lebanon County</option>
+      <option value="37">Lehigh County</option>
+      <option value="38">Luzerne County</option>
+      <option value="39">Lycoming County</option>
+      <option value="40">McKean County</option>
+      <option value="41">Mercer County</option>
+      <option value="42">Mifflin County</option>
+      <option value="43">Monroe County</option>
+      <option value="44">Montgomery County</option>
+      <option value="45">Northampton County</option>
+      <option value="46">Perry County</option>
+      <option value="47">Philadelphia County</option>
+      <option value="48">Pike County</option>
+      <option value="49">Potter County</option>
+      <option value="50">Schuylkill County</option>
+      <option value="51">Snyder County</option>
+      <option value="52">Somerset County</option>
+      <option value="53">Sullivan County</option>
+      <option value="54">Susquehanna County</option>
+      <option value="55">Tioga County</option>
+      <option value="56">Venango County</option>
+      <option value="57">Warren County</option>
+      <option value="58">Washington County</option>
+      <option value="59">Wayne County</option>
+      <option value="60">Westmoreland County</option>
+      <option value="61">Wyoming County</option>
+      <option value="62">York County</option>
+    </select>
+    <button class="btn" id="bnext" onclick="move(1)">&#8594;</button>
+  </div>
+
+  <div class="dots" id="dots">
+    <span class="dot active" onclick="goTo(0)" id="dot0"></span>
+    <span class="dot" onclick="goTo(1)" id="dot1"></span>
+    <span class="dot" onclick="goTo(2)" id="dot2"></span>
+    <span class="dot" onclick="goTo(3)" id="dot3"></span>
+    <span class="dot" onclick="goTo(4)" id="dot4"></span>
+    <span class="dot" onclick="goTo(5)" id="dot5"></span>
+    <span class="dot" onclick="goTo(6)" id="dot6"></span>
+    <span class="dot" onclick="goTo(7)" id="dot7"></span>
+    <span class="dot" onclick="goTo(8)" id="dot8"></span>
+    <span class="dot" onclick="goTo(9)" id="dot9"></span>
+    <span class="dot" onclick="goTo(10)" id="dot10"></span>
+    <span class="dot" onclick="goTo(11)" id="dot11"></span>
+    <span class="dot" onclick="goTo(12)" id="dot12"></span>
+    <span class="dot" onclick="goTo(13)" id="dot13"></span>
+    <span class="dot" onclick="goTo(14)" id="dot14"></span>
+    <span class="dot" onclick="goTo(15)" id="dot15"></span>
+    <span class="dot" onclick="goTo(16)" id="dot16"></span>
+    <span class="dot" onclick="goTo(17)" id="dot17"></span>
+    <span class="dot" onclick="goTo(18)" id="dot18"></span>
+    <span class="dot" onclick="goTo(19)" id="dot19"></span>
+    <span class="dot" onclick="goTo(20)" id="dot20"></span>
+    <span class="dot" onclick="goTo(21)" id="dot21"></span>
+    <span class="dot" onclick="goTo(22)" id="dot22"></span>
+    <span class="dot" onclick="goTo(23)" id="dot23"></span>
+    <span class="dot" onclick="goTo(24)" id="dot24"></span>
+    <span class="dot" onclick="goTo(25)" id="dot25"></span>
+    <span class="dot" onclick="goTo(26)" id="dot26"></span>
+    <span class="dot" onclick="goTo(27)" id="dot27"></span>
+    <span class="dot" onclick="goTo(28)" id="dot28"></span>
+    <span class="dot" onclick="goTo(29)" id="dot29"></span>
+    <span class="dot" onclick="goTo(30)" id="dot30"></span>
+    <span class="dot" onclick="goTo(31)" id="dot31"></span>
+    <span class="dot" onclick="goTo(32)" id="dot32"></span>
+    <span class="dot" onclick="goTo(33)" id="dot33"></span>
+    <span class="dot" onclick="goTo(34)" id="dot34"></span>
+    <span class="dot" onclick="goTo(35)" id="dot35"></span>
+    <span class="dot" onclick="goTo(36)" id="dot36"></span>
+    <span class="dot" onclick="goTo(37)" id="dot37"></span>
+    <span class="dot" onclick="goTo(38)" id="dot38"></span>
+    <span class="dot" onclick="goTo(39)" id="dot39"></span>
+    <span class="dot" onclick="goTo(40)" id="dot40"></span>
+    <span class="dot" onclick="goTo(41)" id="dot41"></span>
+    <span class="dot" onclick="goTo(42)" id="dot42"></span>
+    <span class="dot" onclick="goTo(43)" id="dot43"></span>
+    <span class="dot" onclick="goTo(44)" id="dot44"></span>
+    <span class="dot" onclick="goTo(45)" id="dot45"></span>
+    <span class="dot" onclick="goTo(46)" id="dot46"></span>
+    <span class="dot" onclick="goTo(47)" id="dot47"></span>
+    <span class="dot" onclick="goTo(48)" id="dot48"></span>
+    <span class="dot" onclick="goTo(49)" id="dot49"></span>
+    <span class="dot" onclick="goTo(50)" id="dot50"></span>
+    <span class="dot" onclick="goTo(51)" id="dot51"></span>
+    <span class="dot" onclick="goTo(52)" id="dot52"></span>
+    <span class="dot" onclick="goTo(53)" id="dot53"></span>
+    <span class="dot" onclick="goTo(54)" id="dot54"></span>
+    <span class="dot" onclick="goTo(55)" id="dot55"></span>
+    <span class="dot" onclick="goTo(56)" id="dot56"></span>
+    <span class="dot" onclick="goTo(57)" id="dot57"></span>
+    <span class="dot" onclick="goTo(58)" id="dot58"></span>
+    <span class="dot" onclick="goTo(59)" id="dot59"></span>
+    <span class="dot" onclick="goTo(60)" id="dot60"></span>
+    <span class="dot" onclick="goTo(61)" id="dot61"></span>
+    <span class="dot" onclick="goTo(62)" id="dot62"></span>
+  </div>
+  <div class="slide-lbl" id="slbl">Title / Overview</div>
+
+</div><!-- /wrapper -->
+
+<script>
+const LABELS = [
+  "Title / Overview",
+  "Adams County",
+  "Allegheny County",
+  "Armstrong County",
+  "Beaver County",
+  "Bedford County",
+  "Berks County",
+  "Blair County",
+  "Bradford County",
+  "Bucks County",
+  "Butler County",
+  "Cambria County",
+  "Cameron County",
+  "Carbon County",
+  "Centre County",
+  "Chester County",
+  "Clarion County",
+  "Clearfield County",
+  "Clinton County",
+  "Columbia County",
+  "Crawford County",
+  "Dauphin County",
+  "Delaware County",
+  "Elk County",
+  "Erie County",
+  "Fayette County",
+  "Forest County",
+  "Franklin County",
+  "Fulton County",
+  "Greene County",
+  "Huntingdon County",
+  "Indiana County",
+  "Jefferson County",
+  "Lackawanna County",
+  "Lancaster County",
+  "Lawrence County",
+  "Lebanon County",
+  "Lehigh County",
+  "Luzerne County",
+  "Lycoming County",
+  "McKean County",
+  "Mercer County",
+  "Mifflin County",
+  "Monroe County",
+  "Montgomery County",
+  "Northampton County",
+  "Perry County",
+  "Philadelphia County",
+  "Pike County",
+  "Potter County",
+  "Schuylkill County",
+  "Snyder County",
+  "Somerset County",
+  "Sullivan County",
+  "Susquehanna County",
+  "Tioga County",
+  "Venango County",
+  "Warren County",
+  "Washington County",
+  "Wayne County",
+  "Westmoreland County",
+  "Wyoming County",
+  "York County"
+];
+const TOTAL = 63;
+let cur = 0;
+
+const track   = document.getElementById('track');
+const counter = document.getElementById('counter');
+const bprev   = document.getElementById('bprev');
+const bnext   = document.getElementById('bnext');
+const jsel    = document.getElementById('jsel');
+const slbl    = document.getElementById('slbl');
+const dots    = document.querySelectorAll('.dot');
+
+function goTo(n) {
+  n = Math.max(0, Math.min(TOTAL - 1, +n));
+  cur = n;
+  track.style.transform = `translateX(${-n * 100}%)`;
+  counter.textContent = `${n + 1} / ${TOTAL}`;
+  bprev.disabled = n === 0;
+  bnext.disabled = n === TOTAL - 1;
+  jsel.value = n;
+  slbl.textContent = LABELS[n] || '';
+  dots.forEach((d, i) => d.classList.toggle('active', i === n));
+  const body = document.querySelector('#s' + n + ' .cbody');
+  if (body) body.scrollTop = 0;
+}
+
+function move(d) { goTo(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   move(-1);
+});
+
+let tx = 0;
+track.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+track.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
+}, { passive: true });
+</script>
+
+<script>
+(function(){
+  var header = document.querySelector('header');
+  var navToggle = document.getElementById('navToggle');
+  var topnav = document.getElementById('topnav');
+  var navOverlay = document.querySelector('.nav-overlay');
+  function closeNav(){
+    document.body.classList.remove('show-nav');
+    if(navToggle) navToggle.setAttribute('aria-expanded', 'false');
+  }
+  if(navToggle){
+    navToggle.addEventListener('click', function(){
+      var expanded = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', String(!expanded));
+      document.body.classList.toggle('show-nav');
+    });
+  }
+  if(topnav){
+    topnav.querySelectorAll('a').forEach(function(link){
+      link.addEventListener('click', function(){
+        if(document.body.classList.contains('show-nav')) closeNav();
+      });
+    });
+  }
+  if(navOverlay){ navOverlay.addEventListener('click', closeNav); }
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && document.body.classList.contains('show-nav')){
+      closeNav();
+      if(navToggle) navToggle.focus();
+    }
+  });
+  window.addEventListener('scroll', function(){
+    if(!header) return;
+    if(window.scrollY > 50) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  });
+  var nav = document.getElementById('topnav');
+  if(nav){
+    var path = window.location.pathname;
+    if(path === '/index.html') path = '/';
+    nav.querySelectorAll('a[data-match]').forEach(function(link){
+      link.removeAttribute('aria-current');
+      var matches = (link.getAttribute('data-match') || '').split(',');
+      var isCurrent = matches.some(function(raw){
+        var m = raw.trim();
+        if(!m) return false;
+        if(m === '/') return path === '/';
+        return path.indexOf(m) === 0;
+      });
+      if(isCurrent) link.setAttribute('aria-current', 'page');
+    });
+  }
+})();
+</script>
+</body>
+</html>
