@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5730788559971348"
+     crossorigin="anonymous"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>How to Program the Uniden SDS200 with Sentinel Software | Boy and a Scanner</title>
+  <meta name="description" content="Program your Uniden SDS200 with Sentinel: front mini-USB connection, target model setup, Favorites Lists, Quick Keys, Location Control, and Ethernet remote with ProScan. Free step-by-step guide." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="canonical" href="https://www.boyandascanner.com/sds200-sentinel-programming.html" />
+  
+  <meta property="og:title" content="How to Program the Uniden SDS200 with Sentinel Software | Boy and a Scanner" />
+  <meta property="og:description" content="Program your Uniden SDS200 with Sentinel: front mini-USB connection, target model setup, Favorites Lists, Quick Keys, Location Control, and Ethernet remote with ProScan. Free step-by-step guide." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.boyandascanner.com/sds200-sentinel-programming.html" />
+  <meta property="og:site_name" content="Boy and a Scanner" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Program the Uniden SDS200 with Sentinel Software | Boy and a Scanner" />
+  <meta name="twitter:description" content="Program your Uniden SDS200 with Sentinel: front mini-USB connection, target model setup, Favorites Lists, Quick Keys, Location Control, and Ethernet remote with ProScan. Free step-by-step guide." />
+  <meta name="twitter:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta name="twitter:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <link rel="stylesheet" href="/css/style.css" />
+  
+  <meta name="theme-color" content="#0b0e14" />
+  
+  <!-- Global structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.boyandascanner.com/#organization",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "logo": "https://www.boyandascanner.com/og-image.png",
+        "sameAs": [
+          "https://www.youtube.com/@BoyAndAScanner",
+          "https://www.amazon.com/shop/boyandascanner",
+          "https://shop.boyandascanner.com/",
+          "https://buymeacoffee.com/boyandascanner"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.boyandascanner.com/#website",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "publisher": {"@id":"https://www.boyandascanner.com/#organization"},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.boyandascanner.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How to Program the Uniden SDS200 with Sentinel Software | Boy and a Scanner",
+            "item": "https://www.boyandascanner.com/sds200-sentinel-programming.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5THVB68YY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);} 
+    gtag('js', new Date());
+    gtag('config', 'G-K5THVB68YY', { 'anonymize_ip': true });
+  </script>
+</head>
+<body id="top">
+  <div id="scroll-progress"></div>
+  <a class="skip" href="#content">Skip to content</a>
+  
+  <div class="promo-banner">
+    <div class="wrap">
+      <a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">
+        <img src="/baas-spiral-xl-promo-v2.jpeg" alt="BAAS Spiral XL Support" loading="eager" width="720" />
+      </a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/brand-mark.svg" width="24" height="24" alt="Boy and a Scanner" decoding="async" loading="eager" />
+        <span class="brand-text">Boy and a Scanner</span>
+      </a>
+      <button id="navToggle" aria-expanded="false" aria-controls="topnav" aria-label="Toggle navigation">
+        <span class="hamburger"><span></span><span></span><span></span></span>
+      </button>
+      <nav id="topnav" aria-label="Main navigation">
+        <a class="navlink" data-match="/" href="/">Home</a>
+        <a class="navlink" data-match="/sds100-complete-manual.html" href="/sds100-complete-manual.html">Start Here</a>
+        <a class="navlink" data-match="/sds100-sentinel-programming.html,/sds100-p25-programming.html,/sds100-dmr-programming.html,/sds100-nxdn-programming.html,/sds100-provoice-programming.html,/sds200-sentinel-programming.html" href="/sds100-sentinel-programming.html">Programming</a>
+        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-aps-database.html,/arizona-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/michigan-database.html,/montana-database.html,/nevada-database.html,/north-carolina-database.html,/ohio-database.html,/oregon-database.html,/pennsylvania-database.html,/texas-database.html,/virginia-database.html,/washington-database.html" href="/database.html">State Database</a>
+        <a class="navlink" data-match="/antenna-guide.html,/sds100-700-800-mhz-stubby-antenna.html,/sds100-stock-wideband-antenna.html,/sds100-triband-antenna.html,/sds100-uhf-whip-antenna.html,/sds100-vhf-high-telescoping-whip-antenna.html,/sds100-battery.html,/sds100-gps-receiver.html,/sds100-earpiece-headphones.html,/sds100-microsd-card.html" href="/antenna-guide.html">Accessories</a>
+        <a class="navlink" data-match="/sds100-vs-sds200.html,/uniden-sds150.html" href="/sds100-vs-sds200.html">Compare</a>
+        <a class="navlink" data-match="/blog/" href="/blog/">Blog</a>
+        <a class="navlink" data-match="/what-i-heard-this-week.html" href="/what-i-heard-this-week.html">Weekly Briefing</a>
+        <a class="cta nav-cta" href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder</a>
+        <a class="navlink navlink-secondary" href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=button&utm_campaign=sds100_site&utm_content=nav_store" target="_blank" rel="noopener">Store</a>
+      </nav>
+    </div>
+  </header>
+  <div class="nav-overlay"></div>
+
+  <section class="site-quick-access" aria-label="Popular site paths">
+    <div class="wrap site-quick-access-inner">
+      <p class="site-quick-label">Popular Paths</p>
+      <nav class="site-quick-grid" aria-label="Popular guides">
+        <a class="quick-pill" href="/sds100-complete-manual.html">SDS100 Complete Manual</a>
+        <a class="quick-pill" href="/sds100-sentinel-programming.html">Program with Sentinel</a>
+        <a class="quick-pill" href="/sds100-simulcast-guide.html">Fix Simulcast Audio</a>
+        <a class="quick-pill" href="/antenna-guide.html">Find the Best Antenna</a>
+        <a class="quick-pill" href="/database.html">Browse State Databases</a>
+        <a class="quick-pill" href="/sds100-vs-sds200.html">Compare SDS100 vs SDS200</a>
+      </nav>
+      <div class="site-search" role="search" aria-label="Site guide search">
+        <label for="siteQuickSearch">Find a guide fast</label>
+        <input id="siteQuickSearch" type="search" placeholder="Search guide, database, antenna, or scanner topic" autocomplete="off" />
+        <div id="siteQuickResults" class="site-search-results" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap" id="content">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:.82rem;color:#4a5568;margin-bottom:16px">
+    <a href="/">Home</a> &rsaquo; <a href="/sds100-sentinel-programming.html">Programming</a> &rsaquo; <span>SDS200 Sentinel Programming</span>
+  </nav>
+
+  <span class="kicker">Programming Guide</span>
+  <h1>How to Program the Uniden SDS200 with Sentinel</h1>
+
+  <div class="callout" style="margin:16px 0 24px">
+    <strong>Quick summary:</strong> The SDS200 programs through Uniden Sentinel on Windows, the same program as the SDS100, and the menus are functionally identical. The differences are physical: it is a base and mobile radio with no battery, it connects through the mini-USB port on the front panel, and it has an Ethernet port for remote control and audio streaming with ProScan.
+    <div class="note" style="margin-top:8px"><strong>Last updated:</strong> December 9, 2026</div>
+  </div>
+
+  <div class="toc">
+    <a href="#what-is-different">What Is Different on the SDS200</a>
+    <a href="#steps">The Standard Sentinel Workflow</a>
+    <a href="#ethernet">Ethernet, ProScan, and Remote Control</a>
+    <a href="#favorites">Favorites Lists: The 3 Settings That Matter Most</a>
+    <a href="#backup">Backup</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#faq">FAQ</a>
+  </div>
+
+  <section class="card" id="what-is-different" style="margin-top:24px">
+    <h2>What Is Different on the SDS200</h2>
+    <ul>
+      <li><strong>Base and mobile, no battery.</strong> The SDS200 is a desktop and vehicle radio, not a handheld. It runs on its DC power supply, so keep the power connected for the whole of any update or write. There is no battery to fall back on.</li>
+      <li><strong>Front mini-USB port.</strong> The PC connection is the mini-USB port on the front panel, toward the bottom right corner. Use the supplied cable. The rear micro-USB port and the front USB-A jack do nothing for programming or updates. The USB-A jack is reserved for future expansion and only supplies power today.</li>
+      <li><strong>Same menus as the SDS100.</strong> The front panel interface and menus are functionally identical to the SDS100. If you already program a 100, you already know the 200.</li>
+      <li><strong>Same Sentinel, same lists, same keys.</strong> The SDS200 uses the BCDx36HP version of Sentinel, the same program as the SDS100, SDS150, BCD436HP, and BCD536HP. Favorites Lists use the same file format across the SDS radios, so a list built for the SDS100 works on the SDS200. The paid upgrade keys (DMR, NXDN, ProVoice, Waterfall) are the same types, but each key is tied to one radio's serial number and does not transfer.</li>
+      <li><strong>Bigger screen, louder audio.</strong> The 3.5-inch color display is substantially larger than the SDS100 panel, and the front speaker is built for a room, not a pocket. That is the practical reason most owners who do both portable and base listening end up owning both radios.</li>
+      <li><strong>Ethernet port on the front panel.</strong> The SDS200 has a LAN port the SDS100 does not have. It is for remote control and audio streaming, not for programming. See the Ethernet section below.</li>
+    </ul>
+    <p class="note">Price check: the SDS200 is $749.99 as of December 9, 2026. The full comparison is on the <a href="/sds100-vs-sds200.html">SDS100 vs SDS150 vs SDS200</a> page.</p>
+  </section>
+
+  <section class="card" id="steps" style="margin-top:18px">
+    <h2>Step-by-Step: The Standard Sentinel Workflow</h2>
+    <ol>
+      <li><strong>Install Sentinel</strong> (version 3.02.00, released October 6, 2026). Download the installer from Uniden's wiki page. There is no Update Sentinel menu item inside Sentinel, so download the installer yourself. If Sentinel is out of date, new firmware and database updates will not appear.</li>
+      <li><strong>Connect the front mini-USB port to the computer</strong> with the supplied cable. When the scanner asks for a USB mode, press E/yes to select <strong>Mass Storage</strong>. Do not use the rear micro-USB port. A computer sees that port as a serial device, not as the scanner's card.</li>
+      <li><strong>Set the target model.</strong> In Sentinel, go to the Tools menu and select the SDS200 as the target model, so Sentinel knows which radio it is talking to.</li>
+      <li><strong>Read from scanner</strong> (optional but recommended if you have made changes on the radio): pull current settings and lists into Sentinel.</li>
+      <li><strong>Update the database:</strong> In Sentinel, run the database update so your agency, site, and talkgroup data is current.</li>
+      <li><strong>Create a Favorites List</strong> and add your system(s) and the site(s) you can actually receive.</li>
+      <li><strong>Set Service Types</strong> appropriately (for example, Law Dispatch, Fire Dispatch, EMS Dispatch).</li>
+      <li><strong>Assign Quick Keys</strong> so you can turn lists and systems on and off quickly.</li>
+      <li><strong>Write to scanner:</strong> Send Favorites Lists and settings to the scanner and SD card.</li>
+      <li><strong>Turn the scanner off before pulling the USB cable.</strong> It has to finish writing to the card. Then unplug, and the radio is ready to scan.</li>
+    </ol>
+    <div class="callout warning">
+      <strong>Tip:</strong> If your Favorites List looks right in Sentinel but the radio says <em>Nothing to Scan</em>, jump to the troubleshooting section below.
+    </div>
+    <p class="note">No computer handy? <a href="https://uniden-scanner-programming-software.vercel.app" target="_blank" rel="noopener">ScanPilot</a> programs the SDS200, SDS100, and SDS150 free in the browser, no install and no account. Or I will program your county for you: <a href="/program-my-county.html">Program My County</a>, $24.95, link within 24 hours.</p>
+  </section>
+
+  <section class="card" id="ethernet" style="margin-top:18px">
+    <h2>Ethernet, ProScan, and Remote Control</h2>
+    <p>The Ethernet port is the SDS200 feature the SDS100 does not have. It turns the radio into a network device you can control and listen to from another computer in your home.</p>
+    <ul>
+      <li><strong>Set up the network first:</strong> On the radio, go to Menu, then Settings, then LAN Settings, and choose DHCP or a manual IP address. The scanner restarts after a change.</li>
+      <li><strong>ProScan controls it and streams audio.</strong> With the radio on your home network, ProScan can control it remotely and stream its audio to your computer. That is how most owners listen to a base radio from another room.</li>
+      <li><strong>The LAN cannot update firmware.</strong> Firmware updates run only through Sentinel, over USB in Mass Storage mode, or with the microSD card in a PC card reader. The network port does not update firmware, and the front USB-A jack does not either.</li>
+      <li><strong>Location Control on the road:</strong> The SDS200 has no built-in GPS like the SDS150. If you run it mobile, Location Control needs a location from a connected GPS receiver or a location you set by hand in the Sentinel profile.</li>
+    </ul>
+    <p class="note">For a free browser remote with live audio over your home network, see the <a href="/sds200-network-remote/">SDS200 Network Remote</a>. For control over a USB cable instead, see the <a href="/remote-sds100-sds200/">SDS100 and SDS200 USB Remote</a>. The SDS200 network remote only works with the SDS200. The SDS100 has no Ethernet port and no network audio.</p>
+  </section>
+
+  <section class="card" id="favorites" style="margin-top:18px">
+    <h2>Favorites Lists: The 3 Settings That Matter Most</h2>
+    <ul>
+      <li><strong>Quick Keys:</strong> If the Quick Key is off, the list or system will not scan.</li>
+      <li><strong>Service Types:</strong> If you do not enable the right Service Types, it will not scan, even if everything is programmed correctly.</li>
+      <li><strong>Location Control:</strong> If enabled, range and location settings can hide what you programmed.</li>
+    </ul>
+    <p class="note">For troubleshooting, temporarily disable Location Control for a list and enable the common Dispatch Service Types to confirm you can receive traffic.</p>
+    <p class="note">Video walkthrough: <a href="https://youtu.be/XFInvOqvouA" target="_blank" rel="noopener">Uniden Sentinel Favorites List Editor: Every Tab and Every Setting Explained</a> (37 minutes, December 9, 2026). Every tab and every setting, built on a real list.</p>
+  </section>
+
+  <section class="card" id="backup" style="margin-top:18px">
+    <h2>Backup (Highly Recommended)</h2>
+    <p>Before you experiment, create a backup of your configuration.</p>
+    <ul>
+      <li><strong>Sentinel profile backup:</strong> Save a copy of your Sentinel profile and configuration on your PC. Give the profile a name like SDS200 so you always know which radio it belongs to.</li>
+      <li><strong>microSD backup:</strong> Periodically copy the SDS200 SD card contents to a safe folder.</li>
+    </ul>
+    <p class="note">If something breaks, restoring from backup is faster than re-building Favorites Lists from scratch.
+    </p>
+  </section>
+
+  <section class="card" id="troubleshooting" style="margin-top:18px">
+    <h2>Troubleshooting: "Nothing to Scan" (Fast Fixes)</h2>
+    <ul>
+      <li><strong>Enable the Favorites List:</strong> Make sure the list is turned on for scanning.</li>
+      <li><strong>Turn on Service Types:</strong> Enable dispatch types first (Law, Fire, and EMS Dispatch).</li>
+      <li><strong>Check Quick Keys:</strong> Confirm your Quick Key numbers are enabled on the radio.</li>
+      <li><strong>Review Avoids:</strong> Clear Avoids temporarily to test.</li>
+      <li><strong>Location Control:</strong> Turn it off for the list to remove range filtering while testing.</li>
+      <li><strong>Wrong USB port:</strong> If the computer sees a serial device instead of the scanner's card, you used the rear micro-USB port. Use the mini-USB port on the front panel, toward the bottom right corner, and choose Mass Storage when the radio asks.</li>
+      <li><strong>Sentinel does not see the radio:</strong> Check the target model is set to the SDS200 under the Tools menu, and confirm the radio is in Mass Storage mode.</li>
+    </ul>
+    <div class="note">If you are also dealing with garbled P25 audio, see the <a href="/sds100-simulcast-guide.html">Simulcast Fix Guide</a>. The SDS200 shares the SDS100 True I/Q receiver, so the same fixes apply.</div>
+  </section>
+
+  <section id="faq" style="margin-top:18px">
+    <h2>Frequently Asked Questions</h2>
+
+    <details open>
+      <summary>What is Uniden Sentinel used for on the SDS200?</summary>
+      <p>Uniden Sentinel is the official PC software used to update the SDS200 database and firmware and to build, edit, and write Favorites Lists to the scanner (systems, sites, departments, and channels). The SDS200 uses the BCDx36HP version of Sentinel, the same program as the SDS100 and SDS150.</p>
+    </details>
+
+    <details>
+      <summary>Do I need a RadioReference subscription to use Sentinel?</summary>
+      <p>Not for basic use. You can update the built-in database and program Favorites Lists in Sentinel without a subscription. Some advanced importing options may depend on RadioReference features in your workflow, but most beginners can start without one.</p>
+    </details>
+
+    <details>
+      <summary>Can I program the SDS200 over Ethernet?</summary>
+      <p>No. Programming and firmware updates go through Sentinel over the front mini-USB port in Mass Storage mode, or with the microSD card in a card reader. The Ethernet port is for remote control and audio streaming with ProScan. It cannot update firmware.</p>
+    </details>
+
+    <details>
+      <summary>Can I use the same Favorites Lists as my SDS100?</summary>
+      <p>Yes. The SDS100 and SDS200 use the same Favorites List file format, so a list built for one works on the other. The paid upgrade keys are different: each key is tied to one radio's serial number and does not transfer, so a DMR key bought for the SDS100 will not unlock DMR on the SDS200.</p>
+    </details>
+
+    <details>
+      <summary>Why does my SDS200 say "Nothing to Scan" after programming?</summary>
+      <p>Common causes are: the Favorites List is not enabled for scanning, Quick Keys are off, Service Types are disabled, Location Control or range is excluding items, or everything is avoided. Start by enabling the list and turning on the correct Service Types.</p>
+    </details>
+
+    <details>
+      <summary>How do I write a Favorites List from Sentinel to the SDS200?</summary>
+      <p>Connect the front mini-USB port to the computer, choose Mass Storage mode, make sure the target model in Sentinel is set to the SDS200, then use the write-to-scanner function to send your Favorites Lists and settings. Turn the scanner off before pulling the USB cable, so it can finish writing to the card.</p>
+    </details>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>More SDS200 Guides</h2>
+    <ul>
+      <li><a href="/sds100-vs-sds200.html">SDS100 vs SDS150 vs SDS200 Comparison</a></li>
+      <li><a href="/sds100-sentinel-programming.html">How to Program the SDS100 with Sentinel</a></li>
+      <li><a href="/sds100-firmware-update.html">How to Update SDS100 Firmware (1.27.00)</a></li>
+      <li><a href="/sds200-network-remote/">SDS200 Network Remote (browser, live audio)</a></li>
+      <li><a href="/remote-sds100-sds200/">SDS100 and SDS200 USB Remote</a></li>
+      <li><a href="/program-my-county.html">Program My County: I Program Your County for $24.95</a></li>
+    </ul>
+  </section>
+
+</main>
+
+  <div class="stickybar">
+    <div class="wrap">
+      <a class="cta" href="/sds100-vs-sds200.html">Compare the SDS Models</a>
+      <a class="btn" href="/sds200-network-remote/">SDS200 Network Remote</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+
+        <!-- Site nav grid -->
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <div class="footer-nav-group">
+            <strong>Guides</strong>
+            <a href="/">SDS100 Overview</a>
+            <a href="/sds100-complete-manual.html">Complete Manual</a>
+            <a href="/sds100-simulcast-guide.html">Simulcast Fix</a>
+            <a href="/sds100-close-call-tutorial.html">Close Call</a>
+            <a href="/sds100-priority-scan-tutorial.html">Priority Scan</a>
+            <a href="/uniden-sds100-programming-alerts-and-tones-baas-tutorial/">Alerts &amp; Tones</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Programming</strong>
+            <a href="/sds100-sentinel-programming.html">Sentinel</a>
+            <a href="/sds100-p25-programming.html">P25</a>
+            <a href="/sds100-dmr-programming.html">DMR</a>
+            <a href="/sds100-nxdn-programming.html">NXDN</a>
+            <a href="/sds100-provoice-programming.html">ProVoice</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Accessories</strong>
+            <a href="/antenna-guide.html">Antenna Finder</a>
+            <a href="/sds100-700-800-mhz-stubby-antenna.html">Stubby Antenna</a>
+            <a href="/sds100-triband-antenna.html">Triband Antenna</a>
+            <a href="/sds100-battery.html">Battery</a>
+            <a href="/sds100-gps-receiver.html">GPS Receiver</a>
+            <a href="/sds100-earpiece-headphones.html">Earpiece</a>
+            <a href="/sds100-microsd-card.html">MicroSD Card</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Scanners &amp; Database</strong>
+            <a href="/sds100-vs-sds200.html">SDS100 vs SDS200</a>
+            <a href="/uniden-sds150.html">Uniden SDS150</a>
+            <a href="/database.html">Statewide Database</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Blog</strong>
+            <a href="/blog/">All Posts</a>
+            <a href="/blog/scanpilot-free-scanner-programming/">ScanPilot Free Programming</a>
+            <a href="/blog/sds100-sds200-firmware-1-27-ota-alias/">Firmware 1.27.00 OTA Alias</a>
+            <a href="/blog/sentinel-favorites-list-editor/">Sentinel Favorites List Editor</a>
+            <a href="/blog/police-scanner-encryption/">Scanner Encryption News</a>
+            <a href="/blog/ai-radio-scanning/">AI in Radio Scanning</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Community</strong>
+            <a href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_store" target="_blank" rel="noopener">BAAS Store</a>
+            <a href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder App</a>
+            <a href="https://www.youtube.com/@BoyAndAScanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_youtube" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.amazon.com/shop/boyandascanner" target="_blank" rel="nofollow noopener">Amazon Shop</a>
+            <a href="https://buymeacoffee.com/boyandascanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_bmac" target="_blank" rel="noopener">Buy Me a Coffee</a>
+          </div>
+        </nav>
+
+        <div class="footer-bottom">
+          <div>© <span id="year"></span> Boy and a Scanner. All rights reserved. <script>document.getElementById('year').textContent = new Date().getFullYear();</script></div>
+          <div class="note">Affiliate Disclaimer: Some links on this page are affiliate links. If you click and purchase, I may earn a commission at no additional cost to you. I only recommend products I believe provide value. Thank you for your support! – BAAS</div>
+          <div class="footer-links">
+            <a class="navlink" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+  
+  <a class='back-to-top' href='#top' onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Top</a>
+  
+  <script>
+    (function(){
+      // Scroll progress bar
+      var progressBar = document.getElementById('scroll-progress');
+      var header = document.querySelector('header');
+      var backToTop = document.querySelector('.back-to-top');
+      var navToggle = document.getElementById('navToggle');
+      var topnav = document.getElementById('topnav');
+      var navOverlay = document.querySelector('.nav-overlay');
+      
+      function updateScrollProgress(){
+        var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var scrolled = (winScroll / height) * 100;
+        if(progressBar) progressBar.style.width = scrolled + "%";
+        
+        if (winScroll > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+        
+        if (backToTop) {
+           if (winScroll > 300) {
+             backToTop.classList.add('visible');
+             // remove opacity:0 logic if using class
+           } else {
+             backToTop.classList.remove('visible');
+           }
+        }
+      }
+      
+      window.addEventListener('scroll', updateScrollProgress);
+      
+      function closeNav() {
+        document.body.classList.remove('show-nav');
+        if(navToggle) navToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      if(navToggle){
+        navToggle.addEventListener('click', function(){
+           var expanded = navToggle.getAttribute('aria-expanded') === 'true' || false;
+           navToggle.setAttribute('aria-expanded', !expanded);
+           document.body.classList.toggle('show-nav');
+        });
+      }
+
+      // Close mobile menu when a link is clicked
+      if(topnav) {
+        var links = topnav.querySelectorAll('a');
+        links.forEach(function(link){
+          link.addEventListener('click', function(){
+            if(document.body.classList.contains('show-nav')){
+               closeNav();
+            }
+          });
+        });
+      }
+
+      // Close nav when clicking overlay
+      if(navOverlay) {
+        navOverlay.addEventListener('click', function(){
+          closeNav();
+        });
+      }
+
+      // Close nav on Escape key
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && document.body.classList.contains('show-nav')){
+          closeNav();
+          navToggle.focus();
+        }
+      });
+      function setActivePrimaryNav(){
+        var nav = document.getElementById('topnav');
+        if(!nav){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/index.html'){
+          path = '/';
+        }
+
+        var navLinks = nav.querySelectorAll('a[data-match]');
+        navLinks.forEach(function(link){
+          link.removeAttribute('aria-current');
+          var matchValue = (link.getAttribute('data-match') || '').split(',');
+          var isCurrent = matchValue.some(function(rawMatch){
+            var match = rawMatch.trim();
+            if(!match){
+              return false;
+            }
+            if(match === '/'){
+              return path === '/';
+            }
+            return path.indexOf(match) === 0;
+          });
+
+          if(isCurrent){
+            link.setAttribute('aria-current', 'page');
+          }
+        });
+      }
+
+      function injectAutoBreadcrumb(){
+        var main = document.getElementById('content');
+        if(!main || main.querySelector('.breadcrumb') || main.querySelector('.auto-breadcrumb')){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/' || path === '/index.html'){
+          return;
+        }
+
+        var crumbs = [{ name: 'Home', url: '/' }];
+        if(path.indexOf('/blog/') === 0){
+          crumbs.push({ name: 'Blog', url: '/blog/' });
+        }
+
+        if(path.indexOf('database') !== -1 && path !== '/database.html'){
+          crumbs.push({ name: 'Database', url: '/database.html' });
+        }
+
+        var pageName = document.title.split('|')[0].trim();
+        var titleEl = main.querySelector('h1');
+        if(titleEl && titleEl.textContent){
+          pageName = titleEl.textContent.trim();
+        }
+
+        var breadcrumb = document.createElement('nav');
+        breadcrumb.className = 'auto-breadcrumb';
+        breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+
+        var html = '';
+        crumbs.forEach(function(item, index){
+          if(index > 0){
+            html += '<span class="crumb-sep">/</span>';
+          }
+          html += '<a href="' + item.url + '">' + item.name + '</a>';
+        });
+        html += '<span class="crumb-sep">/</span><span aria-current="page">' + pageName + '</span>';
+
+        breadcrumb.innerHTML = html;
+        main.insertBefore(breadcrumb, main.firstChild);
+      }
+
+      function initSiteQuickSearch(){
+        var input = document.getElementById('siteQuickSearch');
+        var results = document.getElementById('siteQuickResults');
+        if(!input || !results){
+          return;
+        }
+
+        var quickIndex = [
+          { title: 'SDS100 Complete Manual', url: '/sds100-complete-manual.html', category: 'Manual', keywords: 'beginner setup menu settings' },
+          { title: 'SDS100 Sentinel Programming', url: '/sds100-sentinel-programming.html', category: 'Programming', keywords: 'favorite lists profile write scanner' },
+          { title: 'SDS100 P25 Programming', url: '/sds100-p25-programming.html', category: 'Programming', keywords: 'phase i phase ii trunked systems' },
+          { title: 'SDS100 DMR Programming', url: '/sds100-dmr-programming.html', category: 'Programming', keywords: 'dmr key trunk conventional' },
+          { title: 'SDS100 NXDN Programming', url: '/sds100-nxdn-programming.html', category: 'Programming', keywords: 'nxdn upgrade key' },
+          { title: 'SDS100 ProVoice Programming', url: '/sds100-provoice-programming.html', category: 'Programming', keywords: 'edacs provoice lcn' },
+          { title: 'SDS100 Simulcast Fix Guide', url: '/sds100-simulcast-guide.html', category: 'Troubleshooting', keywords: 'distortion garbled audio filter attenuation' },
+          { title: 'Best Antenna Finder', url: '/antenna-guide.html', category: 'Accessories', keywords: '700 800 vhf uhf remtronix' },
+          { title: 'SDS100 vs SDS200', url: '/sds100-vs-sds200.html', category: 'Compare', keywords: 'comparison best scanner' },
+          { title: 'Uniden SDS150 Guide', url: '/uniden-sds150.html', category: 'Compare', keywords: 'new model handheld' },
+          { title: 'Statewide Digital Database', url: '/database.html', category: 'Database', keywords: 'state p25 map frequencies' },
+          { title: 'Blog: Scanner News & Guides', url: '/blog/', category: 'Blog', keywords: 'encryption ai scanning news' },
+          { title: 'SDS150 Sentinel Programming', url: '/sds150-sentinel-programming.html', category: 'Programming', keywords: 'sds150 sentinel usb-c gps location control' },
+          { title: 'SDS100 Firmware Update', url: '/sds100-firmware-update.html', category: 'Programming', keywords: 'sds100 firmware update sentinel 1.27.00' },
+          { title: 'SDS200 Sentinel Programming', url: '/sds200-sentinel-programming.html', category: 'Programming', keywords: 'sds200 sentinel ethernet proscan' }
+        ];
+
+        function renderResults(query){
+          var q = query.trim().toLowerCase();
+          var matches = quickIndex;
+
+          if(q.length > 1){
+            matches = quickIndex.filter(function(item){
+              var haystack = (item.title + ' ' + item.category + ' ' + item.keywords).toLowerCase();
+              return haystack.indexOf(q) !== -1;
+            });
+          }
+
+          matches = matches.slice(0, 7);
+          if(matches.length === 0){
+            results.innerHTML = '<div class="site-search-empty">No matches found. Try a broader keyword.</div>';
+            results.classList.add('open');
+            return;
+          }
+
+          results.innerHTML = matches.map(function(item){
+            return '<a class="site-search-result" href="' + item.url + '"><span class="site-search-title">' + item.title + '</span><span class="site-search-category">' + item.category + '</span></a>';
+          }).join('');
+          results.classList.add('open');
+        }
+
+        input.addEventListener('focus', function(){
+          renderResults(input.value);
+        });
+
+        input.addEventListener('input', function(){
+          renderResults(input.value);
+        });
+
+        document.addEventListener('click', function(event){
+          if(!results.contains(event.target) && event.target !== input){
+            results.classList.remove('open');
+          }
+        });
+      }
+
+      setActivePrimaryNav();
+      injectAutoBreadcrumb();
+      initSiteQuickSearch();
+    })();
+  </script>
+</body>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is Uniden Sentinel used for on the SDS200?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Uniden Sentinel is the official PC software used to update the SDS200 database and firmware and to build, edit, and write Favorites Lists to the scanner (systems, sites, departments, and channels). The SDS200 uses the BCDx36HP version of Sentinel, the same program as the SDS100 and SDS150."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need a RadioReference subscription to use Sentinel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not for basic use. You can update the built-in database and program Favorites Lists in Sentinel without a subscription. Some advanced importing options may depend on RadioReference features in your workflow, but most beginners can start without one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I program the SDS200 over Ethernet?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Programming and firmware updates go through Sentinel over the front mini-USB port in Mass Storage mode, or with the microSD card in a card reader. The Ethernet port is for remote control and audio streaming with ProScan. It cannot update firmware."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I use the same Favorites Lists as my SDS100?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The SDS100 and SDS200 use the same Favorites List file format, so a list built for one works on the other. The paid upgrade keys are different: each key is tied to one radio's serial number and does not transfer, so a DMR key bought for the SDS100 will not unlock DMR on the SDS200."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does my SDS200 say \"Nothing to Scan\" after programming?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Common causes are: the Favorites List is not enabled for scanning, Quick Keys are off, Service Types are disabled, Location Control or range is excluding items, or everything is avoided. Start by enabling the list and turning on the correct Service Types."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I write a Favorites List from Sentinel to the SDS200?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Connect the front mini-USB port to the computer, choose Mass Storage mode, make sure the target model in Sentinel is set to the SDS200, then use the write-to-scanner function to send your Favorites Lists and settings. Turn the scanner off before pulling the USB cable, so it can finish writing to the card."
+      }
+    }
+  ]
+}
+</script>
+</body>
+</html>
+

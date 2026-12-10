@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5730788559971348"
+     crossorigin="anonymous"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>How to Update Uniden SDS100 Firmware With Sentinel (1.27.00)</title>
+  <meta name="description" content="Update your SDS100 to firmware 1.27.00 with Sentinel, step by step. Update Sentinel to 3.02.00 first, back up your programming, then Update, Update Firmware. Same steps for the SDS200." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="canonical" href="https://www.boyandascanner.com/sds100-firmware-update.html" />
+  
+  <meta property="og:title" content="How to Update Uniden SDS100 Firmware With Sentinel (1.27.00)" />
+  <meta property="og:description" content="Update your SDS100 to firmware 1.27.00 with Sentinel, step by step. Update Sentinel to 3.02.00 first, back up your programming, then Update, Update Firmware. Same steps for the SDS200." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.boyandascanner.com/sds100-firmware-update.html" />
+  <meta property="og:site_name" content="Boy and a Scanner" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How to Update Uniden SDS100 Firmware With Sentinel (1.27.00)" />
+  <meta name="twitter:description" content="Update your SDS100 to firmware 1.27.00 with Sentinel, step by step. Update Sentinel to 3.02.00 first, back up your programming, then Update, Update Firmware. Same steps for the SDS200." />
+  <meta name="twitter:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta name="twitter:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <link rel="stylesheet" href="/css/style.css" />
+  
+  <meta name="theme-color" content="#0b0e14" />
+  
+  <!-- Global structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.boyandascanner.com/#organization",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "logo": "https://www.boyandascanner.com/og-image.png",
+        "sameAs": [
+          "https://www.youtube.com/@BoyAndAScanner",
+          "https://www.amazon.com/shop/boyandascanner",
+          "https://shop.boyandascanner.com/",
+          "https://buymeacoffee.com/boyandascanner"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.boyandascanner.com/#website",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "publisher": {"@id":"https://www.boyandascanner.com/#organization"},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.boyandascanner.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "How to Update Uniden SDS100 Firmware With Sentinel (1.27.00)",
+            "item": "https://www.boyandascanner.com/sds100-firmware-update.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5THVB68YY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);} 
+    gtag('js', new Date());
+    gtag('config', 'G-K5THVB68YY', { 'anonymize_ip': true });
+  </script>
+</head>
+<body id="top">
+  <div id="scroll-progress"></div>
+  <a class="skip" href="#content">Skip to content</a>
+  
+  <div class="promo-banner">
+    <div class="wrap">
+      <a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">
+        <img src="/baas-spiral-xl-promo-v2.jpeg" alt="BAAS Spiral XL Support" loading="eager" width="720" />
+      </a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/brand-mark.svg" width="24" height="24" alt="Boy and a Scanner" decoding="async" loading="eager" />
+        <span class="brand-text">Boy and a Scanner</span>
+      </a>
+      <button id="navToggle" aria-expanded="false" aria-controls="topnav" aria-label="Toggle navigation">
+        <span class="hamburger"><span></span><span></span><span></span></span>
+      </button>
+      <nav id="topnav" aria-label="Main navigation">
+        <a class="navlink" data-match="/" href="/">Home</a>
+        <a class="navlink" data-match="/sds100-complete-manual.html" href="/sds100-complete-manual.html">Start Here</a>
+        <a class="navlink" data-match="/sds100-sentinel-programming.html,/sds100-p25-programming.html,/sds100-dmr-programming.html,/sds100-nxdn-programming.html,/sds100-provoice-programming.html,/sds150-firmware-update.html,/sds100-firmware-update.html" href="/sds100-sentinel-programming.html">Programming</a>
+        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-aps-database.html,/arizona-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/michigan-database.html,/montana-database.html,/nevada-database.html,/north-carolina-database.html,/ohio-database.html,/oregon-database.html,/pennsylvania-database.html,/texas-database.html,/virginia-database.html,/washington-database.html" href="/database.html">State Database</a>
+        <a class="navlink" data-match="/antenna-guide.html,/sds100-700-800-mhz-stubby-antenna.html,/sds100-stock-wideband-antenna.html,/sds100-triband-antenna.html,/sds100-uhf-whip-antenna.html,/sds100-vhf-high-telescoping-whip-antenna.html,/sds100-battery.html,/sds100-gps-receiver.html,/sds100-earpiece-headphones.html,/sds100-microsd-card.html" href="/antenna-guide.html">Accessories</a>
+        <a class="navlink" data-match="/sds100-vs-sds200.html,/uniden-sds150.html" href="/sds100-vs-sds200.html">Compare</a>
+        <a class="navlink" data-match="/blog/" href="/blog/">Blog</a>
+        <a class="navlink" data-match="/what-i-heard-this-week.html" href="/what-i-heard-this-week.html">Weekly Briefing</a>
+        <a class="cta nav-cta" href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder</a>
+        <a class="navlink navlink-secondary" href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=button&utm_campaign=sds100_site&utm_content=nav_store" target="_blank" rel="noopener">Store</a>
+      </nav>
+    </div>
+  </header>
+  <div class="nav-overlay"></div>
+
+  <section class="site-quick-access" aria-label="Popular site paths">
+    <div class="wrap site-quick-access-inner">
+      <p class="site-quick-label">Popular Paths</p>
+      <nav class="site-quick-grid" aria-label="Popular guides">
+        <a class="quick-pill" href="/sds100-complete-manual.html">SDS100 Complete Manual</a>
+        <a class="quick-pill" href="/sds100-sentinel-programming.html">Program with Sentinel</a>
+        <a class="quick-pill" href="/sds100-simulcast-guide.html">Fix Simulcast Audio</a>
+        <a class="quick-pill" href="/antenna-guide.html">Find the Best Antenna</a>
+        <a class="quick-pill" href="/database.html">Browse State Databases</a>
+        <a class="quick-pill" href="/sds100-vs-sds200.html">Compare SDS100 vs SDS200</a>
+      </nav>
+      <div class="site-search" role="search" aria-label="Site guide search">
+        <label for="siteQuickSearch">Find a guide fast</label>
+        <input id="siteQuickSearch" type="search" placeholder="Search guide, database, antenna, or scanner topic" autocomplete="off" />
+        <div id="siteQuickResults" class="site-search-results" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap" id="content">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:.82rem;color:#4a5568;margin-bottom:16px">
+    <a href="/">Home</a> &rsaquo; <a href="/sds100-sentinel-programming.html">Programming</a> &rsaquo; <span>SDS100 Firmware Update</span>
+  </nav>
+
+  <span class="kicker">Firmware Guide</span>
+  <h1>How to Update Uniden SDS100 Firmware With Sentinel</h1>
+
+  <div class="callout" style="margin:16px 0 24px">
+    <strong>Quick summary:</strong> Firmware 1.27.00 for the SDS100 came out November 6, 2026. It adds OTA Alias, so the radio shows real unit names instead of Unit ID numbers. This page walks through the update step by step, using Uniden Sentinel. The same steps update the SDS200 to firmware 1.27.00.
+    <div class="note" style="margin-top:8px"><strong>Last updated:</strong> December 9, 2026</div>
+  </div>
+
+  <div class="toc">
+    <a href="#what-is-in-127">What Is in 1.27.00</a>
+    <a href="#firmware-history">SDS100 Firmware History</a>
+    <a href="#before-you-start">Before You Start</a>
+    <a href="#steps">The Update, Step by Step</a>
+    <a href="#make-names-visible">Make the Names Visible</a>
+    <a href="#sds200">SDS200 Owners</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#faq">FAQ</a>
+  </div>
+
+  <section class="card" id="what-is-in-127" style="margin-top:24px">
+    <h2>What Is in 1.27.00</h2>
+    <p>Firmware 1.27.00 has one headline feature, and it is the one SDS150 owners have been showing off for a month. OTA Alias shows real unit names on Motorola and Harris P25 systems and DMR Tier 3 systems. Instead of a number like 4520317, you see Engine 4.</p>
+    <p>Two smaller fixes ride along with it. One fixes Location Control when you scan a single site. The other fixes duplicate Unit ID registration in the System Unit ID menu in Sentinel and on the scanner.</p>
+    <p>A few things to expect. The system has to send aliases, and some agencies turn it off or only send it to dispatch consoles. You need a clean signal, because the alias rides in small data packets and a weak signal drops those first to protect the voice. Your own alpha tags are safe. An alias never overwrites a Unit ID name you programmed yourself. Aliases save automatically once decoded. On P25 Phase 1, the alias usually appears almost immediately. On Phase 2, it can take noticeably longer, because Phase 2 packs the alias data into a slower channel. That delay is normal, not a defect. And on DMR, you still need the DMR upgrade key to hear DMR at all. The alias feature sits on top of that.</p>
+  </section>
+
+  <section class="card" id="firmware-history" style="margin-top:18px">
+    <h2>SDS100 Firmware History</h2>
+    <div style="overflow-x:auto;margin:16px 0">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Release Date</th>
+            <th>What Changed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature">1.27.00</td>
+            <td>November 6, 2026</td>
+            <td>OTA alias support for Motorola and Harris P25 and DMR Tier 3; Location Control fix for single-site scanning; duplicate Unit ID registration fix</td>
+          </tr>
+          <tr>
+            <td class="feature">1.26.01</td>
+            <td>March 27, 2026</td>
+            <td>Type option for P25 Manual Band Plan; slot selection for DMR one-frequency; DMR Capacity Max and Capacity Plus reception improvements; DMR RAS detection; P25 Phase 2 voice channel fix</td>
+          </tr>
+          <tr>
+            <td class="feature">1.24.00</td>
+            <td>December 20, 2025</td>
+            <td>P25 Integrated Voice and Data control channel fix; LINK click sound fix; ProVoice fix; control channel handoff fix; volume offset mute fix</td>
+          </tr>
+          <tr>
+            <td class="feature">1.23.20</td>
+            <td>October 17, 2025</td>
+            <td>NAC information in System Status mode; headphone audio phase menu; WFM and FMB squelch improvements; NAC display on P25 Phase 2 (needs Sub 1.03.15)</td>
+          </tr>
+          <tr>
+            <td class="feature">1.23.15</td>
+            <td>March 24, 2025</td>
+            <td>DMR Tier 3 Multi-Block VCH Grant; DMR Capacity Max late entry detection; Weather EAS event codes SQW and BLU</td>
+          </tr>
+          <tr>
+            <td class="feature">1.23.07</td>
+            <td>March 22, 2024</td>
+            <td>P25 Phase 2 NAC display fix on voice channels</td>
+          </tr>
+          <tr>
+            <td class="feature">1.23.05</td>
+            <td>February 2, 2024</td>
+            <td>Waterfall IF polarity bug fix</td>
+          </tr>
+          <tr>
+            <td class="feature">1.23.03</td>
+            <td>December 28, 2023</td>
+            <td>Backlight restoration; KEY LOCK mode (press FUNC, then POWER); Signal Bar and RSSI display fix</td>
+          </tr>
+          <tr>
+            <td class="feature">1.23.01</td>
+            <td>December 21, 2023</td>
+            <td>Waterfall support added (the display itself is a paid key, about $20); improved digital reception; P25 Phase 2 Unit ID detection; filters updated</td>
+          </tr>
+          <tr>
+            <td class="feature">1.21.00</td>
+            <td>June 29, 2022</td>
+            <td>2.5 kHz and 3.125 kHz steps in Custom Search and Discovery mode</td>
+          </tr>
+          <tr>
+            <td class="feature">1.10.00</td>
+            <td>April 15, 2019</td>
+            <td>False TGID display fix; EDACS system ID fix; DMR and NXDN one-frequency reception improvements</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Source: Uniden's official SDS100 firmware change log at <a href="http://info.uniden.com/twiki/bin/view/UnidenMan4/SDS100FirmwareUpdate" target="_blank" rel="noopener">info.uniden.com/twiki/bin/view/UnidenMan4/SDS100FirmwareUpdate</a>. All firmware updates are applied using Sentinel. Select Update, then Update Firmware. The SDS200 shares the same version numbers and release dates; its change log is at <a href="http://info.uniden.com/twiki/bin/view/UnidenMan4/SDS200FirmwareUpdate" target="_blank" rel="noopener">info.uniden.com/twiki/bin/view/UnidenMan4/SDS200FirmwareUpdate</a>.</p>
+  </section>
+
+  <section class="card" id="before-you-start" style="margin-top:18px">
+    <h2>Before You Start</h2>
+    <ul>
+      <li><strong>Back up your programming.</strong> Uniden's own change log says to back up your programming before applying updates. In Sentinel, read from the scanner first so your favorites lists and settings are saved on the computer.</li>
+      <li><strong>Charge the radio.</strong> Do not start a firmware update with a nearly dead battery. Use a charged battery or stable power.</li>
+      <li><strong>Update Sentinel first.</strong> The latest Sentinel is version 3.02.00, released October 6, 2026. Download the installer from Uniden's wiki at <a href="https://info.uniden.com/twiki/bin/view/UnidenMan4/BCDx36HPSentinel" target="_blank" rel="noopener">info.uniden.com/twiki/bin/view/UnidenMan4/BCDx36HPSentinel</a>. There is no Update Sentinel menu item inside Sentinel, so download the installer yourself. If Sentinel is out of date, the new firmware will not appear.</li>
+      <li><strong>Use the right Sentinel.</strong> The SDS100, SDS150, SDS200, BCD436HP, and BCD536HP all use the BCDx36HP version of Sentinel.</li>
+      <li><strong>Do not disconnect the radio mid-update.</strong> Pulling the cable during a firmware write can corrupt the memory card or the radio.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="steps" style="margin-top:18px">
+    <h2>The Update, Step by Step</h2>
+    <h3>1. Connect the SDS100 with its USB cable</h3>
+    <p>Power the radio on and connect it to the computer with the supplied USB cable. When the radio offers the choice, put it in Mass Storage mode.</p>
+    <h3>2. Open Sentinel and select the SDS100</h3>
+    <p>Open Sentinel. Go to the Tools menu and select the SDS100 as the target model, so Sentinel knows which radio it is talking to.</p>
+    <h3>3. Read from the scanner</h3>
+    <p>Go to Scanner, then Read from Scanner. This pulls your favorites lists and display settings into Sentinel, which is your backup. Select OK and follow the on-screen prompts.</p>
+    <h3>4. Update, then Update Firmware</h3>
+    <p>Go to Update, then Update Firmware. Sentinel shows a pop-up saying Checking Uniden Server, downloads the firmware, and copies it to the radio. Wait for it to finish.</p>
+    <h3>5. Eject safely and let the radio install</h3>
+    <p>Eject the radio safely from the computer, then disconnect the cable. Power the radio on if it is off, and let the install finish without touching it. The radio reboots when it is done.</p>
+    <h3>6. Verify the version</h3>
+    <p>On the radio, go to Menu, Settings, See Scanner Information, Firmware Version. It should read 1.27.00.</p>
+    <p>Optional but smart: before you start, copy the current firmware .bin file off the scanner drive to your computer as an extra backup, alongside the Sentinel read.</p>
+  </section>
+
+  <section class="card" id="make-names-visible" style="margin-top:18px">
+    <h2>Make the Names Visible</h2>
+    <p>There is no switch to turn OTA Alias on. Once the firmware is in, the radio decodes aliases on its own. The one thing to check is your display. Go to Menu, Display Options, Customize, then Set Detail Trunk. Pick a field, and set its Item to Unit ID Name. If that field is not in your layout, the alias still decodes, you just never see it. The Unit ID field still shows the number. The Unit ID Name field next to it shows the alias the system sent. The alias itself is short, 14 characters at most, so it fits the display.</p>
+    <p>If you update and still see only numbers, the radio is probably fine. The system has to send aliases, and some agencies turn it off. You need a clean signal. And on Phase 2 systems, give it time. The full story is in the <a href="/blog/sds100-sds200-firmware-1-27-ota-alias/">firmware 1.27.00 post</a>.</p>
+  </section>
+
+  <section class="card" id="sds200" style="margin-top:18px">
+    <h2>SDS200 Owners</h2>
+    <p>The steps are the same for the SDS200. The firmware is the same too: version 1.27.00, released November 6, 2026, with the same OTA Alias feature and the same two fixes. The SDS200 shares the SDS100 version numbers and release dates all the way back, with its own change log on the same wiki. Two differences to know: the SDS200 has no battery, so keep its power supply connected for the whole update, and it connects to the computer through the mini-USB port on the front panel. Turn the scanner off before pulling the USB cable, so it can finish writing to the card. The full SDS200 walkthrough is on the <a href="/sds200-sentinel-programming.html">How to Program the SDS200 with Sentinel</a> page.</p>
+  </section>
+
+  <section class="card" id="troubleshooting" style="margin-top:18px">
+    <h2>Troubleshooting</h2>
+    <h3>Sentinel says you are up to date, but you are on an old version</h3>
+    <p>Update Sentinel first. An old Sentinel will not see new firmware. Download the 3.02.00 installer from Uniden's wiki and install it, then try again.</p>
+    <h3>The update does not appear at all</h3>
+    <p>Check the target model in Sentinel. If the target model is set to a different radio, the SDS100 firmware will not show up. Set it to the SDS100 under the Tools menu.</p>
+    <h3>The progress bar does not move after 2 minutes</h3>
+    <p>Hover over the Sentinel logo on the task bar. Another prompt may be hiding behind the main window. Answer it and the update continues.</p>
+    <h3>Names still do not show after the update</h3>
+    <p>First check the display field: Menu, Display Options, Customize, Set Detail Trunk, Item set to Unit ID Name. Then check the system. If the agency does not transmit aliases, there is nothing to decode. And on Phase 2, wait. The alias can take noticeably longer to appear there, and that is normal.</p>
+  </section>
+
+  <section id="faq" style="margin-top:18px">
+    <h2>Frequently Asked Questions</h2>
+
+    <details open>
+      <summary>Is the SDS100 firmware update free?</summary>
+      <p>Yes. Firmware updates are free, installed through Uniden Sentinel. The Waterfall display is the exception: firmware 1.23.01 added support for it, but the display itself needs a paid upgrade key, about $20 from my.uniden.com.</p>
+    </details>
+
+    <details>
+      <summary>Do I lose my favorites lists when I update?</summary>
+      <p>Back up first and you have nothing to worry about. Read from the scanner in Sentinel before you update, so your lists and settings are saved on the computer. Uniden's own change log tells you to back up your programming before applying updates.</p>
+    </details>
+
+    <details>
+      <summary>Can I update without a computer?</summary>
+      <p>No. Firmware updates are applied through Sentinel, which runs on Windows. The radio cannot download firmware on its own.</p>
+    </details>
+
+    <details>
+      <summary>What if I am still on 1.23.01 or older?</summary>
+      <p>Update Sentinel to 3.02.00 first, then run the firmware update. Sentinel will bring the radio straight to the latest version. An old Sentinel is the most common reason the update does not appear.</p>
+    </details>
+
+    <details>
+      <summary>Where is the official change log?</summary>
+      <p>On Uniden's wiki: <a href="http://info.uniden.com/twiki/bin/view/UnidenMan4/SDS100FirmwareUpdate" target="_blank" rel="noopener">SDS100 Firmware Update Change Log</a>. The SDS200 change log is on the same wiki.</p>
+    </details>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>More SDS100 Guides</h2>
+    <ul>
+      <li><a href="/sds100-sentinel-programming.html">How to Program the SDS100 with Sentinel</a></li>
+      <li><a href="/sds100-complete-manual.html">Uniden SDS100 Complete Manual</a></li>
+      <li><a href="/sds150-firmware-update.html">How to Update SDS150 Firmware (1.03.00)</a></li>
+      <li><a href="/sds200-sentinel-programming.html">How to Program the SDS200 with Sentinel</a></li>
+      <li><a href="/blog/sds100-sds200-firmware-1-27-ota-alias/">SDS100 and SDS200 Firmware 1.27.00: Real Unit Names Are Here</a></li>
+      <li><a href="/sds100-vs-sds200.html">SDS100 vs SDS150 vs SDS200 Comparison</a></li>
+    </ul>
+  </section>
+
+</main>
+
+
+  <div class="stickybar">
+    <div class="wrap">
+      <a class="cta" href="https://amzn.to/3UTaSS5" target="_blank" rel="nofollow sponsored noopener">Buy SDS100 Now</a>
+      <a class="btn" href="#shop">Accessories</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+
+        <!-- Site nav grid -->
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <div class="footer-nav-group">
+            <strong>Guides</strong>
+            <a href="/">SDS100 Overview</a>
+            <a href="/sds100-complete-manual.html">Complete Manual</a>
+            <a href="/sds100-simulcast-guide.html">Simulcast Fix</a>
+            <a href="/sds100-close-call-tutorial.html">Close Call</a>
+            <a href="/sds100-priority-scan-tutorial.html">Priority Scan</a>
+            <a href="/uniden-sds100-programming-alerts-and-tones-baas-tutorial/">Alerts &amp; Tones</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Programming</strong>
+            <a href="/sds100-sentinel-programming.html">Sentinel</a>
+            <a href="/sds100-p25-programming.html">P25</a>
+            <a href="/sds100-dmr-programming.html">DMR</a>
+            <a href="/sds100-nxdn-programming.html">NXDN</a>
+            <a href="/sds100-provoice-programming.html">ProVoice</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Accessories</strong>
+            <a href="/antenna-guide.html">Antenna Finder</a>
+            <a href="/sds100-700-800-mhz-stubby-antenna.html">Stubby Antenna</a>
+            <a href="/sds100-triband-antenna.html">Triband Antenna</a>
+            <a href="/sds100-battery.html">Battery</a>
+            <a href="/sds100-gps-receiver.html">GPS Receiver</a>
+            <a href="/sds100-earpiece-headphones.html">Earpiece</a>
+            <a href="/sds100-microsd-card.html">MicroSD Card</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Scanners &amp; Database</strong>
+            <a href="/sds100-vs-sds200.html">SDS100 vs SDS200</a>
+            <a href="/uniden-sds150.html">Uniden SDS150</a>
+            <a href="/database.html">Statewide Database</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Blog</strong>
+            <a href="/blog/">All Posts</a>
+            <a href="/blog/scanpilot-free-scanner-programming/">ScanPilot Free Programming</a>
+            <a href="/blog/sds100-sds200-firmware-1-27-ota-alias/">Firmware 1.27.00 OTA Alias</a>
+            <a href="/blog/sentinel-favorites-list-editor/">Sentinel Favorites List Editor</a>
+            <a href="/blog/police-scanner-encryption/">Scanner Encryption News</a>
+            <a href="/blog/ai-radio-scanning/">AI in Radio Scanning</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Community</strong>
+            <a href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_store" target="_blank" rel="noopener">BAAS Store</a>
+            <a href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder App</a>
+            <a href="https://www.youtube.com/@BoyAndAScanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_youtube" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.amazon.com/shop/boyandascanner" target="_blank" rel="nofollow noopener">Amazon Shop</a>
+            <a href="https://buymeacoffee.com/boyandascanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_bmac" target="_blank" rel="noopener">Buy Me a Coffee</a>
+          </div>
+        </nav>
+
+        <div class="footer-bottom">
+          <div>© <span id="year"></span> Boy and a Scanner. All rights reserved. <script>document.getElementById('year').textContent = new Date().getFullYear();</script></div>
+          <div class="note">Affiliate Disclaimer: Some links on this page are affiliate links. If you click and purchase, I may earn a commission at no additional cost to you. I only recommend products I believe provide value. Thank you for your support! – BAAS</div>
+          <div class="footer-links">
+            <a class="navlink" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+  
+  <a class='back-to-top' href='#top' onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Top</a>
+  
+  <script>
+    (function(){
+      // Scroll progress bar
+      var progressBar = document.getElementById('scroll-progress');
+      var header = document.querySelector('header');
+      var backToTop = document.querySelector('.back-to-top');
+      var navToggle = document.getElementById('navToggle');
+      var topnav = document.getElementById('topnav');
+      var navOverlay = document.querySelector('.nav-overlay');
+      
+      function updateScrollProgress(){
+        var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var scrolled = (winScroll / height) * 100;
+        if(progressBar) progressBar.style.width = scrolled + "%";
+        
+        if (winScroll > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+        
+        if (backToTop) {
+           if (winScroll > 300) {
+             backToTop.classList.add('visible');
+             // remove opacity:0 logic if using class
+           } else {
+             backToTop.classList.remove('visible');
+           }
+        }
+      }
+      
+      window.addEventListener('scroll', updateScrollProgress);
+      
+      function closeNav() {
+        document.body.classList.remove('show-nav');
+        if(navToggle) navToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      if(navToggle){
+        navToggle.addEventListener('click', function(){
+           var expanded = navToggle.getAttribute('aria-expanded') === 'true' || false;
+           navToggle.setAttribute('aria-expanded', !expanded);
+           document.body.classList.toggle('show-nav');
+        });
+      }
+
+      // Close mobile menu when a link is clicked
+      if(topnav) {
+        var links = topnav.querySelectorAll('a');
+        links.forEach(function(link){
+          link.addEventListener('click', function(){
+            if(document.body.classList.contains('show-nav')){
+               closeNav();
+            }
+          });
+        });
+      }
+
+      // Close nav when clicking overlay
+      if(navOverlay) {
+        navOverlay.addEventListener('click', function(){
+          closeNav();
+        });
+      }
+
+      // Close nav on Escape key
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && document.body.classList.contains('show-nav')){
+          closeNav();
+          navToggle.focus();
+        }
+      });
+      function setActivePrimaryNav(){
+        var nav = document.getElementById('topnav');
+        if(!nav){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/index.html'){
+          path = '/';
+        }
+
+        var navLinks = nav.querySelectorAll('a[data-match]');
+        navLinks.forEach(function(link){
+          link.removeAttribute('aria-current');
+          var matchValue = (link.getAttribute('data-match') || '').split(',');
+          var isCurrent = matchValue.some(function(rawMatch){
+            var match = rawMatch.trim();
+            if(!match){
+              return false;
+            }
+            if(match === '/'){
+              return path === '/';
+            }
+            return path.indexOf(match) === 0;
+          });
+
+          if(isCurrent){
+            link.setAttribute('aria-current', 'page');
+          }
+        });
+      }
+
+      function injectAutoBreadcrumb(){
+        var main = document.getElementById('content');
+        if(!main || main.querySelector('.breadcrumb') || main.querySelector('.auto-breadcrumb')){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/' || path === '/index.html'){
+          return;
+        }
+
+        var crumbs = [{ name: 'Home', url: '/' }];
+        if(path.indexOf('/blog/') === 0){
+          crumbs.push({ name: 'Blog', url: '/blog/' });
+        }
+
+        if(path.indexOf('database') !== -1 && path !== '/database.html'){
+          crumbs.push({ name: 'Database', url: '/database.html' });
+        }
+
+        var pageName = document.title.split('|')[0].trim();
+        var titleEl = main.querySelector('h1');
+        if(titleEl && titleEl.textContent){
+          pageName = titleEl.textContent.trim();
+        }
+
+        var breadcrumb = document.createElement('nav');
+        breadcrumb.className = 'auto-breadcrumb';
+        breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+
+        var html = '';
+        crumbs.forEach(function(item, index){
+          if(index > 0){
+            html += '<span class="crumb-sep">/</span>';
+          }
+          html += '<a href="' + item.url + '">' + item.name + '</a>';
+        });
+        html += '<span class="crumb-sep">/</span><span aria-current="page">' + pageName + '</span>';
+
+        breadcrumb.innerHTML = html;
+        main.insertBefore(breadcrumb, main.firstChild);
+      }
+
+      function initSiteQuickSearch(){
+        var input = document.getElementById('siteQuickSearch');
+        var results = document.getElementById('siteQuickResults');
+        if(!input || !results){
+          return;
+        }
+
+        var quickIndex = [
+          { title: 'SDS100 Complete Manual', url: '/sds100-complete-manual.html', category: 'Manual', keywords: 'beginner setup menu settings' },
+          { title: 'SDS100 Sentinel Programming', url: '/sds100-sentinel-programming.html', category: 'Programming', keywords: 'favorite lists profile write scanner' },
+          { title: 'SDS100 P25 Programming', url: '/sds100-p25-programming.html', category: 'Programming', keywords: 'phase i phase ii trunked systems' },
+          { title: 'SDS100 DMR Programming', url: '/sds100-dmr-programming.html', category: 'Programming', keywords: 'dmr key trunk conventional' },
+          { title: 'SDS100 NXDN Programming', url: '/sds100-nxdn-programming.html', category: 'Programming', keywords: 'nxdn upgrade key' },
+          { title: 'SDS100 ProVoice Programming', url: '/sds100-provoice-programming.html', category: 'Programming', keywords: 'edacs provoice lcn' },
+          { title: 'SDS100 Simulcast Fix Guide', url: '/sds100-simulcast-guide.html', category: 'Troubleshooting', keywords: 'distortion garbled audio filter attenuation' },
+          { title: 'Best Antenna Finder', url: '/antenna-guide.html', category: 'Accessories', keywords: '700 800 vhf uhf remtronix' },
+          { title: 'SDS100 vs SDS200', url: '/sds100-vs-sds200.html', category: 'Compare', keywords: 'comparison best scanner' },
+          { title: 'Uniden SDS150 Guide', url: '/uniden-sds150.html', category: 'Compare', keywords: 'new model handheld' },
+          { title: 'Statewide Digital Database', url: '/database.html', category: 'Database', keywords: 'state p25 map frequencies' },
+          { title: 'Blog: Scanner News & Guides', url: '/blog/', category: 'Blog', keywords: 'encryption ai scanning news' },
+                  { title: 'ScanPilot: Free Scanner Programming in Your Browser', url: '/blog/scanpilot-free-scanner-programming/', category: 'Blog', keywords: 'scanpilot program sds100 sds150 sds200 free' },
+          { title: 'SDS100 and SDS200 Firmware 1.27.00 OTA Alias', url: '/blog/sds100-sds200-firmware-1-27-ota-alias/', category: 'Blog', keywords: 'firmware 1.27.00 ota alias unit names' },
+          { title: 'Sentinel Favorites List Editor Explained', url: '/blog/sentinel-favorites-list-editor/', category: 'Blog', keywords: 'sentinel favorites list editor' },
+          { title: 'Uniden SDS150 vs SDS100', url: '/sds150-vs-sds100.html', category: 'Compare', keywords: 'sds150 vs sds100 comparison buy' },
+          { title: 'How to Update SDS150 Firmware', url: '/sds150-firmware-update.html', category: 'Programming', keywords: 'sds150 firmware update sentinel 1.03.00' },
+          { title: 'SDS150 Sentinel Programming', url: '/sds150-sentinel-programming.html', category: 'Programming', keywords: 'sds150 sentinel usb-c gps location control' },
+          { title: 'SDS100 Firmware Update', url: '/sds100-firmware-update.html', category: 'Programming', keywords: 'sds100 firmware update sentinel 1.27.00' },
+          { title: 'SDS200 Sentinel Programming', url: '/sds200-sentinel-programming.html', category: 'Programming', keywords: 'sds200 sentinel ethernet proscan' }
+        ];
+
+        function renderResults(query){
+          var q = query.trim().toLowerCase();
+          var matches = quickIndex;
+
+          if(q.length > 1){
+            matches = quickIndex.filter(function(item){
+              var haystack = (item.title + ' ' + item.category + ' ' + item.keywords).toLowerCase();
+              return haystack.indexOf(q) !== -1;
+            });
+          }
+
+          matches = matches.slice(0, 7);
+          if(matches.length === 0){
+            results.innerHTML = '<div class="site-search-empty">No matches found. Try a broader keyword.</div>';
+            results.classList.add('open');
+            return;
+          }
+
+          results.innerHTML = matches.map(function(item){
+            return '<a class="site-search-result" href="' + item.url + '"><span class="site-search-title">' + item.title + '</span><span class="site-search-category">' + item.category + '</span></a>';
+          }).join('');
+          results.classList.add('open');
+        }
+
+        input.addEventListener('focus', function(){
+          renderResults(input.value);
+        });
+
+        input.addEventListener('input', function(){
+          renderResults(input.value);
+        });
+
+        document.addEventListener('click', function(event){
+          if(!results.contains(event.target) && event.target !== input){
+            results.classList.remove('open');
+          }
+        });
+      }
+
+      setActivePrimaryNav();
+      injectAutoBreadcrumb();
+      initSiteQuickSearch();
+    })();
+  </script>
+</body>
+</html>
+
