@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5730788559971348"
+     crossorigin="anonymous"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>SDS100 P25 Filter Settings: Normal, Invert, Wide Normal, Wide Invert, Auto (2026)</title>
+  <meta name="description" content="P25 filter settings move a 10 MHz window around your frequency to cut interference. Normal, Invert, Wide Normal, Wide Invert, Wide Auto, Auto, Off, and Global explained, plus where each one lives and how to test them one at a time." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="canonical" href="https://www.boyandascanner.com/sds100-p25-filter-settings.html" />
+  
+  <meta property="og:title" content="SDS100 P25 Filter Settings: Normal, Invert, Wide Normal, Wide Invert, Auto (2026)" />
+  <meta property="og:description" content="P25 filter settings move a 10 MHz window around your frequency to cut interference. Normal, Invert, Wide Normal, Wide Invert, Wide Auto, Auto, Off, and Global explained, plus where each one lives and how to test them one at a time." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.boyandascanner.com/sds100-p25-filter-settings.html" />
+  <meta property="og:site_name" content="Boy and a Scanner" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SDS100 P25 Filter Settings: Normal, Invert, Wide Normal, Wide Invert, Auto (2026)" />
+  <meta name="twitter:description" content="P25 filter settings move a 10 MHz window around your frequency to cut interference. Normal, Invert, Wide Normal, Wide Invert, Wide Auto, Auto, Off, and Global explained, plus where each one lives and how to test them one at a time." />
+  <meta name="twitter:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta name="twitter:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <link rel="stylesheet" href="/css/style.css" />
+  
+  <meta name="theme-color" content="#0b0e14" />
+  
+  <!-- Global structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.boyandascanner.com/#organization",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "logo": "https://www.boyandascanner.com/og-image.png",
+        "sameAs": [
+          "https://www.youtube.com/@BoyAndAScanner",
+          "https://www.amazon.com/shop/boyandascanner",
+          "https://shop.boyandascanner.com/",
+          "https://buymeacoffee.com/boyandascanner"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.boyandascanner.com/#website",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "publisher": {"@id":"https://www.boyandascanner.com/#organization"},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.boyandascanner.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "SDS100 P25 Filter Settings: Normal, Invert, Wide Normal, Wide Invert, and Auto",
+            "item": "https://www.boyandascanner.com/sds100-p25-filter-settings.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5THVB68YY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);} 
+    gtag('js', new Date());
+    gtag('config', 'G-K5THVB68YY', { 'anonymize_ip': true });
+  </script>
+</head>
+<body id="top">
+  <div id="scroll-progress"></div>
+  <a class="skip" href="#content">Skip to content</a>
+  
+  <div class="promo-banner">
+    <div class="wrap">
+      <a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">
+        <img src="/baas-spiral-xl-promo-v2.jpeg" alt="BAAS Spiral XL Support" loading="eager" width="720" />
+      </a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/brand-mark.svg" width="24" height="24" alt="Boy and a Scanner" decoding="async" loading="eager" />
+        <span class="brand-text">Boy and a Scanner</span>
+      </a>
+      <button id="navToggle" aria-expanded="false" aria-controls="topnav" aria-label="Toggle navigation">
+        <span class="hamburger"><span></span><span></span><span></span></span>
+      </button>
+      <nav id="topnav" aria-label="Main navigation">
+        <a class="navlink" data-match="/" href="/">Home</a>
+        <a class="navlink" data-match="/sds100-complete-manual.html" href="/sds100-complete-manual.html">Start Here</a>
+        <a class="navlink" data-match="/sds100-sentinel-programming.html,/sds100-p25-programming.html,/sds100-dmr-programming.html,/sds100-nxdn-programming.html,/sds100-provoice-programming.html" href="/sds100-sentinel-programming.html">Programming</a>
+        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-aps-database.html,/arizona-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/michigan-database.html,/montana-database.html,/nevada-database.html,/north-carolina-database.html,/ohio-database.html,/oregon-database.html,/pennsylvania-database.html,/texas-database.html,/virginia-database.html,/washington-database.html" href="/database.html">State Database</a>
+        <a class="navlink" data-match="/antenna-guide.html,/sds100-700-800-mhz-stubby-antenna.html,/sds100-stock-wideband-antenna.html,/sds100-triband-antenna.html,/sds100-uhf-whip-antenna.html,/sds100-vhf-high-telescoping-whip-antenna.html,/sds100-battery.html,/sds100-gps-receiver.html,/sds100-earpiece-headphones.html,/sds100-microsd-card.html" href="/antenna-guide.html">Accessories</a>
+        <a class="navlink" data-match="/sds100-vs-sds200.html,/uniden-sds150.html,/sds150-vs-sds100.html" href="/sds100-vs-sds200.html">Compare</a>
+        <a class="navlink" data-match="/blog/" href="/blog/">Blog</a>
+        <a class="navlink" data-match="/what-i-heard-this-week.html" href="/what-i-heard-this-week.html">Weekly Briefing</a>
+        <a class="cta nav-cta" href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder</a>
+        <a class="navlink navlink-secondary" href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=button&utm_campaign=sds100_site&utm_content=nav_store" target="_blank" rel="noopener">Store</a>
+      </nav>
+    </div>
+  </header>
+  <div class="nav-overlay"></div>
+
+  <section class="site-quick-access" aria-label="Popular site paths">
+    <div class="wrap site-quick-access-inner">
+      <p class="site-quick-label">Popular Paths</p>
+      <nav class="site-quick-grid" aria-label="Popular guides">
+        <a class="quick-pill" href="/sds100-complete-manual.html">SDS100 Complete Manual</a>
+        <a class="quick-pill" href="/sds100-sentinel-programming.html">Program with Sentinel</a>
+        <a class="quick-pill" href="/sds100-simulcast-guide.html">Fix Simulcast Audio</a>
+        <a class="quick-pill" href="/antenna-guide.html">Find the Best Antenna</a>
+        <a class="quick-pill" href="/database.html">Browse State Databases</a>
+        <a class="quick-pill" href="/sds100-vs-sds200.html">Compare SDS100 vs SDS200</a>
+      </nav>
+      <div class="site-search" role="search" aria-label="Site guide search">
+        <label for="siteQuickSearch">Find a guide fast</label>
+        <input id="siteQuickSearch" type="search" placeholder="Search guide, database, antenna, or scanner topic" autocomplete="off" />
+        <div id="siteQuickResults" class="site-search-results" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap" id="content">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:.82rem;color:#4a5568;margin-bottom:16px">
+    <a href="/">Home</a> &rsaquo; <a href="/sds100-complete-manual.html">Start Here</a> &rsaquo; <span>P25 Filter Settings</span>
+  </nav>
+
+  <span class="kicker">How To</span>
+  <h1>SDS100 P25 Filter Settings: Normal, Invert, Wide Normal, Wide Invert, and Auto</h1>
+
+  <div class="callout" style="margin:16px 0 24px">
+    <strong>Quick summary:</strong> P25 filter settings move a 10 MHz window around your frequency to cut interference from one side. They do not make the window narrower. This page covers the SDS100 and SDS200 only. The SDS150 has no manual P25 filter settings, because its filter was narrowed to 1 MHz in hardware, so there is nothing to go looking for on that radio.
+    <div class="note" style="margin-top:8px"><strong>Last updated:</strong> December 9, 2026</div>
+    <div class="note" style="margin-top:8px">Video version: <a href="https://youtu.be/S8VC7toni1c" target="_blank" rel="noopener">P25 Filter Settings for the SDS100 and SDS200</a> on the Boy and a Scanner channel.</div>
+  </div>
+
+  <div class="toc">
+    <a href="#core-idea">The Core Idea</a>
+    <a href="#window">Where the Window Sits</a>
+    <a href="#all-options">All Eight Options</a>
+    <a href="#where-to-set">Where to Set It</a>
+    <a href="#when-to-try">When to Try a Change</a>
+    <a href="#test-method">How to Test</a>
+    <a href="#cannot-fix">What Filters Cannot Fix</a>
+    <a href="#mistakes">Mistakes to Avoid</a>
+    <a href="#faq">FAQ</a>
+  </div>
+
+  <section class="card" id="core-idea" style="margin-top:24px">
+    <h2>The Core Idea: One Wide Window, Moved Around</h2>
+    <p>Inside the SDS100 and the SDS200, the receiver passes a window of radio signal 10 MHz wide. That is far wider than one channel needs, so strong signals nearby can get in and cause trouble. The filter settings do not make the window narrower. They shift the whole window up or down, so an interfering signal can fall outside it while the wanted signal stays inside.</p>
+    <p>The SDS150 does not work this way. Its filter was narrowed to 1 MHz, which is why it has no manual filter setting at all. On the SDS150 there is no filter menu to fix, and no filter menu to get wrong.</p>
+  </section>
+
+  <section class="card" id="window" style="margin-top:18px">
+    <h2>Where the Window Sits</h2>
+    <p>Each setting puts the 10 MHz window in a different place around the tuned frequency.</p>
+    <div style="overflow-x:auto;margin:16px 0">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Setting</th>
+            <th>Below the tuned frequency</th>
+            <th>Above the tuned frequency</th>
+            <th>What it cuts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feature">Off</td>
+            <td>5 MHz</td>
+            <td>5 MHz</td>
+            <td>Nothing. The window is centered.</td>
+          </tr>
+          <tr>
+            <td class="feature">Normal</td>
+            <td>1 MHz</td>
+            <td>9 MHz</td>
+            <td>Lower signals</td>
+          </tr>
+          <tr>
+            <td class="feature">Invert</td>
+            <td>9 MHz</td>
+            <td>1 MHz</td>
+            <td>Higher signals</td>
+          </tr>
+          <tr>
+            <td class="feature">Wide Normal</td>
+            <td>3 MHz</td>
+            <td>7 MHz</td>
+            <td>Lower signals, halfway</td>
+          </tr>
+          <tr>
+            <td class="feature">Wide Invert</td>
+            <td>7 MHz</td>
+            <td>3 MHz</td>
+            <td>Higher signals, halfway</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Normal and Invert shift the window fully to one side. Wide Normal and Wide Invert shift it only halfway. Auto and Wide Auto let the radio test settings itself, which is covered below.</p>
+  </section>
+
+  <section class="card" id="all-options" style="margin-top:18px">
+    <h2>All Eight Options</h2>
+    <p>The full list is Global, Normal, Invert, Wide Normal, Wide Invert, Auto, Wide Auto, and Off. Global means follow the radio global setting. Normal, Invert, Wide Normal, and Wide Invert place the window as shown above. Auto and Wide Auto let the radio test settings itself to find the best one. Off leaves the window centered, with 5 MHz on each side.</p>
+    <p>Notice that Global only appears as a choice on a site, a department, or a search setting. The global setting itself is one of the seven real settings, not Global.</p>
+  </section>
+
+  <section class="card" id="where-to-set" style="margin-top:18px">
+    <h2>Where to Set It: Global, Site, or Department</h2>
+    <p>The filter setting is not set on one channel at a time. It lives in three places.</p>
+    <ul>
+      <li><strong>Global, for the whole radio:</strong> MENU, then SETTINGS, then GLOBAL AUTO FILTER.</li>
+      <li><strong>Trunked system, per site:</strong> MANAGE FAVORITES, REVIEW/EDIT SYSTEM, EDIT SITE, then SET FILTER.</li>
+      <li><strong>Conventional system, per department:</strong> EDIT DEPARTMENT, then SET FILTER.</li>
+      <li><strong>Search and Close Call:</strong> each has its own filter setting.</li>
+    </ul>
+    <p>Out of the box, the global filter is Normal, and each site and department starts on Global, so everything follows Normal until a site or department is changed. A site or department set to anything but Global overrides the global setting for that item only.</p>
+  </section>
+
+  <section class="card" id="when-to-try" style="margin-top:18px">
+    <h2>When to Try a Change</h2>
+    <p>Try a filter change when P25 audio sounds garbled even though the signal looks strong, and adjacent interference or an image is suspected. The catch is that the right setting depends on which interfering signals are present, and that changes with location and with time of day. That is why no one can hand you a best setting for your location. The only way to find it is to test the settings on your own radio, at your own location.</p>
+    <p>This page does not tell you which filter fixes which situation, because no source can. The trial order below is how owners actually test them, and results vary by location.</p>
+  </section>
+
+  <section class="card" id="test-method" style="margin-top:18px">
+    <h2>How to Test: One Change, Then Listen</h2>
+    <p>Test in a disciplined way. Change one setting at a time, then listen for a while before changing anything else. Try each setting in turn on the same system, and keep the one that sounds clearest and steadiest. If a setting makes things worse, change it back.</p>
+    <p>One practical step matters once a winner is found. Read the radio back to Sentinel, so the next time Sentinel writes to the radio, it does not overwrite the good setting with the old one. See the <a href="/sds100-sentinel-programming.html">Sentinel programming guide</a> for the read and write steps.</p>
+    <p class="note">A reasonable trial order is Normal, then Invert, then Wide Normal, then Wide Invert, then Off, listening on the same system after each change. Auto can test settings itself, but it greatly slows scanning, because every frequency with no signal on the first pass gets scanned again, so do not leave Auto on all the time.</p>
+  </section>
+
+  <section class="card" id="cannot-fix" style="margin-top:18px">
+    <h2>What Filters Cannot Fix</h2>
+    <p>Be honest about the limits. Filters fight interference coming from other frequencies. Simulcast distortion is a different mechanism, and filter settings are not connected to simulcast issues, so a garbled simulcast system may not improve at all. See the <a href="/sds100-simulcast-guide.html">simulcast fix guide</a> for that problem, and the <a href="/sds100-p25-programming.html">P25 programming guide</a> for system setup.</p>
+    <p>Also remember that a setting that works at home may fail somewhere else, because the interfering signals are different there. And think twice about Auto. It tests settings itself, but it greatly slows scanning.</p>
+  </section>
+
+  <section class="card" id="mistakes" style="margin-top:18px">
+    <h2>Mistakes to Avoid</h2>
+    <ul>
+      <li>Do not copy someone else's setting and expect it to work, because their interference is not yours.</li>
+      <li>Do not leave Auto on all the time, because it slows scanning.</li>
+      <li>Do not change several settings at once, or it stays unclear which change helped.</li>
+      <li>Do not forget the Sentinel read back step, or a later write can undo the fix.</li>
+      <li>Do not go hunting for this setting on an SDS150. It is not there, and that is by design.</li>
+    </ul>
+  </section>
+
+  <section id="faq" style="margin-top:18px">
+    <h2>Frequently Asked Questions</h2>
+
+    <details open>
+      <summary>What is the best P25 filter setting?</summary>
+      <p>There is no universal best setting. It depends on the interfering signals at your location and time of day. Test Normal, Invert, Wide Normal, Wide Invert, and Off one at a time on the same system and keep the one that sounds clearest.</p>
+    </details>
+
+    <details>
+      <summary>Why does my SDS150 not have filter settings?</summary>
+      <p>The SDS150 uses a narrow 1 MHz filter in hardware, so it does not need manual filter adjustments. The SDS100 and SDS200 use a wide 10 MHz filter, which is why they have the settings.</p>
+    </details>
+
+    <details>
+      <summary>Will a filter fix my simulcast distortion?</summary>
+      <p>Probably not. Simulcast distortion is a different mechanism from adjacent interference, and filter settings are not connected to it. Start with the <a href="/sds100-simulcast-guide.html">simulcast fix guide</a> instead.</p>
+    </details>
+
+    <details>
+      <summary>Why did my good filter setting disappear?</summary>
+      <p>Sentinel overwrote it. If you change a filter on the radio and then write from Sentinel without reading the radio back first, Sentinel writes its older copy over your change. Read the radio back into Sentinel after any on-radio change you want to keep.</p>
+    </details>
+  </section>
+
+</main>
+
+
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+
+        <!-- Site nav grid -->
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <div class="footer-nav-group">
+            <strong>Guides</strong>
+            <a href="/">SDS100 Overview</a>
+            <a href="/sds100-complete-manual.html">Complete Manual</a>
+            <a href="/sds100-simulcast-guide.html">Simulcast Fix</a>
+            <a href="/sds100-close-call-tutorial.html">Close Call</a>
+            <a href="/sds100-priority-scan-tutorial.html">Priority Scan</a>
+            <a href="/uniden-sds100-programming-alerts-and-tones-baas-tutorial/">Alerts &amp; Tones</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Programming</strong>
+            <a href="/sds100-sentinel-programming.html">Sentinel</a>
+            <a href="/sds100-p25-programming.html">P25</a>
+            <a href="/sds100-dmr-programming.html">DMR</a>
+            <a href="/sds100-nxdn-programming.html">NXDN</a>
+            <a href="/sds100-provoice-programming.html">ProVoice</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Accessories</strong>
+            <a href="/antenna-guide.html">Antenna Finder</a>
+            <a href="/sds100-700-800-mhz-stubby-antenna.html">Stubby Antenna</a>
+            <a href="/sds100-triband-antenna.html">Triband Antenna</a>
+            <a href="/sds100-battery.html">Battery</a>
+            <a href="/sds100-gps-receiver.html">GPS Receiver</a>
+            <a href="/sds100-earpiece-headphones.html">Earpiece</a>
+            <a href="/sds100-microsd-card.html">MicroSD Card</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Scanners &amp; Database</strong>
+            <a href="/sds100-vs-sds200.html">SDS100 vs SDS200</a>
+            <a href="/uniden-sds150.html">Uniden SDS150</a>
+            <a href="/database.html">Statewide Database</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Blog</strong>
+            <a href="/blog/">All Posts</a>
+            <a href="/blog/scanpilot-free-scanner-programming/">ScanPilot Free Programming</a>
+            <a href="/blog/sds100-sds200-firmware-1-27-ota-alias/">Firmware 1.27.00 OTA Alias</a>
+            <a href="/blog/sentinel-favorites-list-editor/">Sentinel Favorites List Editor</a>
+            <a href="/blog/police-scanner-encryption/">Scanner Encryption News</a>
+            <a href="/blog/ai-radio-scanning/">AI in Radio Scanning</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Community</strong>
+            <a href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_store" target="_blank" rel="noopener">BAAS Store</a>
+            <a href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder App</a>
+            <a href="https://www.youtube.com/@BoyAndAScanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_youtube" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.amazon.com/shop/boyandascanner" target="_blank" rel="nofollow noopener">Amazon Shop</a>
+            <a href="https://buymeacoffee.com/boyandascanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_bmac" target="_blank" rel="noopener">Buy Me a Coffee</a>
+          </div>
+        </nav>
+
+        <div class="footer-bottom">
+          <div>© <span id="year"></span> Boy and a Scanner. All rights reserved. <script>document.getElementById('year').textContent = new Date().getFullYear();</script></div>
+          <div class="note">Affiliate Disclaimer: Some links on this page are affiliate links. If you click and purchase, I may earn a commission at no additional cost to you. I only recommend products I believe provide value. Thank you for your support! BAAS</div>
+          <div class="footer-links">
+            <a class="navlink" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+  
+  <a class='back-to-top' href='#top' onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Top</a>
+  
+  <script>
+    (function(){
+      // Scroll progress bar
+      var progressBar = document.getElementById('scroll-progress');
+      var header = document.querySelector('header');
+      var backToTop = document.querySelector('.back-to-top');
+      var navToggle = document.getElementById('navToggle');
+      var topnav = document.getElementById('topnav');
+      var navOverlay = document.querySelector('.nav-overlay');
+      
+      function updateScrollProgress(){
+        var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var scrolled = (winScroll / height) * 100;
+        if(progressBar) progressBar.style.width = scrolled + "%";
+        
+        if (winScroll > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+        
+        if (backToTop) {
+           if (winScroll > 300) {
+             backToTop.classList.add('visible');
+             // remove opacity:0 logic if using class
+           } else {
+             backToTop.classList.remove('visible');
+           }
+        }
+      }
+      
+      window.addEventListener('scroll', updateScrollProgress);
+      
+      function closeNav() {
+        document.body.classList.remove('show-nav');
+        if(navToggle) navToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      if(navToggle){
+        navToggle.addEventListener('click', function(){
+           var expanded = navToggle.getAttribute('aria-expanded') === 'true' || false;
+           navToggle.setAttribute('aria-expanded', !expanded);
+           document.body.classList.toggle('show-nav');
+        });
+      }
+
+      // Close mobile menu when a link is clicked
+      if(topnav) {
+        var links = topnav.querySelectorAll('a');
+        links.forEach(function(link){
+          link.addEventListener('click', function(){
+            if(document.body.classList.contains('show-nav')){
+               closeNav();
+            }
+          });
+        });
+      }
+
+      // Close nav when clicking overlay
+      if(navOverlay) {
+        navOverlay.addEventListener('click', function(){
+          closeNav();
+        });
+      }
+
+      // Close nav on Escape key
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && document.body.classList.contains('show-nav')){
+          closeNav();
+          navToggle.focus();
+        }
+      });
+      function setActivePrimaryNav(){
+        var nav = document.getElementById('topnav');
+        if(!nav){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/index.html'){
+          path = '/';
+        }
+
+        var navLinks = nav.querySelectorAll('a[data-match]');
+        navLinks.forEach(function(link){
+          link.removeAttribute('aria-current');
+          var matchValue = (link.getAttribute('data-match') || '').split(',');
+          var isCurrent = matchValue.some(function(rawMatch){
+            var match = rawMatch.trim();
+            if(!match){
+              return false;
+            }
+            if(match === '/'){
+              return path === '/';
+            }
+            return path.indexOf(match) === 0;
+          });
+
+          if(isCurrent){
+            link.setAttribute('aria-current', 'page');
+          }
+        });
+      }
+
+      function injectAutoBreadcrumb(){
+        var main = document.getElementById('content');
+        if(!main || main.querySelector('.breadcrumb') || main.querySelector('.auto-breadcrumb')){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/' || path === '/index.html'){
+          return;
+        }
+
+        var crumbs = [{ name: 'Home', url: '/' }];
+        if(path.indexOf('/blog/') === 0){
+          crumbs.push({ name: 'Blog', url: '/blog/' });
+        }
+
+        if(path.indexOf('database') !== -1 && path !== '/database.html'){
+          crumbs.push({ name: 'Database', url: '/database.html' });
+        }
+
+        var pageName = document.title.split('|')[0].trim();
+        var titleEl = main.querySelector('h1');
+        if(titleEl && titleEl.textContent){
+          pageName = titleEl.textContent.trim();
+        }
+
+        var breadcrumb = document.createElement('nav');
+        breadcrumb.className = 'auto-breadcrumb';
+        breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+
+        var html = '';
+        crumbs.forEach(function(item, index){
+          if(index > 0){
+            html += '<span class="crumb-sep">/</span>';
+          }
+          html += '<a href="' + item.url + '">' + item.name + '</a>';
+        });
+        html += '<span class="crumb-sep">/</span><span aria-current="page">' + pageName + '</span>';
+
+        breadcrumb.innerHTML = html;
+        main.insertBefore(breadcrumb, main.firstChild);
+      }
+
+      function initSiteQuickSearch(){
+        var input = document.getElementById('siteQuickSearch');
+        var results = document.getElementById('siteQuickResults');
+        if(!input || !results){
+          return;
+        }
+
+        var quickIndex = [
+          { title: 'SDS100 Complete Manual', url: '/sds100-complete-manual.html', category: 'Manual', keywords: 'beginner setup menu settings' },
+          { title: 'SDS100 Sentinel Programming', url: '/sds100-sentinel-programming.html', category: 'Programming', keywords: 'favorite lists profile write scanner' },
+          { title: 'SDS100 P25 Programming', url: '/sds100-p25-programming.html', category: 'Programming', keywords: 'phase i phase ii trunked systems' },
+          { title: 'SDS100 DMR Programming', url: '/sds100-dmr-programming.html', category: 'Programming', keywords: 'dmr key trunk conventional' },
+          { title: 'SDS100 NXDN Programming', url: '/sds100-nxdn-programming.html', category: 'Programming', keywords: 'nxdn upgrade key' },
+          { title: 'SDS100 ProVoice Programming', url: '/sds100-provoice-programming.html', category: 'Programming', keywords: 'edacs provoice lcn' },
+          { title: 'SDS100 Simulcast Fix Guide', url: '/sds100-simulcast-guide.html', category: 'Troubleshooting', keywords: 'distortion garbled audio filter attenuation' },
+          { title: 'Best Antenna Finder', url: '/antenna-guide.html', category: 'Accessories', keywords: '700 800 vhf uhf remtronix' },
+          { title: 'SDS100 vs SDS200', url: '/sds100-vs-sds200.html', category: 'Compare', keywords: 'comparison best scanner' },
+          { title: 'Uniden SDS150 Guide', url: '/uniden-sds150.html', category: 'Compare', keywords: 'new model handheld' },
+          { title: 'Statewide Digital Database', url: '/database.html', category: 'Database', keywords: 'state p25 map frequencies' },
+          { title: 'Blog: Scanner News & Guides', url: '/blog/', category: 'Blog', keywords: 'encryption ai scanning news' },
+                  { title: 'ScanPilot: Free Scanner Programming in Your Browser', url: '/blog/scanpilot-free-scanner-programming/', category: 'Blog', keywords: 'scanpilot program sds100 sds150 sds200 free' },
+          { title: 'SDS100 and SDS200 Firmware 1.27.00 OTA Alias', url: '/blog/sds100-sds200-firmware-1-27-ota-alias/', category: 'Blog', keywords: 'firmware 1.27.00 ota alias unit names' },
+          { title: 'Sentinel Favorites List Editor Explained', url: '/blog/sentinel-favorites-list-editor/', category: 'Blog', keywords: 'sentinel favorites list editor' },
+          { title: 'Uniden SDS150 vs SDS100', url: '/sds150-vs-sds100.html', category: 'Compare', keywords: 'sds150 vs sds100 comparison buy' },
+          { title: 'How to Update SDS150 Firmware', url: '/sds150-firmware-update.html', category: 'Programming', keywords: 'sds150 firmware update sentinel 1.03.00' },
+          { title: 'SDS100 P25 Filter Settings', url: '/sds100-p25-filter-settings.html', category: 'How To', keywords: 'p25 filter settings normal invert wide auto simulcast' }
+        ];
+
+        function renderResults(query){
+          var q = query.trim().toLowerCase();
+          var matches = quickIndex;
+
+          if(q.length > 1){
+            matches = quickIndex.filter(function(item){
+              var haystack = (item.title + ' ' + item.category + ' ' + item.keywords).toLowerCase();
+              return haystack.indexOf(q) !== -1;
+            });
+          }
+
+          matches = matches.slice(0, 7);
+          if(matches.length === 0){
+            results.innerHTML = '<div class="site-search-empty">No matches found. Try a broader keyword.</div>';
+            results.classList.add('open');
+            return;
+          }
+
+          results.innerHTML = matches.map(function(item){
+            return '<a class="site-search-result" href="' + item.url + '"><span class="site-search-title">' + item.title + '</span><span class="site-search-category">' + item.category + '</span></a>';
+          }).join('');
+          results.classList.add('open');
+        }
+
+        input.addEventListener('focus', function(){
+          renderResults(input.value);
+        });
+
+        input.addEventListener('input', function(){
+          renderResults(input.value);
+        });
+
+        document.addEventListener('click', function(event){
+          if(!results.contains(event.target) && event.target !== input){
+            results.classList.remove('open');
+          }
+        });
+      }
+
+      setActivePrimaryNav();
+      injectAutoBreadcrumb();
+      initSiteQuickSearch();
+    })();
+  </script>
+</body>
+</html>
+
