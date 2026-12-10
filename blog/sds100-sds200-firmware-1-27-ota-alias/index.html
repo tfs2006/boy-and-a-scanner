@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5730788559971348"
+     crossorigin="anonymous"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <title>SDS100 and SDS200 Firmware 1.27.00: Real Unit Names Are Here (OTA Alias)</title>
+  <meta name="description" content="Uniden firmware 1.27.00 adds OTA Alias to the SDS100 and SDS200, so your scanner shows real unit names like Engine 4 instead of a Unit ID number. Here is what it does and how to install it." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="canonical" href="https://www.boyandascanner.com/blog/sds100-sds200-firmware-1-27-ota-alias/" />
+  
+  <meta property="og:title" content="SDS100 and SDS200 Firmware 1.27.00: Real Unit Names Are Here (OTA Alias)" />
+  <meta property="og:description" content="Uniden firmware 1.27.00 adds OTA Alias to the SDS100 and SDS200, so your scanner shows real unit names like Engine 4 instead of a Unit ID number. Here is what it does and how to install it." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.boyandascanner.com/blog/sds100-sds200-firmware-1-27-ota-alias/" />
+  <meta property="og:site_name" content="Boy and a Scanner" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SDS100 and SDS200 Firmware 1.27.00: Real Unit Names Are Here (OTA Alias)" />
+  <meta name="twitter:description" content="Uniden firmware 1.27.00 adds OTA Alias to the SDS100 and SDS200, so your scanner shows real unit names like Engine 4 instead of a Unit ID number. Here is what it does and how to install it." />
+  <meta name="twitter:image" content="https://www.boyandascanner.com/og-image.png" />
+  <meta name="twitter:image:alt" content="Boy and a Scanner, Uniden SDS100 Guides, Programming and Accessories" />
+  
+  <link rel="stylesheet" href="/css/style.css" />
+  
+  <meta name="theme-color" content="#0b0e14" />
+  
+  <!-- Global structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.boyandascanner.com/#organization",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "logo": "https://www.boyandascanner.com/og-image.png",
+        "sameAs": [
+          "https://www.youtube.com/@BoyAndAScanner",
+          "https://www.amazon.com/shop/boyandascanner",
+          "https://shop.boyandascanner.com/",
+          "https://buymeacoffee.com/boyandascanner"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.boyandascanner.com/#website",
+        "name": "Boy and a Scanner",
+        "url": "https://www.boyandascanner.com/",
+        "publisher": {"@id":"https://www.boyandascanner.com/#organization"},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.boyandascanner.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "SDS100 and SDS200 Firmware 1.27.00: Real Unit Names Are Here (OTA Alias)",
+            "item": "https://www.boyandascanner.com/blog/sds100-sds200-firmware-1-27-ota-alias/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5THVB68YY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);} 
+    gtag('js', new Date());
+    gtag('config', 'G-K5THVB68YY', { 'anonymize_ip': true });
+  </script>
+</head>
+<body id="top">
+  <div id="scroll-progress"></div>
+  <a class="skip" href="#content">Skip to content</a>
+  
+  <div class="promo-banner">
+    <div class="wrap">
+      <a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">
+        <img src="/baas-spiral-xl-promo-v2.jpeg" alt="BAAS Spiral XL Support" loading="eager" width="720" />
+      </a>
+    </div>
+  </div>
+
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/brand-mark.svg" width="24" height="24" alt="Boy and a Scanner" decoding="async" loading="eager" />
+        <span class="brand-text">Boy and a Scanner</span>
+      </a>
+      <button id="navToggle" aria-expanded="false" aria-controls="topnav" aria-label="Toggle navigation">
+        <span class="hamburger"><span></span><span></span><span></span></span>
+      </button>
+      <nav id="topnav" aria-label="Main navigation">
+        <a class="navlink" data-match="/" href="/">Home</a>
+        <a class="navlink" data-match="/sds100-complete-manual.html" href="/sds100-complete-manual.html">Start Here</a>
+        <a class="navlink" data-match="/sds100-sentinel-programming.html,/sds100-p25-programming.html,/sds100-dmr-programming.html,/sds100-nxdn-programming.html,/sds100-provoice-programming.html" href="/sds100-sentinel-programming.html">Programming</a>
+        <a class="navlink" data-match="/database.html,/alaska-database.html,/arizona-database.html,/arizona-aps-database.html,/california-database.html,/colorado-database.html,/florida-database.html,/idaho-database.html,/illinois-database.html,/montana-database.html,/nevada-database.html" href="/database.html">State Database</a>
+        <a class="navlink" data-match="/antenna-guide.html,/sds100-700-800-mhz-stubby-antenna.html,/sds100-stock-wideband-antenna.html,/sds100-triband-antenna.html,/sds100-uhf-whip-antenna.html,/sds100-vhf-high-telescoping-whip-antenna.html,/sds100-battery.html,/sds100-gps-receiver.html,/sds100-earpiece-headphones.html,/sds100-microsd-card.html" href="/antenna-guide.html">Accessories</a>
+        <a class="navlink" data-match="/sds100-vs-sds200.html,/uniden-sds150.html" href="/sds100-vs-sds200.html">Compare</a>
+        <a class="navlink" data-match="/blog/" href="/blog/">Blog</a>
+        <a class="navlink" data-match="/what-i-heard-this-week.html" href="/what-i-heard-this-week.html">Weekly Briefing</a>
+        <a class="cta nav-cta" href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder</a>
+        <a class="navlink navlink-secondary" href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=button&utm_campaign=sds100_site&utm_content=nav_store" target="_blank" rel="noopener">Store</a>
+      </nav>
+    </div>
+  </header>
+  <div class="nav-overlay"></div>
+
+  <section class="site-quick-access" aria-label="Popular site paths">
+    <div class="wrap site-quick-access-inner">
+      <p class="site-quick-label">Popular Paths</p>
+      <nav class="site-quick-grid" aria-label="Popular guides">
+        <a class="quick-pill" href="/sds100-complete-manual.html">SDS100 Complete Manual</a>
+        <a class="quick-pill" href="/sds100-sentinel-programming.html">Program with Sentinel</a>
+        <a class="quick-pill" href="/sds100-simulcast-guide.html">Fix Simulcast Audio</a>
+        <a class="quick-pill" href="/antenna-guide.html">Find the Best Antenna</a>
+        <a class="quick-pill" href="/database.html">Browse State Databases</a>
+        <a class="quick-pill" href="/sds100-vs-sds200.html">Compare SDS100 vs SDS200</a>
+      </nav>
+      <div class="site-search" role="search" aria-label="Site guide search">
+        <label for="siteQuickSearch">Find a guide fast</label>
+        <input id="siteQuickSearch" type="search" placeholder="Search guide, database, antenna, or scanner topic" autocomplete="off" />
+        <div id="siteQuickResults" class="site-search-results" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap" id="content">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb" style="font-size:.82rem;color:#4a5568;margin-bottom:16px">
+    <a href="/">Home</a> &rsaquo; <a href="/blog/">Blog</a> &rsaquo; <span>Firmware 1.27.00 OTA Alias</span>
+  </nav>
+
+  <span class="kicker">Firmware News</span>
+  <h1>SDS100 and SDS200 Firmware 1.27.00: Real Unit Names Are Here</h1>
+
+  <div class="callout" style="margin:16px 0 24px">
+    <strong>Quick summary:</strong> Uniden released firmware 1.27.00 for the SDS100 and SDS200 on November 6, 2026. It adds over-the-air alias support for Motorola and Harris P25 systems and DMR Tier 3 systems. Your scanner can now show the real name of the radio talking, like Engine 4, instead of just a Unit ID number.
+    <div class="note" style="margin-top:8px"><strong>Last updated:</strong> December 9, 2026</div>
+  </div>
+
+  <div class="toc">
+    <a href="#what-is-ota-alias">What Is OTA Alias?</a>
+    <a href="#what-else">What Else Is in 1.27.00</a>
+    <a href="#sds150-first">The SDS150 Got It First</a>
+    <a href="#how-to-install">How to Install It</a>
+    <a href="#display-setting">The Display Setting to Check</a>
+    <a href="#the-catch">The Catch: Your System Has to Send the Names</a>
+    <a href="#faq">FAQ</a>
+  </div>
+
+  <section class="card" id="what-is-ota-alias" style="margin-top:24px">
+    <h2>What Is OTA Alias?</h2>
+    <p>OTA Alias stands for over-the-air alias. On a trunked radio system, every radio has a Unit ID, which is just a number. Until now, your scanner showed you that number. With OTA Alias, the system transmits the real name of the radio over the air, and your scanner shows the name instead.</p>
+    <p>So instead of seeing 4520317 on the display, you see Engine 4. Instead of a string of digits you have to look up, you see the unit that is actually talking. It works on Motorola and Harris P25 systems, plus DMR Tier 3 systems.</p>
+    <p>This is the single most useful display upgrade the SDS100 and SDS200 have received in years, because it turns the Unit ID field from a puzzle into an answer. If you monitor a busy P25 system, you will feel the difference on the first day.</p>
+  </section>
+
+  <section class="card" id="what-else" style="margin-top:18px">
+    <h2>What Else Is in 1.27.00</h2>
+    <p>The headline is OTA Alias, but the update has two more fixes worth knowing about.</p>
+    <ul>
+      <li><strong>Location Control fix when scanning a single site.</strong> Location Control was misbehaving when you scanned one site on its own. That is fixed.</li>
+      <li><strong>Fix for duplicate Unit ID registration in the System Unit ID menu.</strong> The radio could register the same Unit ID twice. That is fixed too.</li>
+    </ul>
+    <p>The update is free. You install it through Uniden Sentinel, which is Uniden's free programming software. See the install steps below.</p>
+  </section>
+
+  <section class="card" id="sds150-first" style="margin-top:18px">
+    <h2>The SDS150 Got It First</h2>
+    <p>OTA Alias came to the SDS150 first. Firmware 1.02.01, released October 6, 2026, added OTA alias decoding to the SDS150. There was a bug in that release: the names showed live on the display and then vanished, because they were not being saved. Firmware 1.03.00, released November 6, 2026, fixed the save, so OTA Talker aliases now save automatically.</p>
+    <p>If you own an SDS150, make sure you are on 1.03.00, not 1.02.01. The full step by step is on the <a href="/sds150-firmware-update.html">How to Update SDS150 Firmware</a> page. If you own an SDS100 or SDS200, 1.27.00 is the update that brings you the same feature.</p>
+  </section>
+
+  <section class="card" id="how-to-install" style="margin-top:18px">
+    <h2>How to Install It</h2>
+    <p>Install it through Sentinel. Do the steps in this order.</p>
+    <h3>1. Update Sentinel first</h3>
+    <p>Download the latest Sentinel installer from Uniden's wiki page at <a href="https://info.uniden.com/twiki/bin/view/UnidenMan4/BCDx36HPSentinel" target="_blank" rel="noopener">info.uniden.com/twiki/bin/view/UnidenMan4/BCDx36HPSentinel</a>. The latest version is 3.02.00. There is no Update Sentinel menu item inside Sentinel, so you have to download the installer yourself. If Sentinel is out of date, the new firmware will not appear.</p>
+    <h3>2. Connect the radio in Mass Storage mode</h3>
+    <p>Connect your SDS100 or SDS200 to the computer with a USB cable and put it in Mass Storage mode when the radio offers the choice.</p>
+    <h3>3. Update, then Update Firmware</h3>
+    <p>In Sentinel, go to Update, then Update Firmware. Sentinel checks Uniden's server, downloads the firmware, and copies it to the radio. Do not disconnect the radio while it is updating.</p>
+    <h3>4. Verify the version</h3>
+    <p>On the radio, go to Menu, Settings, See Scanner Information, Firmware Version. It should read 1.27.00.</p>
+    <p>Two notes: this is the U.S. firmware, and it does not install on UK models, so Sentinel will tell UK owners they are up to date. And back up your programming before you update, which is Uniden's own advice in the firmware change log.</p>
+  </section>
+
+  <section class="card" id="display-setting" style="margin-top:18px">
+    <h2>The Display Setting to Check</h2>
+    <p>Installing the firmware is only half the job. Your display has to show the name field, or you will still see numbers. Add the Unit ID Name field to your display so the alias has somewhere to appear. If you updated and still see Unit ID numbers, check that field first before assuming the update failed.</p>
+  </section>
+
+  <section class="card" id="the-catch" style="margin-top:18px">
+    <h2>The Catch: Your System Has to Send the Names</h2>
+    <p>OTA Alias only works when the system you monitor actively transmits alias data. Some agencies disable OTA Alias broadcasting, or limit it to dispatch consoles. If your local system does not send aliases, the radio has nothing to display, and no firmware update can fix that. The feature is real and it works, but it depends on the system, not just the radio.</p>
+    <p>To see it in action, here is the SDS150 OTA alias live demo from October: <a href="https://www.youtube.com/watch?v=58SHCE03pXY" target="_blank" rel="noopener">SDS150 OTA Alias demo on YouTube</a>.</p>
+  </section>
+
+  <section id="faq" style="margin-top:18px">
+    <h2>Frequently Asked Questions</h2>
+
+    <details open>
+      <summary>Is firmware 1.27.00 free?</summary>
+      <p>Yes. It is a free update, installed through Uniden Sentinel.</p>
+    </details>
+
+    <details>
+      <summary>Does OTA Alias work on DMR?</summary>
+      <p>Yes, on DMR Tier 3 systems. You still need the DMR upgrade key to hear DMR systems at all. OTA Alias only names what the radio can already decode.</p>
+    </details>
+
+    <details>
+      <summary>Does it work on NXDN?</summary>
+      <p>Uniden announced OTA Alias for Motorola and Harris P25 systems and DMR Tier 3. NXDN was not listed, so do not count on it there.</p>
+    </details>
+
+    <details>
+      <summary>Will it show names on every system?</summary>
+      <p>No. Only systems that transmit alias data over the air. If your agency disabled alias broadcasting, the radio shows the Unit ID number as before.</p>
+    </details>
+
+    <details>
+      <summary>I updated and still see numbers. What is wrong?</summary>
+      <p>Check two things. First, add the Unit ID Name field to your display, or the alias has nowhere to show. Second, check that your system actually transmits aliases. If it does not, the numbers are all there is to show.</p>
+    </details>
+
+    <details>
+      <summary>Does 1.27.00 work on the SDS150 too?</summary>
+      <p>No. The SDS150 has its own firmware line. OTA Alias came to the SDS150 in 1.02.01, and the save fix is in 1.03.00. See the <a href="/sds150-firmware-update.html">SDS150 firmware update guide</a>.</p>
+    </details>
+  </section>
+
+</main>
+
+
+  <div class="stickybar">
+    <div class="wrap">
+      <a class="cta" href="https://amzn.to/3UTaSS5" target="_blank" rel="nofollow sponsored noopener">Buy SDS100 Now</a>
+      <a class="btn" href="#shop">Accessories</a>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-inner">
+
+        <!-- Site nav grid -->
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <div class="footer-nav-group">
+            <strong>Guides</strong>
+            <a href="/">SDS100 Overview</a>
+            <a href="/sds100-complete-manual.html">Complete Manual</a>
+            <a href="/sds100-simulcast-guide.html">Simulcast Fix</a>
+            <a href="/sds100-close-call-tutorial.html">Close Call</a>
+            <a href="/sds100-priority-scan-tutorial.html">Priority Scan</a>
+            <a href="/uniden-sds100-programming-alerts-and-tones-baas-tutorial/">Alerts &amp; Tones</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Programming</strong>
+            <a href="/sds100-sentinel-programming.html">Sentinel</a>
+            <a href="/sds100-p25-programming.html">P25</a>
+            <a href="/sds100-dmr-programming.html">DMR</a>
+            <a href="/sds100-nxdn-programming.html">NXDN</a>
+            <a href="/sds100-provoice-programming.html">ProVoice</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Accessories</strong>
+            <a href="/antenna-guide.html">Antenna Finder</a>
+            <a href="/sds100-700-800-mhz-stubby-antenna.html">Stubby Antenna</a>
+            <a href="/sds100-triband-antenna.html">Triband Antenna</a>
+            <a href="/sds100-battery.html">Battery</a>
+            <a href="/sds100-gps-receiver.html">GPS Receiver</a>
+            <a href="/sds100-earpiece-headphones.html">Earpiece</a>
+            <a href="/sds100-microsd-card.html">MicroSD Card</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Scanners &amp; Database</strong>
+            <a href="/sds100-vs-sds200.html">SDS100 vs SDS200</a>
+            <a href="/uniden-sds150.html">Uniden SDS150</a>
+            <a href="/database.html">Statewide Database</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Blog</strong>
+            <a href="/blog/">All Posts</a>
+            <a href="/blog/scanpilot-free-scanner-programming/">ScanPilot Free Programming</a>
+            <a href="/blog/sds100-sds200-firmware-1-27-ota-alias/">Firmware 1.27.00 OTA Alias</a>
+            <a href="/blog/sentinel-favorites-list-editor/">Sentinel Favorites List Editor</a>
+            <a href="/blog/police-scanner-encryption/">Scanner Encryption News</a>
+            <a href="/blog/ai-radio-scanning/">AI in Radio Scanning</a>
+          </div>
+          <div class="footer-nav-group">
+            <strong>Community</strong>
+            <a href="https://shop.boyandascanner.com/?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_store" target="_blank" rel="noopener">BAAS Store</a>
+            <a href="https://app.boyandascanner.com" target="_blank" rel="noopener">Freq Finder App</a>
+            <a href="https://www.youtube.com/@BoyAndAScanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_youtube" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.amazon.com/shop/boyandascanner" target="_blank" rel="nofollow noopener">Amazon Shop</a>
+            <a href="https://buymeacoffee.com/boyandascanner?utm_source=boyandascanner.com&utm_medium=footer&utm_campaign=sds100_site&utm_content=footer_bmac" target="_blank" rel="noopener">Buy Me a Coffee</a>
+          </div>
+        </nav>
+
+        <div class="footer-bottom">
+          <div>© <span id="year"></span> Boy and a Scanner. All rights reserved. <script>document.getElementById('year').textContent = new Date().getFullYear();</script></div>
+          <div class="note">Affiliate Disclaimer: Some links on this page are affiliate links. If you click and purchase, I may earn a commission at no additional cost to you. I only recommend products I believe provide value. Thank you for your support! – BAAS</div>
+          <div class="footer-links">
+            <a class="navlink" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top ↑</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+  
+  <a class='back-to-top' href='#top' onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ Top</a>
+  
+  <script>
+    (function(){
+      // Scroll progress bar
+      var progressBar = document.getElementById('scroll-progress');
+      var header = document.querySelector('header');
+      var backToTop = document.querySelector('.back-to-top');
+      var navToggle = document.getElementById('navToggle');
+      var topnav = document.getElementById('topnav');
+      var navOverlay = document.querySelector('.nav-overlay');
+      
+      function updateScrollProgress(){
+        var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        var scrolled = (winScroll / height) * 100;
+        if(progressBar) progressBar.style.width = scrolled + "%";
+        
+        if (winScroll > 50) {
+          header.classList.add('scrolled');
+        } else {
+          header.classList.remove('scrolled');
+        }
+        
+        if (backToTop) {
+           if (winScroll > 300) {
+             backToTop.classList.add('visible');
+             // remove opacity:0 logic if using class
+           } else {
+             backToTop.classList.remove('visible');
+           }
+        }
+      }
+      
+      window.addEventListener('scroll', updateScrollProgress);
+      
+      function closeNav() {
+        document.body.classList.remove('show-nav');
+        if(navToggle) navToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      if(navToggle){
+        navToggle.addEventListener('click', function(){
+           var expanded = navToggle.getAttribute('aria-expanded') === 'true' || false;
+           navToggle.setAttribute('aria-expanded', !expanded);
+           document.body.classList.toggle('show-nav');
+        });
+      }
+
+      // Close mobile menu when a link is clicked
+      if(topnav) {
+        var links = topnav.querySelectorAll('a');
+        links.forEach(function(link){
+          link.addEventListener('click', function(){
+            if(document.body.classList.contains('show-nav')){
+               closeNav();
+            }
+          });
+        });
+      }
+
+      // Close nav when clicking overlay
+      if(navOverlay) {
+        navOverlay.addEventListener('click', function(){
+          closeNav();
+        });
+      }
+
+      // Close nav on Escape key
+      document.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && document.body.classList.contains('show-nav')){
+          closeNav();
+          navToggle.focus();
+        }
+      });
+      function setActivePrimaryNav(){
+        var nav = document.getElementById('topnav');
+        if(!nav){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/index.html'){
+          path = '/';
+        }
+
+        var navLinks = nav.querySelectorAll('a[data-match]');
+        navLinks.forEach(function(link){
+          link.removeAttribute('aria-current');
+          var matchValue = (link.getAttribute('data-match') || '').split(',');
+          var isCurrent = matchValue.some(function(rawMatch){
+            var match = rawMatch.trim();
+            if(!match){
+              return false;
+            }
+            if(match === '/'){
+              return path === '/';
+            }
+            return path.indexOf(match) === 0;
+          });
+
+          if(isCurrent){
+            link.setAttribute('aria-current', 'page');
+          }
+        });
+      }
+
+      function injectAutoBreadcrumb(){
+        var main = document.getElementById('content');
+        if(!main || main.querySelector('.breadcrumb') || main.querySelector('.auto-breadcrumb')){
+          return;
+        }
+
+        var path = window.location.pathname;
+        if(path === '/' || path === '/index.html'){
+          return;
+        }
+
+        var crumbs = [{ name: 'Home', url: '/' }];
+        if(path.indexOf('/blog/') === 0){
+          crumbs.push({ name: 'Blog', url: '/blog/' });
+        }
+
+        if(path.indexOf('database') !== -1 && path !== '/database.html'){
+          crumbs.push({ name: 'Database', url: '/database.html' });
+        }
+
+        var pageName = document.title.split('|')[0].trim();
+        var titleEl = main.querySelector('h1');
+        if(titleEl && titleEl.textContent){
+          pageName = titleEl.textContent.trim();
+        }
+
+        var breadcrumb = document.createElement('nav');
+        breadcrumb.className = 'auto-breadcrumb';
+        breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+
+        var html = '';
+        crumbs.forEach(function(item, index){
+          if(index > 0){
+            html += '<span class="crumb-sep">/</span>';
+          }
+          html += '<a href="' + item.url + '">' + item.name + '</a>';
+        });
+        html += '<span class="crumb-sep">/</span><span aria-current="page">' + pageName + '</span>';
+
+        breadcrumb.innerHTML = html;
+        main.insertBefore(breadcrumb, main.firstChild);
+      }
+
+      function initSiteQuickSearch(){
+        var input = document.getElementById('siteQuickSearch');
+        var results = document.getElementById('siteQuickResults');
+        if(!input || !results){
+          return;
+        }
+
+        var quickIndex = [
+          { title: 'SDS100 Complete Manual', url: '/sds100-complete-manual.html', category: 'Manual', keywords: 'beginner setup menu settings' },
+          { title: 'SDS100 Sentinel Programming', url: '/sds100-sentinel-programming.html', category: 'Programming', keywords: 'favorite lists profile write scanner' },
+          { title: 'SDS100 P25 Programming', url: '/sds100-p25-programming.html', category: 'Programming', keywords: 'phase i phase ii trunked systems' },
+          { title: 'SDS100 DMR Programming', url: '/sds100-dmr-programming.html', category: 'Programming', keywords: 'dmr key trunk conventional' },
+          { title: 'SDS100 NXDN Programming', url: '/sds100-nxdn-programming.html', category: 'Programming', keywords: 'nxdn upgrade key' },
+          { title: 'SDS100 ProVoice Programming', url: '/sds100-provoice-programming.html', category: 'Programming', keywords: 'edacs provoice lcn' },
+          { title: 'SDS100 Simulcast Fix Guide', url: '/sds100-simulcast-guide.html', category: 'Troubleshooting', keywords: 'distortion garbled audio filter attenuation' },
+          { title: 'Best Antenna Finder', url: '/antenna-guide.html', category: 'Accessories', keywords: '700 800 vhf uhf remtronix' },
+          { title: 'SDS100 vs SDS200', url: '/sds100-vs-sds200.html', category: 'Compare', keywords: 'comparison best scanner' },
+          { title: 'Uniden SDS150 Guide', url: '/uniden-sds150.html', category: 'Compare', keywords: 'new model handheld' },
+          { title: 'Statewide Digital Database', url: '/database.html', category: 'Database', keywords: 'state p25 map frequencies' },
+          { title: 'Blog: Scanner News & Guides', url: '/blog/', category: 'Blog', keywords: 'encryption ai scanning news' },
+                  { title: 'ScanPilot: Free Scanner Programming in Your Browser', url: '/blog/scanpilot-free-scanner-programming/', category: 'Blog', keywords: 'scanpilot program sds100 sds150 sds200 free' },
+          { title: 'SDS100 and SDS200 Firmware 1.27.00 OTA Alias', url: '/blog/sds100-sds200-firmware-1-27-ota-alias/', category: 'Blog', keywords: 'firmware 1.27.00 ota alias unit names' },
+          { title: 'Sentinel Favorites List Editor Explained', url: '/blog/sentinel-favorites-list-editor/', category: 'Blog', keywords: 'sentinel favorites list editor' },
+          { title: 'Uniden SDS150 vs SDS100', url: '/sds150-vs-sds100.html', category: 'Compare', keywords: 'sds150 vs sds100 comparison buy' },
+          { title: 'How to Update SDS150 Firmware', url: '/sds150-firmware-update.html', category: 'Programming', keywords: 'sds150 firmware update sentinel 1.03.00' }
+        ];
+
+        function renderResults(query){
+          var q = query.trim().toLowerCase();
+          var matches = quickIndex;
+
+          if(q.length > 1){
+            matches = quickIndex.filter(function(item){
+              var haystack = (item.title + ' ' + item.category + ' ' + item.keywords).toLowerCase();
+              return haystack.indexOf(q) !== -1;
+            });
+          }
+
+          matches = matches.slice(0, 7);
+          if(matches.length === 0){
+            results.innerHTML = '<div class="site-search-empty">No matches found. Try a broader keyword.</div>';
+            results.classList.add('open');
+            return;
+          }
+
+          results.innerHTML = matches.map(function(item){
+            return '<a class="site-search-result" href="' + item.url + '"><span class="site-search-title">' + item.title + '</span><span class="site-search-category">' + item.category + '</span></a>';
+          }).join('');
+          results.classList.add('open');
+        }
+
+        input.addEventListener('focus', function(){
+          renderResults(input.value);
+        });
+
+        input.addEventListener('input', function(){
+          renderResults(input.value);
+        });
+
+        document.addEventListener('click', function(event){
+          if(!results.contains(event.target) && event.target !== input){
+            results.classList.remove('open');
+          }
+        });
+      }
+
+      setActivePrimaryNav();
+      injectAutoBreadcrumb();
+      initSiteQuickSearch();
+    })();
+  </script>
+</body>
+</html>
+
