@@ -8,8 +8,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   
-  <title>Statewide Digital Systems Database | Boy and a Scanner</title>
-  <meta name="description" content="Interactive clickable map of statewide digital trunked radio systems. Click any highlighted state to explore P25, DMR, and digital frequencies organized by county — by Boy and a Scanner." />
+  <title>Scanner Database: Statewide P25 Systems by State | Boy and a Scanner</title>
+  <meta name="description" content="Free scanner database of statewide P25 digital radio systems. Pick your state to see sites, counties, Phase 1 and Phase 2 details, and which Uniden scanner you need to listen." />
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -18,7 +18,7 @@
   <link rel="canonical" href="https://www.boyandascanner.com/database.html" />
   
   <meta property="og:title" content="Statewide Digital Systems Database | Boy and a Scanner" />
-  <meta property="og:description" content="Interactive clickable map of statewide digital trunked radio systems. Click any highlighted state to explore P25, DMR, and digital frequencies organized by county — by Boy and a Scanner." />
+  <meta property="og:description" content="Free scanner database of statewide P25 digital radio systems. Pick your state to see sites, counties, Phase 1 and Phase 2 details, and which Uniden scanner you need to listen." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.boyandascanner.com/database.html" />
   <meta property="og:site_name" content="Boy and a Scanner" />
@@ -30,7 +30,7 @@
   
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Statewide Digital Systems Database | Boy and a Scanner" />
-  <meta name="twitter:description" content="Interactive clickable map of statewide digital trunked radio systems. Click any highlighted state to explore P25, DMR, and digital frequencies organized by county — by Boy and a Scanner." />
+  <meta name="twitter:description" content="Free scanner database of statewide P25 digital radio systems. Pick your state to see sites, counties, Phase 1 and Phase 2 details, and which Uniden scanner you need to listen." />
   <meta name="twitter:image" content="https://www.boyandascanner.com/og-image.png" />
   <meta name="twitter:image:alt" content="Boy and a Scanner — Uniden SDS100 Guides, Programming & Accessories" />
   
@@ -92,6 +92,20 @@
     function gtag(){dataLayer.push(arguments);} 
     gtag('js', new Date());
     gtag('config', 'G-K5THVB68YY', { 'anonymize_ip': true });
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "What scanner do I need for a statewide P25 system?", "acceptedAnswer": {"@type": "Answer", "text": "One that decodes P25 Phase 1 and Phase 2. The Uniden SDS100, SDS150, and SDS200 handle both plus simulcast. The BCD436HP and BCD536HP handle both phases but can garble on simulcast systems in metro areas."}},
+      {"@type": "Question", "name": "Why can I see a talkgroup but never hear it?", "acceptedAnswer": {"@type": "Answer", "text": "Usually one of three reasons. The talkgroup is encrypted, no radio on that talkgroup is affiliated with a site near you, or the service type for it is switched off in your scanner. Quiet statewide talkgroups often only appear on a site when a unit in that area is actually using them."}},
+      {"@type": "Question", "name": "Can any scanner hear encrypted police channels?", "acceptedAnswer": {"@type": "Answer", "text": "No. Encrypted talkgroups cannot be decoded by any consumer scanner. What you can hear is everything the agency leaves in the clear, which on many statewide systems still includes dispatch and highway patrol."}},
+      {"@type": "Question", "name": "What is the difference between Phase 1 and Phase 2?", "acceptedAnswer": {"@type": "Answer", "text": "Phase 1 carries one conversation per channel. Phase 2 splits the channel into two time slots so two conversations share it. Your scanner must support your state's phase, and each state page here lists which one it uses."}},
+      {"@type": "Question", "name": "My state is not listed. Can I still get programmed?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. This database covers seventeen states so far and grows regularly, but ScanPilot and Program My County work for counties nationwide. Use the free tool, or have your county built for you for $24.95."}},
+      {"@type": "Question", "name": "Why does my scanner sound garbled in the city?", "acceptedAnswer": {"@type": "Answer", "text": "That is usually simulcast, several towers sending the same signal at once. SDS series scanners are built for it. Older digital scanners often produce broken or robotic audio on simulcast sites."}}
+    ]
+  }
   </script>
 </head>
 <body id="top">
@@ -659,6 +673,89 @@ Place this code in the empty space below. */
     </div>
   </div>
 </div>
+
+
+  <div class="wrap">
+    <section>
+      <h2>Find Your State</h2>
+      <p>Seventeen states are covered so far, with eighteen database pages because Arizona has two systems. More states are being added. Pick yours:</p>
+      <p>
+        <a href="/alaska-database.html">Alaska</a> ·
+        <a href="/arizona-database.html">Arizona AZ WINS</a> ·
+        <a href="/arizona-aps-database.html">Arizona APS</a> ·
+        <a href="/california-database.html">California</a> ·
+        <a href="/colorado-database.html">Colorado</a> ·
+        <a href="/florida-database.html">Florida</a> ·
+        <a href="/idaho-database.html">Idaho</a> ·
+        <a href="/illinois-database.html">Illinois</a> ·
+        <a href="/michigan-database.html">Michigan</a> ·
+        <a href="/montana-database.html">Montana</a> ·
+        <a href="/nevada-database.html">Nevada</a> ·
+        <a href="/north-carolina-database.html">North Carolina</a> ·
+        <a href="/ohio-database.html">Ohio</a> ·
+        <a href="/oregon-database.html">Oregon</a> ·
+        <a href="/pennsylvania-database.html">Pennsylvania</a> ·
+        <a href="/texas-database.html">Texas</a> ·
+        <a href="/virginia-database.html">Virginia</a> ·
+        <a href="/washington-database.html">Washington</a>
+      </p>
+      <p>Do not see your state yet? The programming options below work for any county in the country, covered here or not.</p>
+    </section>
+
+    <section>
+      <h2>How to Use This Database</h2>
+      <h3>What a statewide system is</h3>
+      <p>Most states run one big digital radio network that state police, highway patrol, transportation crews, and many county and city agencies share. Instead of one frequency per agency, the system has tower sites across the state and talkgroups, which work like channels. Your scanner follows the control channel, and when a talkgroup you selected becomes active on a site near you, the scanner jumps to it. That is why programming a statewide system means picking the sites near you and the talkgroups you care about, not typing in a long list of frequencies.</p>
+      <h3>P25 Phase 1 vs Phase 2, in plain words</h3>
+      <p>P25 is the digital standard these systems use. Phase 1 puts one conversation on a channel at a time. Phase 2 splits each channel into two time slots, so two conversations share it. For listening, the difference is simple: your scanner must support the phase your state uses. A Phase 1 only scanner hears nothing on a Phase 2 talkgroup. Each state page above lists its phase so you can check before you buy or program.</p>
+      <h3>Simulcast, the thing that garbles audio</h3>
+      <p>Many metro areas use simulcast, where several towers broadcast the same signal at the same time. Older scanners hear those overlapping signals as garbled, robotic, or dropped audio. The SDS100, SDS150, and SDS200 were built to handle simulcast cleanly. If your area is simulcast and audio sounds broken on an older radio, that is usually why. See the <a href="/sds100-simulcast-guide.html">simulcast guide</a> for the full explanation.</p>
+      <h3>Encryption, honestly</h3>
+      <p>Some talkgroups on these systems are encrypted. No scanner at any price can hear encrypted traffic, and anyone who tells you otherwise is selling something. What you can hear depends on your state and county: many systems keep dispatch and highway patrol in the clear while tactical or sensitive channels are encrypted. Check <a href="/is-my-county-encrypted.html">Is My County Encrypted</a> before you buy, so you know what is actually listenable where you live.</p>
+      <h3>Which scanners work</h3>
+      <p>For statewide P25 systems, the safe picks are the Uniden SDS100 and SDS150 handhelds and the SDS200 base and mobile. All three handle Phase 1, Phase 2, and simulcast. The BCD436HP handheld and BCD536HP base also decode Phase 1 and Phase 2 and cost less, but they can struggle with simulcast audio in metro areas. If you are rural with one tower nearby, they are fine. If you are in a city with simulcast, spend the extra on an SDS model. The <a href="/best-police-scanner-for-beginners.html">beginner scanner guide</a> walks through the choice.</p>
+    </section>
+
+    <section>
+      <h2>Get Your Scanner Programmed</h2>
+      <p>Reading the database is free. Getting it into your radio is the part people get stuck on, and there are two different ways to handle it.</p>
+      <div class="callout" style="margin-bottom:16px">
+        <strong>ScanPilot, free, do it yourself.</strong> ScanPilot is my free programming tool. Pick your county, pick your scanner, and it builds the programming for you to write to the radio. It costs nothing and there is no limit. Start at <a href="https://uniden-scanner-programming-software.vercel.app" target="_blank" rel="noopener">ScanPilot</a>.
+      </div>
+      <div class="callout" style="margin-bottom:16px">
+        <strong>Program My County, paid, done for you.</strong> If you would rather not touch software at all, I personally build and check your county programming against RadioReference and the FCC, then send you a ready to use list. It is $24.95 for one county. That is a different service from ScanPilot: ScanPilot is the free automatic route, Program My County is me doing it by hand for you. Details at <a href="https://www.boyandascanner.com/program-my-county.html">Program My County</a>.
+      </div>
+      <p>Traveling to a big city instead? City packs for 55 metro areas are $4.99 each in the <a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">Boy and a Scanner store</a>, ready to load for a trip.</p>
+    </section>
+
+    <section>
+      <h2>Related Guides</h2>
+      <ul>
+        <li><a href="/sds100-p25-programming.html">How to Program P25 on the SDS100</a></li>
+        <li><a href="/sds100-simulcast-guide.html">Fix Simulcast Audio</a></li>
+        <li><a href="/is-my-county-encrypted.html">Is My County Encrypted</a></li>
+        <li><a href="/best-police-scanner-for-beginners.html">Best Police Scanner for Beginners</a></li>
+        <li><a href="/uniden-sds150.html">Uniden SDS150 Guide</a></li>
+        <li><a href="/antenna-guide.html">Scanner Antenna Guide</a></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Scanner Database Questions</h2>
+      <h3>What scanner do I need for a statewide P25 system?</h3>
+      <p>One that decodes P25 Phase 1 and Phase 2. The Uniden SDS100, SDS150, and SDS200 handle both plus simulcast. The BCD436HP and BCD536HP handle both phases but can garble on simulcast systems in metro areas.</p>
+      <h3>Why can I see a talkgroup but never hear it?</h3>
+      <p>Usually one of three reasons. The talkgroup is encrypted, no radio on that talkgroup is affiliated with a site near you, or the service type for it is switched off in your scanner. Quiet statewide talkgroups often only appear on a site when a unit in that area is actually using them.</p>
+      <h3>Can any scanner hear encrypted police channels?</h3>
+      <p>No. Encrypted talkgroups cannot be decoded by any consumer scanner. What you can hear is everything the agency leaves in the clear, which on many statewide systems still includes dispatch and highway patrol.</p>
+      <h3>What is the difference between Phase 1 and Phase 2?</h3>
+      <p>Phase 1 carries one conversation per channel. Phase 2 splits the channel into two time slots so two conversations share it. Your scanner must support your state's phase, and each state page here lists which one it uses.</p>
+      <h3>My state is not listed. Can I still get programmed?</h3>
+      <p>Yes. This database covers seventeen states so far and grows regularly, but ScanPilot and Program My County work for counties nationwide. Use the free tool, or have your county built for you for $24.95.</p>
+      <h3>Why does my scanner sound garbled in the city?</h3>
+      <p>That is usually simulcast, several towers sending the same signal at once. SDS series scanners are built for it. Older digital scanners often produce broken or robotic audio on simulcast sites.</p>
+    </section>
+  </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
