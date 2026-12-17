@@ -3,6 +3,11 @@
 	"outputDirectory": "_site",
 	"redirects": [
 		{
+			"source": "/scanpilot",
+			"destination": "/scanpilot/",
+			"permanent": true
+		},
+		{
 			"source": "/frequencies/",
 			"destination": "/frequencies",
 			"permanent": true
