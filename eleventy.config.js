@@ -13,6 +13,7 @@ module.exports = function (eleventyConfig) {
     eleventyConfig.addPassthroughCopy("src/css"); // CSS
     eleventyConfig.addPassthroughCopy("src/baas-v1"); // BAAS V1 interactive 3D demo (single self-contained page, copied as-is)
     eleventyConfig.addPassthroughCopy("src/remote"); // SDS150 Community Remote (single self-contained page, copied as-is)
+    eleventyConfig.addPassthroughCopy("src/knobs"); // Knob gallery (single self-contained page plus images, copied as-is)
 
     return {
         dir: {
