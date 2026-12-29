@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071228">
+<link rel="canonical" href="https://www.boyandascanner.com/scanner-or-not/">
+<meta property="og:title" content="Scanner or Not? The radio guessing game | Boy and a Scanner">
+<meta property="og:description" content="Can you ID the mystery transmission before squelch breaks? 12 rounds, 15 seconds each. Share your score.">
+<meta property="og:url" content="https://www.boyandascanner.com/scanner-or-not/">
+<meta property="og:image" content="https://www.boyandascanner.com/og-image.png">
+<meta name="description" content="Scanner or Not is a free radio guessing game from Boy and a Scanner. ID 12 mystery transmissions, build a streak, earn your rank, and share your grid.">
+<title>Scanner or Not? The radio guessing game | Boy and a Scanner</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--navy:#071228;--ink:#0b1b33;--green:#a1ff27;--lcd:#9dff2e;--amber:#ffb000;--paper:#eef2f7;--sub:#52657c;--line:#d5deea;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -100px,#173a6e 0,var(--navy) 55%);min-height:100vh;color:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;cursor:pointer;touch-action:manipulation}
+.wrap{width:min(46rem,94%);margin-inline:auto;padding-bottom:2.5rem}
+header{display:flex;justify-content:space-between;align-items:center;padding:1rem 0;gap:1rem}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:800;letter-spacing:.02em}
+.brand img{width:2rem;height:2rem}.brand span{font-size:1.05rem}
+.topnav{display:flex;gap:1rem;font-size:.92rem;font-weight:650}.topnav a{text-decoration:none;opacity:.92}.topnav a:hover{color:var(--green)}
+.hero{text-align:center;padding:.6rem 0 1.2rem}
+.kicker{color:var(--green);font-weight:800;letter-spacing:.18em;font-size:.78rem;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,8vw,4rem);line-height:1.02;margin:.35rem 0 .5rem;letter-spacing:-.03em}
+h1 .q{color:var(--green)}
+.hero p{color:#c7d5e8;margin:0 auto;max-width:34rem;font-size:1.05rem}
+.radio{background:linear-gradient(180deg,#1a2436,#0d1526);border:1px solid #33415e;border-radius:1.4rem;padding:1.1rem;box-shadow:0 24px 60px #0009,inset 0 1px 0 #ffffff22}
+.lcd{background:linear-gradient(180deg,#122b08,#0a1f05);border:3px solid #060b16;border-radius:.9rem;padding:1rem 1.1rem;color:var(--lcd);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;box-shadow:inset 0 0 34px #57ff0033}
+.lcd-top{display:flex;justify-content:space-between;gap:.8rem;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.95;flex-wrap:wrap}
+.freq{font-size:clamp(2rem,9vw,3.4rem);font-weight:800;letter-spacing:.02em;margin:.35rem 0;text-shadow:0 0 18px #7dff004d}
+.meta{display:flex;justify-content:space-between;gap:.8rem;font-size:.86rem;flex-wrap:wrap}
+.bars{display:inline-flex;gap:3px;align-items:flex-end;vertical-align:middle;margin-left:.4rem}
+.bars i{width:5px;background:var(--lcd);display:block;border-radius:1px}
+.bars i:nth-child(1){height:6px}.bars i:nth-child(2){height:10px}.bars i:nth-child(3){height:14px}.bars i:nth-child(4){height:18px}.bars i:nth-child(5){height:22px;opacity:.25}
+canvas{width:100%;height:64px;display:block;margin:.7rem 0 .2rem}
+.transcript{font-size:1.02rem;line-height:1.55;color:#d8ffb0;min-height:4.6rem}
+.transcript .redact{background:#2c4d12;color:#2c4d12;border-radius:.25rem;padding:0 .35rem;user-select:none}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1rem 0}
+.hud div{background:#ffffff10;border:1px solid #ffffff1f;border-radius:.8rem;padding:.6rem .4rem;text-align:center}
+.hud b{display:block;font-size:1.25rem}.hud span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#b9c9de}
+.timerbar{height:.65rem;background:#ffffff1c;border-radius:99px;overflow:hidden;margin:.2rem 0 1rem}
+.timerbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--green),#36e0ff);border-radius:99px;transition:width .1s linear}
+.timerbar.low i{background:linear-gradient(90deg,#ff7847,#ffb000)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.choice{background:#fff;color:var(--ink);border:3px solid transparent;border-radius:.9rem;padding:1rem .9rem;text-align:left;font-weight:750;font-size:1rem;line-height:1.25;min-height:4.2rem}
+.choice small{display:block;color:var(--sub);font-weight:600;margin-top:.25rem;font-size:.84rem}
+.choice:hover{border-color:var(--green)}
+.choice.correct{background:#dcffd0;border-color:#38c400}
+.choice.wrong{background:#ffe0d6;border-color:#ff5a2a}
+.choice:disabled{cursor:default;opacity:.96}
+.feedback{margin-top:1rem;border-radius:.9rem;padding:1rem;display:none;line-height:1.5}
+.feedback.show{display:block}
+.feedback.good{background:#123d0d;border:1px solid #38c400}
+.feedback.bad{background:#3d170d;border:1px solid #ff7847}
+.feedback b{font-size:1.1rem}
+.bigbtn{display:block;width:100%;margin-top:1rem;background:var(--green);color:#0c1a05;border:0;border-radius:.9rem;padding:1.05rem;font-weight:850;font-size:1.1rem}
+.bigbtn:hover{filter:brightness(1.06)}
+.ghostbtn{display:block;width:100%;margin-top:.6rem;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:.9rem;padding:.9rem;font-weight:750}
+.hidden{display:none!important}
+.rank{text-align:center;padding:.5rem 0}
+.rank .badge{font-size:3.4rem;line-height:1}
+.rank h2{font-size:2rem;margin:.4rem 0}
+.grid{font-size:1.7rem;letter-spacing:.18em;line-height:1.5;text-align:center;margin:.8rem 0}
+.sharebox{background:#0a1428;border:1px solid #33415e;border-radius:.9rem;padding:1rem;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.55;color:#dbe7f7}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.2rem}
+.links a{background:#ffffff10;border:1px solid #ffffff24;border-radius:.9rem;padding:.95rem;text-decoration:none;text-align:center;font-weight:750;font-size:.95rem}
+.links a small{display:block;color:#b9c9de;font-weight:600;margin-top:.25rem}
+.links a:hover{border-color:var(--green)}
+footer{color:#93a7c2;font-size:.88rem;text-align:center;margin-top:1.6rem;line-height:1.6}
+.soundrow{display:flex;justify-content:flex-end;margin-top:.7rem}
+.soundrow button{background:none;border:1px solid #ffffff44;color:#fff;border-radius:99px;padding:.4rem .85rem;font-size:.85rem;font-weight:700}
+@media(max-width:34rem){.choices{grid-template-columns:1fr}.hud{grid-template-columns:repeat(2,1fr)}.links{grid-template-columns:1fr}.topnav a:nth-child(2){display:none}.transcript{min-height:5.4rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="/"><img src="/brand-mark.svg" alt="Boy and a Scanner"><span>BOY AND A SCANNER</span></a>
+  <nav class="topnav"><a href="/knobs/">Knobs</a><a href="/scanpilot/">ScanPilot</a><a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">Shop</a></nav>
+</header>
+<section class="hero">
+  <div class="kicker">Free game, no account</div>
+  <h1>Scanner or Not<span class="q">?</span></h1>
+  <p>Can you ID the mystery transmission before squelch breaks? 12 rounds, 15 seconds each. Build a streak, earn your rank, share your grid.</p>
+</section>
+
+<main class="radio" aria-live="polite">
+  <div id="startScreen">
+    <div class="lcd">
+      <div class="lcd-top"><span>BAAS GAME DECK</span><span>Squelch open</span></div>
+      <div class="freq">SCAN READY</div>
+      <div class="transcript">A mystery carrier just broke squelch. Read the frequency, the signal, and the half-heard traffic. Then call it: scanner traffic, or not?</div>
+    </div>
+    <button class="bigbtn" id="startBtn" type="button">Start scanning</button>
+    <p style="color:#b9c9de;text-align:center;line-height:1.6;margin:1rem 0 0">Keys 1 to 4 work too. Frequencies are plausible game examples, not a programming list.</p>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <div class="lcd">
+      <div class="lcd-top"><span id="roundLabel">Round 1 of 12</span><span id="tierLabel">Tier 1</span><span id="clockLabel">15.0s</span></div>
+      <div class="freq" id="freqLabel">154.1900</div>
+      <div class="meta"><span id="modeLabel">FM</span><span>Signal<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span><span id="timeLabel">02:14 local</span></div>
+      <canvas id="wave" width="720" height="128" aria-hidden="true"></canvas>
+      <div class="transcript" id="transcript"></div>
+    </div>
+    <div class="hud">
+      <div><b id="scoreHud">0</b><span>Score</span></div>
+      <div><b id="streakHud">0</b><span>Streak</span></div>
+      <div><b id="correctHud">0/12</b><span>Correct</span></div>
+      <div><b id="bestHud">0</b><span>Best streak</span></div>
+    </div>
+    <div class="timerbar" id="timerBar"><i id="timerFill"></i></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="bigbtn hidden" id="nextBtn" type="button">Next transmission</button>
+    <div class="soundrow"><button id="soundBtn" type="button">Sound: on</button></div>
+  </div>
+
+  <div id="endScreen" class="hidden">
+    <div class="rank">
+      <div class="badge" id="rankBadge">📻</div>
+      <div class="kicker">Your rank</div>
+      <h2 id="rankName">Scanner Legend</h2>
+      <p id="rankLine" style="color:#c7d5e8;margin:0"></p>
+      <div class="grid" id="shareGrid"></div>
+    </div>
+    <div class="hud">
+      <div><b id="finalScore">0</b><span>Score</span></div>
+      <div><b id="finalCorrect">0/12</b><span>Correct</span></div>
+      <div><b id="finalBest">0</b><span>Best streak</span></div>
+      <div><b id="finalAcc">0%</b><span>Accuracy</span></div>
+    </div>
+    <div class="sharebox" id="shareText"></div>
+    <button class="bigbtn" id="copyBtn" type="button">Copy my result</button>
+    <button class="ghostbtn" id="shareBtn" type="button">Share</button>
+    <button class="ghostbtn" id="againBtn" type="button">Play again</button>
+  </div>
+</main>
+
+<nav class="links" aria-label="More from Boy and a Scanner">
+  <a href="/knobs/">Glow knob gallery<small>See every knob on the scanner</small></a>
+  <a href="/scanpilot/">ScanPilot, free<small>Program your scanner in the browser</small></a>
+  <a href="https://shop.boyandascanner.com" target="_blank" rel="noopener">BAAS Shop<small>Knobs, keychains, and more</small></a>
+</nav>
+<footer>Scanner or Not is a game. Transmissions are made up, frequencies are plausible examples only, and nothing here is a frequency list for your county. Get Yer Freq On. <a href="/">Home</a></footer>
+</div>
+
+<script>
+const POOL=[
+{f:"154.1900",m:"FM, VHF high",t:"21:42 local",tier:1,x:"Engine 7, respond to a reported kitchen fire, 412 [redacted] Street. Caller reports everyone is out. Engine 7 copies, en route.",a:"Fire dispatch",c:["Fire dispatch","Drive-thru headset","Marine Channel 16","Ham repeater"],why:"Address, unit number, and en route. Classic fire dispatch."},
+{f:"118.7000",m:"AM, airband",t:"14:03 local",tier:1,x:"United 482, cleared to land runway two seven left, wind two four zero at eight.",a:"Air traffic control",c:["Air traffic control","School bus dispatch","CB Channel 19","Weather radio"],why:"Runway clearance and wind in AM airband. That is tower traffic."},
+{f:"469.0125",m:"FM, UHF, very weak",t:"02:14 local",tier:1,x:"Welcome to [redacted], can I take your order? Yeah, two fries and a shake. Pull around to the second window.",a:"Drive-thru headset",c:["Drive-thru headset","Police dispatch","Numbers station","Railroad dispatcher"],why:"Second window at 2 AM. The smell of fries is the tell."},
+{f:"162.5500",m:"FM, continuous",t:"All day",tier:1,x:"The forecast for the valley tonight, clear skies, lows near forty. A frost advisory is in effect until six AM.",a:"NOAA Weather Radio",c:["NOAA Weather Radio","Baby monitor","Tow truck dispatch","ISS SSTV"],why:"162.550 is a NOAA Weather Radio channel, talking nonstop."},
+{f:"156.8000",m:"FM, marine",t:"09:31 local",tier:1,x:"All stations, all stations, this is Coast Guard Sector [redacted] with a marine information broadcast. Break.",a:"Marine Channel 16",c:["Marine Channel 16","GMRS repeater","Mall security","Air traffic control"],why:"156.800 is Marine Channel 16, the calling and distress channel."},
+{f:"462.6750",m:"FM, repeater, courtesy tone",t:"19:20 local",tier:2,x:"[callsign], you are full quieting into the repeater. We are meeting at the trailhead at seven, bring the handhelds.",a:"GMRS repeater",c:["GMRS repeater","Fire dispatch","Numbers station","Drive-thru headset"],why:"462.675 is a GMRS repeater output, courtesy tone and all."},
+{f:"146.9400",m:"FM, repeater, PL tone",t:"20:00 local",tier:2,x:"This is [callsign] net control. Check-ins for the Tuesday night net, please come now with your call and location.",a:"Ham radio net",c:["Ham radio net","Police dispatch","School bus dispatch","Weather radio"],why:"146.940 in the 2 meter ham band, running a scheduled net."},
+{f:"27.1850",m:"AM, noisy, skip rolling in",t:"16:47 local",tier:2,x:"Breaker one nine, anybody got a copy on this radio? Southbound, you got a bear at the two twelve.",a:"CB Channel 19",c:["CB Channel 19","Air traffic control","Marine Channel 16","Baby monitor"],why:"27.185 is CB Channel 19. Breaker one nine says it all."},
+{f:"160.8000",m:"FM, railroad band",t:"05:58 local",tier:2,x:"Dispatcher to train [redacted], you are clear to proceed at restricted speed through the work zone, over.",a:"Railroad dispatcher",c:["Railroad dispatcher","Tow truck dispatch","Ham radio net","Mall security"],why:"160.800 sits in the railroad band, and restricted speed is train talk."},
+{f:"437.5500",m:"FM wide, beeping tones, fading in and out",t:"Pass overhead",tier:3,x:"No voices. Just a warbling tone pattern, strong for a minute, then gone as fast as it came.",a:"ISS SSTV pictures",c:["ISS SSTV pictures","Numbers station","Baby monitor","Drive-thru headset"],why:"437.550 is where the space station sends SSTV pictures. Tones, no voices, gone in minutes."},
+{f:"4.625 MHz",m:"USB, shortwave, faint",t:"23:00 UTC",tier:3,x:"A buzzer tone repeats, then a voice reads groups of numbers. No callsign, no explanation, then static.",a:"Numbers station",c:["Numbers station","Weather radio","GMRS repeater","Fire dispatch"],why:"Shortwave number groups with no callsign. Mysterious on purpose."},
+{f:"49.8600",m:"FM, weak, indoors only",t:"22:36 local",tier:3,x:"Shh, the baby is finally asleep. Did you lock the front door? And we are out of milk again.",a:"Baby monitor",c:["Baby monitor","Police dispatch","Railroad dispatcher","Air traffic control"],why:"Old 49 MHz baby monitors carried whole living rooms."},
+{f:"121.9000",m:"AM, airband",t:"11:12 local",tier:2,x:"Delta 118, taxi via Bravo, hold short of runway two seven, contact tower when ready.",a:"Airport ground control",c:["Airport ground control","CB Channel 19","Tow truck dispatch","Marine Channel 16"],why:"Taxi instructions on 121.900, the classic ground frequency."},
+{f:"155.3400",m:"FM, VHF high",t:"08:05 local",tier:2,x:"Medic 3, respond to a fall with injury at [redacted] Avenue. Patient is conscious and breathing.",a:"Ambulance dispatch",c:["Ambulance dispatch","Mall security","Ham radio net","Numbers station"],why:"Medic unit, patient status, street address. EMS dispatch."},
+{f:"451.8125",m:"FM, UHF, short range",t:"13:44 local",tier:3,x:"Security to housekeeping, spill by the food court entrance. And a lost kid at guest services, blue jacket.",a:"Mall security",c:["Mall security","Fire dispatch","ISS SSTV pictures","Weather radio"],why:"Food court spill plus lost kid. Mall security all day."},
+{f:"151.9250",m:"FM, VHF",t:"06:41 local",tier:2,x:"Bus 12 to base, I have a student who missed the stop at [redacted] Road. Turning around at the church lot.",a:"School bus dispatch",c:["School bus dispatch","Air traffic control","GMRS repeater","Baby monitor"],why:"Bus number, missed stop, early morning. School transportation."},
+{f:"800 MHz TG 34250",m:"P25 digital, trunked",t:"18:19 local",tier:3,x:"Dispatch, Engine 4 is on scene, two story residential, nothing showing. Engine 4 will have [redacted] command.",a:"P25 fire talkgroup",c:["P25 fire talkgroup","Drive-thru headset","CB Channel 19","Numbers station"],why:"Talkgroup, digital audio, command structure. P25 fire traffic."},
+{f:"462.5625",m:"FM, FRS channel 1",t:"15:02 local",tier:1,x:"Dad, can you hear me? We are at the top of the hill. Over. Yeah, I hear you, come back down for lunch.",a:"FRS walkie-talkies",c:["FRS walkie-talkies","Police dispatch","Marine Channel 16","Railroad dispatcher"],why:"462.5625 is FRS channel 1, family walkie-talkie territory."}
+];
+const $=id=>document.getElementById(id);
+let rounds=[],idx=0,score=0,streak=0,best=0,correct=0,results=[],timer=null,deadline=0,locked=false,sound=true,audio=null,raf=null;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function beep(freq,dur,type="sine",gain=.05){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function squelch(){beep(180,.09,"square",.03);setTimeout(()=>beep(1200,.07,"sine",.04),90)}
+function drawWave(){const c=$("wave"),x=c.getContext("2d");let t=0;cancelAnimationFrame(raf);(function frame(){x.clearRect(0,0,c.width,c.height);x.strokeStyle="#9dff2e";x.lineWidth=3;x.shadowColor="#7dff00";x.shadowBlur=8;x.beginPath();for(let i=0;i<c.width;i+=4){const env=Math.sin(i/c.width*Math.PI);const y=64+Math.sin(i*.045+t)*26*env+Math.sin(i*.013+t*1.7)*12*env;i===0?x.moveTo(i,y):x.lineTo(i,y)}x.stroke();t+=.16;raf=requestAnimationFrame(frame)})()}
+function start(){rounds=shuffle(POOL).slice(0,12);idx=0;score=0;streak=0;best=0;correct=0;results=[];$("startScreen").classList.add("hidden");$("endScreen").classList.add("hidden");$("gameScreen").classList.remove("hidden");showRound()}
+function showRound(){locked=false;const r=rounds[idx];$("roundLabel").textContent="Round "+(idx+1)+" of 12";$("tierLabel").textContent="Tier "+r.tier;$("freqLabel").textContent=r.f;$("modeLabel").textContent=r.m;$("timeLabel").textContent=r.t;
+$("transcript").innerHTML="&ldquo;"+r.x.replace(/\[redacted\]/g,'<span class="redact">redacted</span>').replace(/\[callsign\]/g,'<span class="redact">callsign</span>')+"&rdquo;";
+updateHud();$("feedback").className="feedback";$("feedback").innerHTML="";$("nextBtn").classList.add("hidden");
+const box=$("choices");box.innerHTML="";shuffle(r.c).forEach((choice,i)=>{const b=document.createElement("button");b.type="button";b.className="choice";b.innerHTML=(i+1)+". "+choice+"<small>Tap or press "+(i+1)+"</small>";b.onclick=()=>answer(choice,b);box.appendChild(b)});
+drawWave();squelch();deadline=Date.now()+15000;clearInterval(timer);timer=setInterval(tick,100);tick()}
+function tick(){const left=Math.max(0,deadline-Date.now());$("clockLabel").textContent=(left/1000).toFixed(1)+"s";$("timerFill").style.width=(left/150)+"%";$("timerBar").classList.toggle("low",left<5000);if(left<=0&&!locked)answer(null,null)}
+function updateHud(){$("scoreHud").textContent=score.toLocaleString();$("streakHud").textContent=streak;$("correctHud").textContent=correct+"/12";$("bestHud").textContent=best}
+function answer(choice,btn){if(locked)return;locked=true;clearInterval(timer);const r=rounds[idx];const left=Math.max(0,deadline-Date.now());const ok=choice===r.a;let gained=0;
+document.querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(b.textContent.includes(r.a))b.classList.add("correct");else if(b===btn)b.classList.add("wrong")});
+if(ok){streak++;best=Math.max(best,streak);correct++;gained=600+Math.round(left/15000*400)+(streak-1)*75;score+=gained;results.push("🟩");beep(880,.12);setTimeout(()=>beep(1320,.16),110)}
+else{streak=0;results.push(choice===null?"⬛":"🟥");beep(220,.25,"sawtooth",.04)}
+updateHud();const fb=$("feedback");fb.className="feedback show "+(ok?"good":"bad");
+fb.innerHTML="<b>"+(ok?"Signal locked. +"+gained.toLocaleString()+" points.":choice===null?"Squelch closed. Time ran out.":"Static. That was "+r.a+".")+"</b><br>"+r.why;
+$("nextBtn").textContent=idx===11?"See my rank":"Next transmission";$("nextBtn").classList.remove("hidden");$("nextBtn").focus()}
+function rank(){if(correct>=11)return["🏆","Scanner Legend","You hear things other people drive right past."];if(correct>=9)return["📡","Frequency Hunter","Sharp ears. The bands hold few secrets from you."];if(correct>=7)return["🎧","Squelch Whisperer","Solid copy. A little more scanning and you are dangerous."];if(correct>=5)return["🔊","Static Surfer","You caught the strong signals. The weak ones got away."];return["🌱","Static Rookie","Every legend started by hearing static and wondering."]}
+function finish(){cancelAnimationFrame(raf);$("gameScreen").classList.add("hidden");$("endScreen").classList.remove("hidden");const[badge,name,line]=rank();
+$("rankBadge").textContent=badge;$("rankName").textContent=name;$("rankLine").textContent=line;
+const grid=results.slice(0,6).join("")+"\n"+results.slice(6).join("");$("shareGrid").innerText=grid;
+$("finalScore").textContent=score.toLocaleString();$("finalCorrect").textContent=correct+"/12";$("finalBest").textContent=best;$("finalAcc").textContent=Math.round(correct/12*100)+"%";
+$("shareText").textContent="Scanner or Not? "+badge+" "+name+"\n"+correct+"/12 correct, "+score.toLocaleString()+" points, best streak "+best+"\n"+grid+"\nPlay: boyandascanner.com/scanner-or-not/"}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("nextBtn").onclick=()=>{idx++;idx<12?showRound():finish()};
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent="Sound: "+(sound?"on":"off")};
+$("copyBtn").onclick=async()=>{const text=$("shareText").textContent;try{await navigator.clipboard.writeText(text);$("copyBtn").textContent="Copied. Go brag."}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();$("copyBtn").textContent="Copied. Go brag."}setTimeout(()=>$("copyBtn").textContent="Copy my result",2200)};
+$("shareBtn").onclick=async()=>{const text=$("shareText").textContent;if(navigator.share){try{await navigator.share({title:"Scanner or Not?",text,url:"https://www.boyandascanner.com/scanner-or-not/"})}catch(e){}}else $("copyBtn").click()};
+document.addEventListener("keydown",e=>{if($("gameScreen").classList.contains("hidden"))return;const n=parseInt(e.key);if(n>=1&&n<=4&&!locked){const btns=document.querySelectorAll(".choice");if(btns[n-1])btns[n-1].click()}if(e.key==="Enter"&&locked&&!$("nextBtn").classList.contains("hidden"))$("nextBtn").click()});
+</script>
+</body>
+</html>

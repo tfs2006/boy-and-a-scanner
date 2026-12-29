@@ -61,6 +61,16 @@
 			"source": "/knobs",
 			"destination": "/knobs/",
 			"permanent": true
+		},
+		{
+			"source": "/scanner-or-not",
+			"destination": "/scanner-or-not/",
+			"permanent": true
+		},
+		{
+			"source": "/game",
+			"destination": "/scanner-or-not/",
+			"permanent": true
 		}
 	],
 	"rewrites": [
